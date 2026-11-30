@@ -346,10 +346,10 @@ async function render(){
   const box=$('#pages'),W=Math.round(Math.min(box.clientWidth-(phone()?16:24),900)*zoom);if(kind!=='pdf'||!doc||Math.abs(W-lastW)<2)return;lastW=W;
   const ratio=scrollY/Math.max(1,document.body.scrollHeight);box.innerHTML='';info=[];const dpr=Math.min(window.devicePixelRatio||1,2.5,2600/W);let nf=0;
   for(let i=1;i<=doc.numPages;i++){
-    const pg=await doc.getPage(i),v1=pg.getViewport({scale:1,rotation:0}),s=W/v1.width;
+    const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),s=W/v1.width;
     const el=document.createElement('div');el.className='page';el.style.width=W+'px';el.style.height=(v1.height*s)+'px';el.dataset.p=i-1;
-    const c=document.createElement('canvas'),vp=pg.getViewport({scale:s*dpr,rotation:0});c.width=vp.width;c.height=vp.height;el.appendChild(c);box.appendChild(el);
-    info.push({view:pg.view,s,k:s,el});
+    const c=document.createElement('canvas'),vp=pg.getViewport({scale:s*dpr});c.width=vp.width;c.height=vp.height;el.appendChild(c);box.appendChild(el);
+    info.push({view:pg.view,s,k:s,el,v1,vs:pg.getViewport({scale:s}),rot:pg.rotate||0});
     await pg.render({canvasContext:c.getContext('2d'),viewport:vp,annotationMode:J.AnnotationMode.ENABLE_FORMS}).promise;
     const an=await pg.getAnnotations({intent:'display'});
     for(const a of an){if(a.subtype!=='Widget'||a.hidden||a.pushButton)continue;if(addField(a,i-1))nf++}
@@ -358,7 +358,7 @@ async function render(){
   $('#info').textContent=(fname===SAMPLE?'Sample form':fname)+' · '+doc.numPages+' page'+(doc.numPages>1?'s':'')+(nf?' · '+nf+' fillable field'+(nf>1?'s':''):' · no form fields, use Text to type anywhere');
   drawItems();zoomUI();if(ratio)scrollTo(0,ratio*document.body.scrollHeight);
 }
-function rectCss(p,r){const {view,s}=info[p];return{l:(Math.min(r[0],r[2])-view[0])*s,t:(view[3]-Math.max(r[1],r[3]))*s,w:Math.abs(r[2]-r[0])*s,h:Math.abs(r[3]-r[1])*s}}
+function rectCss(p,r){const q=info[p].vs.convertToViewportRectangle(r);return{l:Math.min(q[0],q[2]),t:Math.min(q[1],q[3]),w:Math.abs(q[2]-q[0]),h:Math.abs(q[3]-q[1])}}
 function addField(a,p){
   const R=rectCss(p,a.rect),n=a.fieldName;let el;
   if(a.fieldType==='Sig'){el=document.createElement('button');el.className='sigf';el.textContent='Sign here';el.onclick=()=>{sigTarget={p,r:a.rect};openPad()}}
@@ -532,7 +532,8 @@ async function addDrawing(zip,ct,sd,path,sigs,stamp){
   const drp=dp.replace(/([^/]+)$/,'_rels/$1.rels'),dr=zip.file(drp)?parse(await zip.file(drp).async('string')):parse('<Relationships xmlns="'+NS.pr+'"/>');
   sigs.forEach((it,i)=>{const file='sf'+stamp+i+'.png',rid=newRid(dr),A=it.anchor,cx=Math.round(it.w*EMU),cy=Math.round(it.h*EMU),id=3000+i;
     zip.file('xl/media/'+file,b64(it.src),{base64:true});addRel(dr,rid,T_IMG,'../media/'+file);
-    dd.documentElement.appendChild(frag(dd,`<xdr:oneCellAnchor xmlns:xdr="${NS.xdr}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><xdr:from><xdr:col>${A.c}</xdr:col><xdr:colOff>${Math.round(A.co*EMU)}</xdr:colOff><xdr:row>${A.r}</xdr:row><xdr:rowOff>${Math.round(A.ro*EMU)}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Signature ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`))});
+    const ws=sheet(sheetPaths.indexOf(path));let ec=A.c,ex=A.co+it.w,er=A.r,ey=A.ro+it.h;while(ex>colPx(ws,ec)&&ec<16383){ex-=colPx(ws,ec);ec++}while(ey>rowPx(ws,er)&&er<1048575){ey-=rowPx(ws,er);er++}
+    dd.documentElement.appendChild(frag(dd,`<xdr:twoCellAnchor editAs="oneCell" xmlns:xdr="${NS.xdr}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><xdr:from><xdr:col>${A.c}</xdr:col><xdr:colOff>${Math.round(A.co*EMU)}</xdr:colOff><xdr:row>${A.r}</xdr:row><xdr:rowOff>${Math.round(A.ro*EMU)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${ec}</xdr:col><xdr:colOff>${Math.round(ex*EMU)}</xdr:colOff><xdr:row>${er}</xdr:row><xdr:rowOff>${Math.round(ey*EMU)}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Signature ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`))});
   ctDefault(ct,'png','image/png');zip.file(dp,ser(dd));zip.file(drp,ser(dr))}
 async function buildXlsx(){
   const zip=await JSZip.loadAsync(bytes),ct=parse(await zip.file('[Content_Types].xml').async('string')),stamp=Date.now().toString(36);let any=false;
@@ -685,14 +686,15 @@ $('#use').onclick=()=>{const t=trimmed();if(!t){toast(tab==='type'?'Type your na
   if($('#keep').checked){const list=store.get('sf-sigs',[]);list.unshift(t);store.set('sf-sigs',list.slice(0,4))}useSig(t)};
 $('#cancel').onclick=closePad;$('#sheet').onclick=e=>{if(e.target.id==='sheet')closePad()};
 function useSig(s){closePad();pending=s;
-  if(sigTarget){const {p,r}=sigTarget,{view}=info[p],bw=Math.abs(r[2]-r[0]),bh=Math.abs(r[3]-r[1]);let w=bw,h=w*s.h/s.w;if(h>bh){h=bh;w=h*s.w/s.h}
-    add({type:'sig',page:p,x:Math.min(r[0],r[2])-view[0],y:view[3]-Math.max(r[1],r[3])+(bh-h)/2,w,h,src:s.src});sigTarget=null;return}
+  if(sigTarget){const {p,r}=sigTarget,sc=info[p].s,R=rectCss(p,r),bw=R.w/sc,bh=R.h/sc;let w=bw,h=w*s.h/s.w;if(h>bh){h=bh;w=h*s.w/s.h}
+    add({type:'sig',page:p,x:R.l/sc,y:R.t/sc+(bh-h)/2,w,h,src:s.src});sigTarget=null;return}
   if(mode!=='sign')setMode('sign')}
 
 /* ---------- export ---------- */
 async function buildPdf(){
   const out=await L.PDFDocument.load(bytes,{ignoreEncryption:true}),font=await out.embedFont(L.StandardFonts.Helvetica),warn=[];
   const safe=t=>{try{font.encodeText(t);return t}catch{warn.push(t);return t.replace(/[^\x20-\x7e -ÿ]/g,'?')}};
+  for(const pg of out.getPages()){try{pg.node.normalize();const c=pg.node.Contents();if(c instanceof L.PDFArray&&c.size()){const x=out.context;c.insert(0,x.register(x.contentStream([L.pushGraphicsState()])));c.push(x.register(x.contentStream([L.popGraphicsState()])))}}catch(e){}}
   let form=null;try{form=out.getForm()}catch{}
   if(form){for(const n in vals){try{const f=form.getField(n),v=vals[n];
     if(f instanceof L.PDFTextField)f.setText(safe(String(v)));else if(f instanceof L.PDFCheckBox)v?f.check():f.uncheck();
@@ -701,9 +703,9 @@ async function buildPdf(){
     try{form.updateFieldAppearances(font)}catch(e){}
     if($('#flat').checked){try{form.flatten()}catch(e){}}}
   const pages=out.getPages(),cache={};
-  for(const it of items){const pg=pages[it.page],v=info[it.page].view;if(!pg)continue;
-    if(it.type==='text'){if(!it.text.trim())continue;pg.drawText(safe(it.text),{x:v[0]+it.x,y:v[3]-it.y-it.size*.85,size:it.size,font,color:L.rgb(.07,.07,.07)})}
-    else{const im=cache[it.src]||(cache[it.src]=await out.embedPng(it.src));pg.drawImage(im,{x:v[0]+it.x,y:v[3]-it.y-it.h,width:it.w,height:it.h})}}
+  for(const it of items){const pg=pages[it.page],P=info[it.page];if(!pg||!P)continue;const rotate=L.degrees(P.rot);
+    if(it.type==='text'){if(!it.text.trim())continue;const [x,y]=P.v1.convertToPdfPoint(it.x,it.y+it.size*.85);pg.drawText(safe(it.text),{x,y,size:it.size,font,rotate,color:L.rgb(.07,.07,.07)})}
+    else{const im=cache[it.src]||(cache[it.src]=await out.embedPng(it.src)),[x,y]=P.v1.convertToPdfPoint(it.x,it.y+it.h);pg.drawImage(im,{x,y,width:it.w,height:it.h,rotate})}}
   if(warn.length)toast('Some characters aren’t supported by the PDF font and were replaced with "?".',4000);
   return out.save();
 }
