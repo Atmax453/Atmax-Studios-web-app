@@ -500,11 +500,11 @@ function openEditor(td){
   ed.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit(true)}if(e.key==='Escape')commit(false)};ed.onblur=()=>commit(true);
   P.el.appendChild(ed);ed.focus();ed.select()}
 function closeEditor(){const e=$('.ed');if(e)e.blur()}
-function xAnchor(it){
-  const P=info[it.page];if(!P||kind!=='xlsx')return;const ws=sheet(it.page),pr=P.el.getBoundingClientRect();
-  const pick=(els,v,horiz,key,px)=>{let b=els[0];if(!b)return[0,0];for(const e of els){const rc=e.getBoundingClientRect();if((horiz?rc.left-pr.left:rc.top-pr.top)<=v)b=e}
-    const rc=b.getBoundingClientRect(),st=horiz?rc.left-pr.left:rc.top-pr.top,sz=horiz?rc.width:rc.height,i=+b.dataset[key];return[i,Math.max(0,v-st)*px(ws,i)/(sz||1)]};
-  const [c,co]=pick($$('.xg th[data-c]'),it.x,true,'c',colPx),[r,ro]=pick($$('.xg tr[data-r]'),it.y,false,'r',rowPx);it.anchor={c,co,r,ro}}
+const CPAD=3;
+function cellBox(ws,addr){const {r,c}=XLSX.utils.decode_cell(addr),m=(ws['!merges']||[]).find(m=>m.s.r===r&&m.s.c===c),e=m?m.e:{r,c};let W=0,H=0;for(let x=c;x<=e.c;x++)W+=colPx(ws,x);for(let y=r;y<=e.r;y++)H+=rowPx(ws,y);return{r,c,W,H}}
+function fitIn(W,H,it){const bw=Math.max(4,W-CPAD*2),bh=Math.max(4,H-CPAD*2),ar=it.w0/it.h0;let w=bw,h=w/ar;if(h>bh){h=bh;w=h*ar}return{w:w*it.scale,h:h*it.scale,full:w}}
+function cellFit(it){const P=info[it.page];if(!P||kind!=='xlsx'||!it.cell||it._drag)return;const td=P.el.querySelector('td[data-a="'+it.cell+'"]');if(!td)return;
+  const pr=P.el.getBoundingClientRect(),r=td.getBoundingClientRect(),f=fitIn(r.width,r.height,it);it._full=f.full;it.x=r.left-pr.left+CPAD;it.y=r.top-pr.top+(r.height-f.h)/2;it.w=f.w;it.h=f.h}
 function setXmlCell(d,a,v,cached){
   const sd=d.getElementsByTagNameNS(NS.s,'sheetData')[0],rn=+a.match(/\d+/)[0],cn=colNum(a);
   let row=kids(sd,'row').find(x=>+x.getAttribute('r')===rn);
@@ -530,15 +530,17 @@ async function addDrawing(zip,ct,sd,path,sigs,stamp){
     sd.documentElement.insertBefore(el,[...sd.documentElement.children].find(x=>after.includes(x.localName))||null);
     ctOverride(ct,'/'+dp,'application/vnd.openxmlformats-officedocument.drawing+xml')}
   const drp=dp.replace(/([^/]+)$/,'_rels/$1.rels'),dr=zip.file(drp)?parse(await zip.file(drp).async('string')):parse('<Relationships xmlns="'+NS.pr+'"/>');
-  sigs.forEach((it,i)=>{const file='sf'+stamp+i+'.png',rid=newRid(dr),A=it.anchor,cx=Math.round(it.w*EMU),cy=Math.round(it.h*EMU),id=3000+i;
+  const ws=sheet(sheetPaths.indexOf(path));
+  sigs.forEach((it,i)=>{const B=cellBox(ws,it.cell),f=fitIn(B.W,B.H,it),A={c:B.c,r:B.r,co:CPAD,ro:Math.max(0,(B.H-f.h)/2)};it={...it,w:f.w,h:f.h};
+    const file='sf'+stamp+i+'.png',rid=newRid(dr),cx=Math.round(it.w*EMU),cy=Math.round(it.h*EMU),id=3000+i;
     zip.file('xl/media/'+file,b64(it.src),{base64:true});addRel(dr,rid,T_IMG,'../media/'+file);
-    const ws=sheet(sheetPaths.indexOf(path));let ec=A.c,ex=A.co+it.w,er=A.r,ey=A.ro+it.h;while(ex>colPx(ws,ec)&&ec<16383){ex-=colPx(ws,ec);ec++}while(ey>rowPx(ws,er)&&er<1048575){ey-=rowPx(ws,er);er++}
+    let ec=A.c,ex=A.co+it.w,er=A.r,ey=A.ro+it.h;while(ex>colPx(ws,ec)&&ec<16383){ex-=colPx(ws,ec);ec++}while(ey>rowPx(ws,er)&&er<1048575){ey-=rowPx(ws,er);er++}
     dd.documentElement.appendChild(frag(dd,`<xdr:twoCellAnchor editAs="oneCell" xmlns:xdr="${NS.xdr}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><xdr:from><xdr:col>${A.c}</xdr:col><xdr:colOff>${Math.round(A.co*EMU)}</xdr:colOff><xdr:row>${A.r}</xdr:row><xdr:rowOff>${Math.round(A.ro*EMU)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${ec}</xdr:col><xdr:colOff>${Math.round(ex*EMU)}</xdr:colOff><xdr:row>${er}</xdr:row><xdr:rowOff>${Math.round(ey*EMU)}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Signature ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`))});
   ctDefault(ct,'png','image/png');zip.file(dp,ser(dd));zip.file(drp,ser(dr))}
 async function buildXlsx(){
   const zip=await JSZip.loadAsync(bytes),ct=parse(await zip.file('[Content_Types].xml').async('string')),stamp=Date.now().toString(36);let any=false;
   for(let s=0;s<sheetPaths.length;s++){
-    const ek=Object.keys(edits).filter(k=>k.startsWith(s+'!')),sg=items.filter(i=>i.page===s&&i.type==='sig'&&i.anchor);if(!ek.length&&!sg.length)continue;
+    const ek=Object.keys(edits).filter(k=>k.startsWith(s+'!')),sg=items.filter(i=>i.page===s&&i.type==='sig'&&i.cell);if(!ek.length&&!sg.length)continue;
     const path=sheetPaths[s],d=parse(await zip.file(path).async('string'));any=true;
     for(const k of ek)setXmlCell(d,k.slice(k.indexOf('!')+1),edits[k]);
     const calc=evalSheet(s);for(const a in calc)setXmlCell(d,a,calc[a],true);
@@ -569,10 +571,9 @@ function mk(it){
   }
   P.el.appendChild(el);size(el,it);if(sel===it.id)pop(it);return el;
 }
-function size(el,it){const s=info[it.page].s;el.style.left=it.x*s+'px';el.style.top=it.y*s+'px';
+function size(el,it){cellFit(it);const s=info[it.page].s;el.style.left=it.x*s+'px';el.style.top=it.y*s+'px';
   if(it.type==='text'){const inp=el.querySelector('input'),fs=it.size*s;inp.style.fontSize=fs+'px';inp.style.width=Math.max(3,measure(it.text||' ',fs)+fs*.6)+'px'}
   else{el.style.width=it.w*s+'px';el.style.height=it.h*s+'px'}
-  if(kind==='xlsx')xAnchor(it);
   const pp=$('.pop');if(pp&&sel===it.id)placePop(pp,it)}
 const mc=document.createElement('canvas').getContext('2d');
 function measure(t,fs){mc.font=fs+'px Helvetica, Arial, sans-serif';return mc.measureText(t).width}
@@ -588,13 +589,16 @@ function redraw(it){const el=$('.it[data-id="'+it.id+'"]');if(el)size(el,it)}
 function drag(e,it,kd){
   if(e.button>0)return;e.stopPropagation();const P=info[it.page],s=P.s,k=P.k,el=e.currentTarget;
   if(kd==='move'&&it.type==='text'&&e.target.tagName==='INPUT'&&!e.target.readOnly)return;
-  e.preventDefault();select(it.id);snap();const sx=e.clientX,sy=e.clientY,o={...it};let moved=false;
+  e.preventDefault();select(it.id);snap();const sx=e.clientX,sy=e.clientY,o={...it},cellSig=kind==='xlsx'&&!!it.cell;let moved=false;if(cellSig&&kd==='move')it._drag=true;
   el.setPointerCapture(e.pointerId);const pw=P.el.clientWidth/s,ph=P.el.clientHeight/s;
   const mv=ev=>{const dx=(ev.clientX-sx)/k,dy=(ev.clientY-sy)/k;if(Math.abs(dx)+Math.abs(dy)>1)moved=true;
     if(kd==='move'){it.x=Math.max(0,Math.min(pw-10,o.x+dx));it.y=Math.max(0,Math.min(ph-8,o.y+dy))}
+    else if(cellSig){it.scale=Math.max(.25,Math.min(1,(o.w+dx)/(it._full||o.w)))}
     else{const w=Math.max(16,Math.min(pw-o.x,o.w+dx));it.h=o.h*w/o.w;it.w=w}
     redraw(it)};
   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+    if(cellSig&&it._drag){delete it._drag;if(moved){const r=el.getBoundingClientRect(),t=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2).map(x=>x.closest&&x.closest('td[data-a]')).find(Boolean);
+      if(t&&!t.classList.contains('fx'))it.cell=t.dataset.a;else toast('Drop it on a cell you can fill in.')}redraw(it)}
     if(!moved){hist.pop();if(it.type==='text'){const i=el.querySelector('input');if(i.readOnly)editText(it);else i.focus()}}};
   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
@@ -622,7 +626,7 @@ $('#zIn').onclick=()=>setZoom(1);$('#zOut').onclick=()=>setZoom(-1);
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 let tickSrc='';{const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.strokeStyle='#111';x.lineWidth=14;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(18,64);x.lineTo(48,94);x.lineTo(104,26);x.stroke();tickSrc=c.toDataURL()}
 function setMode(m){mode=m&&mode===m?null:m;$$('.tool[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));$$('.page').forEach(p=>p.classList.toggle('placing',!!mode));
-  const X=kind==='xlsx';hint(mode?{text:X?'Tap a cell to type in it.':'Tap the page where the text should go.',date:X?'Tap a cell to put today’s date in it.':'Tap where the date should go.',tick:X?'Tap a cell to tick it.':'Tap where the tick should go.',sign:'Tap where your signature should go. Drag to move it, use the blue dot to resize.'}[mode]:'')}
+  const X=kind==='xlsx';hint(mode?{text:X?'Tap a cell to type in it.':'Tap the page where the text should go.',date:X?'Tap a cell to put today’s date in it.':'Tap where the date should go.',tick:X?'Tap a cell to tick it.':'Tap where the tick should go.',sign:X?'Tap the cell that should hold your signature.':'Tap where your signature should go. Drag to move it, use the blue dot to resize.'}[mode]:'')}
 $('#tools').onclick=e=>{const b=e.target.closest('.tool[data-mode]');if(!b)return;
   if(b.dataset.mode==='sign'&&mode!=='sign'){sigTarget=null;openPad();return}setMode(b.dataset.mode)};
 $('#hintX').onclick=()=>setMode(null);
@@ -633,6 +637,9 @@ $('#pages').addEventListener('pointerdown',e=>{
   if(!mode){if(!e.target.closest('.it,.pop')){sel=null;$$('.it').forEach(x=>x.classList.remove('sel'));$$('.pop').forEach(x=>x.remove())}return}
   if(e.target.closest('.f,.sigf,.it,.pop,.ed'))return;
   const p=+pg.dataset.p,P=info[p];if(!P)return;
+  if(kind==='xlsx'&&mode==='sign'&&pending){const td=e.target.closest('td[data-a]');if(!td)return;e.preventDefault();skipClick=true;
+    if(td.classList.contains('fx')){toast('Pick a cell you can fill in.');return}
+    add({type:'sig',page:p,cell:td.dataset.a,scale:1,w0:pending.w,h0:pending.h,x:0,y:0,w:10,h:10,src:pending.src});setMode(null);return}
   if(kind==='xlsx'&&mode!=='sign'){const td=e.target.closest('td[data-a]');if(!td)return;e.preventDefault();skipClick=true;const m=mode;setMode(null);
     if(m==='text')openEditor(td);else if(td.classList.contains('fx'))toast('That cell is calculated automatically.');else setCellVal(td.dataset.a,m==='date'?today():'✓');return}
   e.preventDefault();const r=pg.getBoundingClientRect(),x=(e.clientX-r.left)/P.k,y=(e.clientY-r.top)/P.k,pdf=kind==='pdf',fs=pdf?11:15,tk=pdf?14:18;
