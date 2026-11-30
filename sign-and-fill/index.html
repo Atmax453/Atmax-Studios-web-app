@@ -89,6 +89,14 @@ table.xl{border-collapse:collapse;table-layout:fixed;font:13px/1.25 Calibri,Carl
 .openbig svg{width:30px;height:30px;color:var(--acc);flex:none}
 .openbig span{display:grid}.openbig small{color:var(--ink2);font-size:14px}
 @media(max-width:924px){.openbig{margin:12px 12px 0}}
+.choice{display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:72px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.choice:first-of-type{border-color:var(--acc);background:var(--acc2)}
+.choice svg{width:30px;height:30px;color:var(--acc);flex:none}.choice span{display:grid;gap:2px}.choice small{color:var(--ink2);font-size:14px}
+.xl td.hassig{vertical-align:middle;padding:3px}.xl td img.csig{display:block;max-width:100%;pointer-events:none}
+.xl td.pickable{cursor:pointer}.xl td.pickable:hover{outline:2px solid rgba(35,64,216,.5);outline-offset:-2px}
+.xl td.sugg{outline:2.5px dashed var(--acc);outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(35,64,216,.12);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 999px rgba(35,64,216,.22)}}
+@media(prefers-reduced-motion:reduce){.xl td.sugg{animation:none}}
 .zoom{position:fixed;z-index:25;right:12px;bottom:20px;display:none;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden}
 .zoom.show{display:flex}
 .zoom button{width:46px;height:46px;border:0;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
@@ -101,6 +109,7 @@ table.xl{border-collapse:collapse;table-layout:fixed;font:13px/1.25 Calibri,Carl
 .editing{outline:2.5px solid var(--acc)!important;outline-offset:-2px}
 body.docked .tools,body.docked .zoom,body.docked .hint{visibility:hidden}
 body.noscroll{overflow:hidden}
+body.hinting #pages{margin-bottom:240px}
 .xl tr>th:first-child{position:sticky;left:0;z-index:1}
 @media(max-width:700px){
  .bar{padding:6px 10px}.bar h1{font-size:17px}.bar .btn{padding:0 12px}
@@ -181,9 +190,13 @@ body.noscroll{overflow:hidden}
   </div>
 </div>
 <div class="hint" id="ready" role="status"><span id="readyT"></span><button id="readyGo" style="background:#fff;color:#2340d8">Save / Share</button><button id="readyX" aria-label="Close">✕</button></div>
-<div class="hint" id="hint" role="status"><span id="hintT"></span><button id="hintX">Cancel</button></div>
+<div class="hint" id="hint" role="status"><span id="hintT"></span><button id="hintGo" hidden style="background:#fff;color:#2340d8"></button><button id="hintX">Cancel</button></div>
 <div class="zoom" id="zoom"><button id="zOut" aria-label="Zoom out">−</button><span id="zL">Fit</span><button id="zIn" aria-label="Zoom in">+</button></div>
 <div class="dock" id="dock" hidden><div class="dl" id="dockL"></div><div class="drow"><input id="dockI" type="text" enterkeyhint="done" autocomplete="off"><button class="btn pri" id="dockOk">Done</button></div></div>
+<div class="sheet" id="how" role="dialog" aria-modal="true" aria-labelledby="howT"><div class="pad"><h2 id="howT">Where should the signature go?</h2>
+<button class="choice" id="howCell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/><path d="M11 16c1-2 2-3 3-1s2 1 4-1" stroke-width="1.6"/></svg><span><b>Put it in a cell</b><small>Best for forms. I’ll suggest the right cell and the signature stays inside it.</small></span></button>
+<button class="choice" id="howFree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span><b>Place it freely</b><small>Drag it anywhere over the sheet.</small></span></button>
+</div></div>
 <div class="drop" id="drop">Drop a PDF, Word or Excel file</div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -305,7 +318,7 @@ let kind='pdf',bytes=null,doc=null,fname=SAMPLE,info=[],items=[],vals={},mode=nu
 let wb=null,si=0,edits={},sheetPaths=[],skipClick=false;
 const toastEl=$('#toast');let tt;
 function toast(m,ms=2600){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),ms)}
-function hint(m){$('#hintT').textContent=m||'';$('#hint').classList.toggle('show',!!m)}
+function hint(m){$('#hintT').textContent=m||'';$('#hint').classList.toggle('show',!!m);document.body.classList.toggle('hinting',!!m)}
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const phone=()=>matchMedia('(max-width:700px)').matches;
 let zoom=1;const ZS=[1,1.5,2,3];
@@ -481,10 +494,11 @@ function renderSheet(){
       const k=si+'!'+a,txt=k in edits?edits[k]:cell?(cell.f&&a in calc?fmtCell(cell,calc[a]):(cell.w??(cell.v==null?'':String(cell.v)))):'';
       const fg=cell&&cell.s&&cell.s.patternType==='solid'&&cell.s.fgColor&&cell.s.fgColor.rgb;const bg=fg&&/^[0-9A-F]{6,8}$/i.test(fg)?'background:#'+fg.slice(-6):'';
       const num=(cell&&cell.t==='n'&&!(k in edits))||(k in edits&&toNum(edits[k])!==null);
-      h+='<td data-a="'+a+'"'+span+' class="'+(cell&&cell.f?'fx ':'')+(num?'n':'')+'"'+(bg?' style="'+bg+'"':'')+'>'+esc(txt)+'</td>'}
+      const sg=items.find(i=>i.page===si&&i.cell===a);let img='';if(sg){const B=cellBox(ws,a),f=fitIn(B.W,B.H,sg);img='<img class="csig" alt="Signature" src="'+esc(sg.src)+'" style="width:'+f.w.toFixed(1)+'px;height:'+f.h.toFixed(1)+'px">'}
+      h+='<td data-a="'+a+'"'+span+' class="'+(cell&&cell.f?'fx ':'')+(num?'n ':'')+(sg?'hassig':'')+'"'+(bg?' style="'+bg+'"':'')+'>'+esc(txt)+img+'</td>'}
     h+='</tr>'}
   box.innerHTML=h+'</table></div></div>';
-  info=[];info[si]={el:box.querySelector('.xg'),s:1,k:1};
+  info=[];info[si]={el:box.querySelector('.xg'),s:1,k:1};markCandidates();
   $('#info').textContent=fname+' · '+wb.SheetNames.length+' sheet'+(wb.SheetNames.length>1?'s':'')+' · tap a cell to type';
   drawItems();zoomUI();
 }
@@ -503,8 +517,36 @@ function closeEditor(){const e=$('.ed');if(e)e.blur()}
 const CPAD=3;
 function cellBox(ws,addr){const {r,c}=XLSX.utils.decode_cell(addr),m=(ws['!merges']||[]).find(m=>m.s.r===r&&m.s.c===c),e=m?m.e:{r,c};let W=0,H=0;for(let x=c;x<=e.c;x++)W+=colPx(ws,x);for(let y=r;y<=e.r;y++)H+=rowPx(ws,y);return{r,c,W,H}}
 function fitIn(W,H,it){const bw=Math.max(4,W-CPAD*2),bh=Math.max(4,H-CPAD*2),ar=it.w0/it.h0;let w=bw,h=w/ar;if(h>bh){h=bh;w=h*ar}return{w:w*it.scale,h:h*it.scale,full:w}}
-function cellFit(it){const P=info[it.page];if(!P||kind!=='xlsx'||!it.cell||it._drag)return;const td=P.el.querySelector('td[data-a="'+it.cell+'"]');if(!td)return;
-  const pr=P.el.getBoundingClientRect(),r=td.getBoundingClientRect(),f=fitIn(r.width,r.height,it);it._full=f.full;it.x=r.left-pr.left+CPAD;it.y=r.top-pr.top+(r.height-f.h)/2;it.w=f.w;it.h=f.h}
+function xAnchor(it){
+  const P=info[it.page];if(!P||kind!=='xlsx'||it.cell)return;const ws=sheet(it.page),pr=P.el.getBoundingClientRect();
+  const pick=(els,v,horiz,key,px)=>{let b=els[0];if(!b)return[0,0];for(const e of els){const rc=e.getBoundingClientRect();if((horiz?rc.left-pr.left:rc.top-pr.top)<=v)b=e}
+    const rc=b.getBoundingClientRect(),st=horiz?rc.left-pr.left:rc.top-pr.top,sz=horiz?rc.width:rc.height,i=+b.dataset[key];return[i,Math.max(0,v-st)*px(ws,i)/(sz||1)]};
+  const [c,co]=pick($$('.xg th[data-c]'),it.x,true,'c',colPx),[r,ro]=pick($$('.xg tr[data-r]'),it.y,false,'r',rowPx);it.anchor={c,co,r,ro}}
+function covered(ws,r,c){return(ws['!merges']||[]).some(m=>r>=m.s.r&&r<=m.e.r&&c>=m.s.c&&c<=m.e.c&&(r!==m.s.r||c!==m.s.c))}
+function sigCandidates(){
+  const ws=sheet(si),out=[],seen=new Set(),D=XLSX.utils,R=ws['!ref']?D.decode_range(ws['!ref']):null;if(!R)return out;
+  const free=(r,c)=>{if(covered(ws,r,c))return null;const ad=D.encode_cell({r,c}),cl=ws[ad];if(cl&&cl.f)return null;return(!cl||cl.v==null||String(cl.v).trim()==='')?ad:false};
+  for(const a of Object.keys(ws)){if(a[0]==='!')continue;const c=ws[a];if(typeof c.v!=='string'||c.v.length>40||!/\bsign/i.test(c.v))continue;
+    const {r,c:col}=D.decode_cell(a),m=(ws['!merges']||[]).find(m=>m.s.r===r&&m.s.c===col),ec=m?m.e.c:col,er=m?m.e.r:r;let hit=null;
+    for(let x=ec+1;x<=Math.min(ec+6,R.e.c);x++){if(covered(ws,r,x))continue;const f=free(r,x);if(f){hit=f}break}
+    if(!hit){const f=free(er+1,col);if(f)hit=f}
+    if(hit&&!seen.has(hit)){seen.add(hit);out.push({a:hit,label:c.v.trim(),strong:/^\s*sign(ature)?\b/i.test(c.v)})}}
+  return out.sort((x,y)=>y.strong-x.strong)}
+let moving=null;
+function placeInCell(addr){const ws=sheet(si);snap();items=items.filter(i=>!(i.page===si&&i.cell===addr&&i!==moving));
+  if(moving){moving.cell=addr}else items.push({id:++seq,type:'sig',page:si,cell:addr,scale:1,w0:pending.w,h0:pending.h,src:pending.src});
+  moving=null;setMode(null);renderSheet();toast('Signature placed in cell '+addr)}
+function sigMenu(td,it){$$('.pop').forEach(e=>e.remove());const P=info[si],pr=P.el.getBoundingClientRect(),r=td.getBoundingClientRect(),d=document.createElement('div');d.className='pop';
+  const b=(t,l,f,c)=>{const x=document.createElement('button');x.textContent=t;x.setAttribute('aria-label',l);if(c)x.className=c;x.onpointerdown=e=>e.stopPropagation();x.onclick=f;d.appendChild(x)};
+  b('−','Smaller signature',()=>{snap();it.scale=Math.max(.3,it.scale-.15);renderSheet()});b('+','Bigger signature',()=>{snap();it.scale=Math.min(1,it.scale+.15);renderSheet()});
+  b('Move','Move to another cell',()=>{moving=it;pending={src:it.src,w:it.w0,h:it.h0};d.remove();setMode('pick')});
+  b('Remove','Remove signature',()=>{snap();items=items.filter(i=>i!==it);renderSheet()},'del');
+  P.el.appendChild(d);d.style.left=Math.max(4,Math.min(r.left-pr.left,P.el.clientWidth-d.offsetWidth-4))+'px';d.style.top=Math.max(4,r.top-pr.top-d.offsetHeight-6)+'px'}
+function markCandidates(){$$('.xl td.sugg,.xl td.pickable').forEach(t=>t.classList.remove('sugg','pickable'));$('#hintGo').hidden=true;
+  if(kind!=='xlsx'||mode!=='pick')return;$$('.xl td[data-a]:not(.fx)').forEach(t=>t.classList.add('pickable'));
+  const cs=sigCandidates().filter(c=>$('td[data-a="'+c.a+'"]'));cs.forEach(c=>$('td[data-a="'+c.a+'"]').classList.add('sugg'));
+  if(cs[0]){const g=$('#hintGo');g.hidden=false;g.textContent='Use '+cs[0].a;g.onclick=()=>placeInCell(cs[0].a);$('#hintT').textContent='Suggested: '+cs[0].a+', next to “'+cs[0].label.slice(0,24)+'”. Or tap any cell.';
+    $('td[data-a="'+cs[0].a+'"]').scrollIntoView({block:'center',behavior:'smooth'})}}
 function setXmlCell(d,a,v,cached){
   const sd=d.getElementsByTagNameNS(NS.s,'sheetData')[0],rn=+a.match(/\d+/)[0],cn=colNum(a);
   let row=kids(sd,'row').find(x=>+x.getAttribute('r')===rn);
@@ -531,16 +573,16 @@ async function addDrawing(zip,ct,sd,path,sigs,stamp){
     ctOverride(ct,'/'+dp,'application/vnd.openxmlformats-officedocument.drawing+xml')}
   const drp=dp.replace(/([^/]+)$/,'_rels/$1.rels'),dr=zip.file(drp)?parse(await zip.file(drp).async('string')):parse('<Relationships xmlns="'+NS.pr+'"/>');
   const ws=sheet(sheetPaths.indexOf(path));
-  sigs.forEach((it,i)=>{const B=cellBox(ws,it.cell),f=fitIn(B.W,B.H,it),A={c:B.c,r:B.r,co:CPAD,ro:Math.max(0,(B.H-f.h)/2)};it={...it,w:f.w,h:f.h};
+  sigs.forEach((it,i)=>{let A,mode='oneCell';if(it.cell){const B=cellBox(ws,it.cell),f=fitIn(B.W,B.H,it);A={c:B.c,r:B.r,co:CPAD,ro:Math.max(0,(B.H-f.h)/2)};it={...it,w:f.w,h:f.h};mode='twoCell'}else A=it.anchor;
     const file='sf'+stamp+i+'.png',rid=newRid(dr),cx=Math.round(it.w*EMU),cy=Math.round(it.h*EMU),id=3000+i;
     zip.file('xl/media/'+file,b64(it.src),{base64:true});addRel(dr,rid,T_IMG,'../media/'+file);
     let ec=A.c,ex=A.co+it.w,er=A.r,ey=A.ro+it.h;while(ex>colPx(ws,ec)&&ec<16383){ex-=colPx(ws,ec);ec++}while(ey>rowPx(ws,er)&&er<1048575){ey-=rowPx(ws,er);er++}
-    dd.documentElement.appendChild(frag(dd,`<xdr:twoCellAnchor editAs="oneCell" xmlns:xdr="${NS.xdr}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><xdr:from><xdr:col>${A.c}</xdr:col><xdr:colOff>${Math.round(A.co*EMU)}</xdr:colOff><xdr:row>${A.r}</xdr:row><xdr:rowOff>${Math.round(A.ro*EMU)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${ec}</xdr:col><xdr:colOff>${Math.round(ex*EMU)}</xdr:colOff><xdr:row>${er}</xdr:row><xdr:rowOff>${Math.round(ey*EMU)}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Signature ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`))});
+    dd.documentElement.appendChild(frag(dd,`<xdr:twoCellAnchor editAs="${mode}" xmlns:xdr="${NS.xdr}" xmlns:a="${NS.a}" xmlns:r="${NS.r}"><xdr:from><xdr:col>${A.c}</xdr:col><xdr:colOff>${Math.round(A.co*EMU)}</xdr:colOff><xdr:row>${A.r}</xdr:row><xdr:rowOff>${Math.round(A.ro*EMU)}</xdr:rowOff></xdr:from><xdr:to><xdr:col>${ec}</xdr:col><xdr:colOff>${Math.round(ex*EMU)}</xdr:colOff><xdr:row>${er}</xdr:row><xdr:rowOff>${Math.round(ey*EMU)}</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="Signature ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>`))});
   ctDefault(ct,'png','image/png');zip.file(dp,ser(dd));zip.file(drp,ser(dr))}
 async function buildXlsx(){
   const zip=await JSZip.loadAsync(bytes),ct=parse(await zip.file('[Content_Types].xml').async('string')),stamp=Date.now().toString(36);let any=false;
   for(let s=0;s<sheetPaths.length;s++){
-    const ek=Object.keys(edits).filter(k=>k.startsWith(s+'!')),sg=items.filter(i=>i.page===s&&i.type==='sig'&&i.cell);if(!ek.length&&!sg.length)continue;
+    const ek=Object.keys(edits).filter(k=>k.startsWith(s+'!')),sg=items.filter(i=>i.page===s&&i.type==='sig'&&(i.cell||i.anchor));if(!ek.length&&!sg.length)continue;
     const path=sheetPaths[s],d=parse(await zip.file(path).async('string'));any=true;
     for(const k of ek)setXmlCell(d,k.slice(k.indexOf('!')+1),edits[k]);
     const calc=evalSheet(s);for(const a in calc)setXmlCell(d,a,calc[a],true);
@@ -558,7 +600,7 @@ async function buildXlsx(){
 function snap(){hist.push(JSON.stringify({i:items,e:edits}));if(hist.length>60)hist.shift()}
 function drawItems(){$$('.it,.pop').forEach(e=>e.remove());items.forEach(mk)}
 function mk(it){
-  const P=info[it.page];if(!P)return;const el=document.createElement('div');el.className='it'+(sel===it.id?' sel':'');el.dataset.id=it.id;
+  const P=info[it.page];if(!P||it.cell)return;const el=document.createElement('div');el.className='it'+(sel===it.id?' sel':'');el.dataset.id=it.id;
   if(it.type==='text'){
     const inp=document.createElement('input');inp.value=it.text;inp.setAttribute('aria-label','Text');inp.readOnly=phone();
     inp.onfocus=()=>{snap();select(it.id)};inp.oninput=()=>{it.text=inp.value;size(el,it)};inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
@@ -571,9 +613,10 @@ function mk(it){
   }
   P.el.appendChild(el);size(el,it);if(sel===it.id)pop(it);return el;
 }
-function size(el,it){cellFit(it);const s=info[it.page].s;el.style.left=it.x*s+'px';el.style.top=it.y*s+'px';
+function size(el,it){const s=info[it.page].s;el.style.left=it.x*s+'px';el.style.top=it.y*s+'px';
   if(it.type==='text'){const inp=el.querySelector('input'),fs=it.size*s;inp.style.fontSize=fs+'px';inp.style.width=Math.max(3,measure(it.text||' ',fs)+fs*.6)+'px'}
   else{el.style.width=it.w*s+'px';el.style.height=it.h*s+'px'}
+  if(kind==='xlsx')xAnchor(it);
   const pp=$('.pop');if(pp&&sel===it.id)placePop(pp,it)}
 const mc=document.createElement('canvas').getContext('2d');
 function measure(t,fs){mc.font=fs+'px Helvetica, Arial, sans-serif';return mc.measureText(t).width}
@@ -625,8 +668,8 @@ $('#zIn').onclick=()=>setZoom(1);$('#zOut').onclick=()=>setZoom(-1);
 /* ---------- tools ---------- */
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 let tickSrc='';{const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.strokeStyle='#111';x.lineWidth=14;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(18,64);x.lineTo(48,94);x.lineTo(104,26);x.stroke();tickSrc=c.toDataURL()}
-function setMode(m){mode=m&&mode===m?null:m;$$('.tool[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));$$('.page').forEach(p=>p.classList.toggle('placing',!!mode));
-  const X=kind==='xlsx';hint(mode?{text:X?'Tap a cell to type in it.':'Tap the page where the text should go.',date:X?'Tap a cell to put today’s date in it.':'Tap where the date should go.',tick:X?'Tap a cell to tick it.':'Tap where the tick should go.',sign:X?'Tap the cell that should hold your signature.':'Tap where your signature should go. Drag to move it, use the blue dot to resize.'}[mode]:'')}
+function setMode(m){mode=m&&mode===m?null:m;if(mode!=='pick')moving=null;$$('.tool[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));$$('.page').forEach(p=>p.classList.toggle('placing',!!mode));
+  const X=kind==='xlsx';hint(mode?{text:X?'Tap a cell to type in it.':'Tap the page where the text should go.',date:X?'Tap a cell to put today’s date in it.':'Tap where the date should go.',tick:X?'Tap a cell to tick it.':'Tap where the tick should go.',sign:'Tap where your signature should go. Drag to move it, use the blue dot to resize.',pick:'Tap the cell that should hold your signature.'}[mode]:'');if(kind==='xlsx')markCandidates()}
 $('#tools').onclick=e=>{const b=e.target.closest('.tool[data-mode]');if(!b)return;
   if(b.dataset.mode==='sign'&&mode!=='sign'){sigTarget=null;openPad();return}setMode(b.dataset.mode)};
 $('#hintX').onclick=()=>setMode(null);
@@ -637,9 +680,8 @@ $('#pages').addEventListener('pointerdown',e=>{
   if(!mode){if(!e.target.closest('.it,.pop')){sel=null;$$('.it').forEach(x=>x.classList.remove('sel'));$$('.pop').forEach(x=>x.remove())}return}
   if(e.target.closest('.f,.sigf,.it,.pop,.ed'))return;
   const p=+pg.dataset.p,P=info[p];if(!P)return;
-  if(kind==='xlsx'&&mode==='sign'&&pending){const td=e.target.closest('td[data-a]');if(!td)return;e.preventDefault();skipClick=true;
-    if(td.classList.contains('fx')){toast('Pick a cell you can fill in.');return}
-    add({type:'sig',page:p,cell:td.dataset.a,scale:1,w0:pending.w,h0:pending.h,x:0,y:0,w:10,h:10,src:pending.src});setMode(null);return}
+  if(kind==='xlsx'&&mode==='pick'){const td=e.target.closest('td[data-a]');if(!td)return;e.preventDefault();skipClick=true;
+    if(td.classList.contains('fx')){toast('That cell fills itself in. Pick another one.');return}placeInCell(td.dataset.a);return}
   if(kind==='xlsx'&&mode!=='sign'){const td=e.target.closest('td[data-a]');if(!td)return;e.preventDefault();skipClick=true;const m=mode;setMode(null);
     if(m==='text')openEditor(td);else if(td.classList.contains('fx'))toast('That cell is calculated automatically.');else setCellVal(td.dataset.a,m==='date'?today():'✓');return}
   e.preventDefault();const r=pg.getBoundingClientRect(),x=(e.clientX-r.left)/P.k,y=(e.clientY-r.top)/P.k,pdf=kind==='pdf',fs=pdf?11:15,tk=pdf?14:18;
@@ -649,7 +691,7 @@ $('#pages').addEventListener('pointerdown',e=>{
   else if(mode==='sign'&&pending){const w=Math.min(pdf?150:200,pg.clientWidth/P.s-x),h=w*pending.h/pending.w;add({type:'sig',page:p,x,y:y-h*.7,w,h,src:pending.src})}
   skipClick=true;setMode(mode);
 });
-$('#pages').addEventListener('click',e=>{if(skipClick){skipClick=false;return}if(kind!=='xlsx'||mode)return;const td=e.target.closest('td[data-a]');if(td&&!e.target.closest('.it'))openEditor(td)});
+$('#pages').addEventListener('click',e=>{if(skipClick){skipClick=false;return}if(kind!=='xlsx'||mode)return;const td=e.target.closest('td[data-a]');if(!td||e.target.closest('.it,.pop'))return;const sg=items.find(i=>i.page===si&&i.cell===td.dataset.a);if(sg)sigMenu(td,sg);else openEditor(td)});
 document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&sel&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){snap();items=items.filter(i=>i.id!==sel);sel=null;drawItems()}
   if(e.key==='Escape'){if($('#sheet').classList.contains('show'))closePad();else if(mode)setMode(null)}});
 
@@ -695,7 +737,11 @@ $('#cancel').onclick=closePad;$('#sheet').onclick=e=>{if(e.target.id==='sheet')c
 function useSig(s){closePad();pending=s;
   if(sigTarget){const {p,r}=sigTarget,sc=info[p].s,R=rectCss(p,r),bw=R.w/sc,bh=R.h/sc;let w=bw,h=w*s.h/s.w;if(h>bh){h=bh;w=h*s.w/s.h}
     add({type:'sig',page:p,x:R.l/sc,y:R.t/sc+(bh-h)/2,w,h,src:s.src});sigTarget=null;return}
+  if(kind==='xlsx'){$('#how').classList.add('show');return}
   if(mode!=='sign')setMode('sign')}
+$('#howCell').onclick=()=>{$('#how').classList.remove('show');setMode('pick')};
+$('#howFree').onclick=()=>{$('#how').classList.remove('show');setMode('sign')};
+$('#how').onclick=e=>{if(e.target.id==='how')$('#how').classList.remove('show')};
 
 /* ---------- export ---------- */
 async function buildPdf(){
