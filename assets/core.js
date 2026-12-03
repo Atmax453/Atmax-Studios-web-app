@@ -780,6 +780,76 @@ function lockSheet(t, what) {
     paid ? detail(t.id) : play(t.id);
   };
 }
+function myWeight() {
+  if (S.mh) return { n: 3, who: "production house" };
+  if (S.me) {
+    const dr = S.T.some((t) => (Array.isArray(t.credits) ? t.credits : []).some((c) => c && c.pid == S.me.id && /director/i.test(c.r || "")));
+    return dr ? { n: 3, who: "director" } : { n: 2, who: "creator" };
+  }
+  return { n: 1, who: "viewer" };
+}
+function ratingGuide() {
+  const w = myWeight(), rows = [["Viewer", 1], ["Creator (cast or crew with a profile)", 2], ["Director", 3], ["Production house", 3]], steps = [
+    ["Ratings build reputations", "Anyone who has bought or watched a film can rate the people in its Cast & crew from 1 to 5 stars. The Top Performances board on the home screen ranks people by these ratings."],
+    ["More ratings beat one big rating", "Everyone starts from a neutral 3.5 stars. Each rating moves a person towards its stars. So ten 4-star ratings rank above one 5-star rating, and a person climbs the board by being rated by many people."],
+    ["What your rating is worth", '<div class="rgw">'.concat(rows.map(([l, n]) => '<div class="rgr'.concat(n == w.n && l.toLowerCase().indexOf(w.who) == 0 ? " me" : "", '"><span>').concat(l, "</span><b>counts as ").concat(n, "</b></div>")).join(""), '</div><p style="margin:.7rem 0 0">').concat(w.who == "viewer" ? "Your rating counts as 1 viewer." : "You are a " + w.who + ", so your rating counts as " + w.n + " viewers.", "</p>")],
+    ["A few rules", "You can't rate yourself. Your own rating is ignored. You rate one person once per film, and you can change it any time. You need to have bought or watched the film first."]
+  ];
+  let i = 0;
+  const d = document.createElement("div");
+  d.className = "mod";
+  d.style.zIndex = 100002;
+  d.setAttribute("role", "dialog");
+  d.setAttribute("aria-modal", "true");
+  const draw2 = () => {
+    const [h, b] = steps[i];
+    d.innerHTML = '<div class="mbox" style="max-width:440px"><div class="mbody"><div class="rgd">'.concat(steps.map((_, k) => '<i class="'.concat(k == i ? "on" : "", '"></i>')).join(""), '</div><h3 style="margin:.6rem 0 .5rem">').concat(h, '</h3><div class="rgb2">').concat(b.charAt(0) == "<" ? b : '<p style="margin:0">' + esc(b) + "</p>", '</div><div class="acts" style="justify-content:space-between;margin-top:1.2rem"><button class="btn ghost" id="rgx">').concat(i ? "Back" : "Skip", '</button><button class="btn" id="rgn">').concat(i == steps.length - 1 ? "Got it" : "Next", "</button></div></div></div>");
+    d.querySelector("#rgx").onclick = () => {
+      if (i) {
+        i--;
+        draw2();
+      } else d.remove();
+    };
+    d.querySelector("#rgn").onclick = () => {
+      if (i < steps.length - 1) {
+        i++;
+        draw2();
+      } else d.remove();
+    };
+    d.querySelector("#rgn").focus();
+  };
+  document.body.appendChild(d);
+  d.onclick = (e) => {
+    if (e.target === d) d.remove();
+  };
+  draw2();
+  try {
+    if (S.user) localStorage.setItem("atmax_rg_" + S.user.id, "1");
+  } catch (e) {
+  }
+}
+function ratingGuideOnce() {
+  try {
+    if (!S.user) return;
+    let n = 0;
+    const t = setInterval(() => {
+      try {
+        n++;
+        if (!S.user || n > 10) {
+          clearInterval(t);
+          return;
+        }
+        if (!(S.me || S.mh)) return;
+        clearInterval(t);
+        if (document.querySelector(".mod") || localStorage.getItem("atmax_rg_" + S.user.id)) return;
+        ratingGuide();
+      } catch (e) {
+        clearInterval(t);
+      }
+    }, 1e3);
+  } catch (e) {
+  }
+}
 function rateSheet(t, pid, name, role, cur, parent) {
   if (!S.user) return gate("rate cast and crew");
   canRate(t.id).then((ok) => ok ? rateSheet0(t, pid, name, role, cur, parent) : lockSheet(t, "rate " + name));
@@ -790,12 +860,13 @@ function rateSheet0(t, pid, name, role, cur, parent) {
   d.style.zIndex = 100001;
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-modal", "true");
-  d.innerHTML = '<div class="mbox" style="max-width:380px"><div class="mbody" style="text-align:center"><h3 style="margin:.2rem 0">'.concat(esc(name), '</h3><p style="margin:.1rem 0 .8rem;opacity:.7">').concat(esc(role), " in ").concat(esc(t.title), '</p><div class="rstars">').concat([1, 2, 3, 4, 5].map((n) => '<button class="rs'.concat(n <= cur ? " on" : "", '" data-s="').concat(n, '" aria-label="').concat(n, ' stars">\u2605</button>')).join(""), '</div><div class="err" id="rse"></div><div class="acts" style="justify-content:center"><button class="btn ghost" id="rsc">Close</button></div></div></div>');
+  d.innerHTML = '<div class="mbox" style="max-width:380px"><div class="mbody" style="text-align:center"><h3 style="margin:.2rem 0">'.concat(esc(name), '</h3><p style="margin:.1rem 0 .8rem;opacity:.7">').concat(esc(role), " in ").concat(esc(t.title), '</p><div class="rstars">').concat([1, 2, 3, 4, 5].map((n) => '<button class="rs'.concat(n <= cur ? " on" : "", '" data-s="').concat(n, '" aria-label="').concat(n, ' stars">\u2605</button>')).join(""), '</div><div class="err" id="rse"></div><div class="acts" style="justify-content:center"><button class="btn ghost" id="rsc">Close</button></div><p style="margin:.8rem 0 0"><button class="lnk" id="rsg" style="background:none;border:0;color:inherit;text-decoration:underline;opacity:.75;cursor:pointer;font:inherit;font-size:.85rem">How ratings count</button></p></div></div>');
   document.body.appendChild(d);
   d.onclick = (e) => {
     if (e.target === d) d.remove();
   };
   d.querySelector("#rsc").onclick = () => d.remove();
+  d.querySelector("#rsg").onclick = () => ratingGuide();
   d.querySelectorAll(".rs").forEach((b) => b.onclick = async () => {
     const n = +b.dataset.s, x = await sb.from("char_votes").upsert({ title_id: t.id, person_id: pid, stars: n, updated_at: (/* @__PURE__ */ new Date()).toISOString() }, { onConflict: "user_id,title_id,person_id" });
     if (x.error) {
@@ -1282,7 +1353,7 @@ function navPhone() {
     const b = tabs.querySelector('[data-v="' + v + '"]');
     if (b) pan.appendChild(b);
   });
-  ["#sw", "#tohs", "#tocr", "#toadm", "#out"].forEach((i) => {
+  ["#sw", "#tohs", "#tocr", "#rgb", "#toadm", "#out"].forEach((i) => {
     const b = nv.querySelector(i);
     if (b) pan.appendChild(b);
   });
@@ -1308,7 +1379,7 @@ function navPhone() {
 function draw() {
   document.body.classList.add("dk");
   frSync();
-  app.innerHTML = "<nav>".concat(brand(), '<div class="tabs"><button data-v="home" class="').concat(S.view == "home" ? "on" : "", '">Home</button><button data-v="list" class="').concat(S.view == "list" ? "on" : "", '">My list (').concat(S.L.length, ')</button><button data-v="history" class="').concat(S.view == "history" ? "on" : "", '">Watched</button></div>\n <input id="q" type="search" placeholder="Search titles" aria-label="Search titles" value="').concat(esc(S.q), '"><button class="btn ghost" id="sw" style="padding:.4rem .8rem">').concat(esc(S.sub.name), "</button>").concat(S.mh ? '<button class="btn ghost" id="tohs" style="padding:.4rem .8rem">Production house</button>' : "").concat(S.me ? '<button class="btn ghost" id="tocr" style="padding:.4rem .8rem">Creator</button>' : "").concat(S.isAdmin ? '<button class="btn ghost" id="toadm" style="padding:.4rem .8rem">Admin panel</button>' : "", '<button class="btn ghost" id="out" style="padding:.4rem .8rem">Sign out</button></nav>').concat(S.view === "home" ? homeMark() : "").concat(S.DX && (S.DX.re || S.DX.te || !S.T.length) ? '<div class="ann" style="background:#5a1a1a;color:#fff" role="alert">No films loaded. Rows found: '.concat(S.DX.rn, ", films found: ").concat(S.DX.tn, ", shown: ").concat(S.T.length, ". ").concat(esc(S.DX.te || S.DX.re || (S.DX.tn ? "All films are hidden (draft, future publish date, or row switched off)." : "Database returned no films for this visitor (check Row Level Security policy on titles).")), "</div>") : "").concat(S.set.announceOn && S.set.announce ? '<div class="ann" role="status">'.concat(esc(S.set.announce), "</div>") : "", '<div id="body"></div>');
+  app.innerHTML = "<nav>".concat(brand(), '<div class="tabs"><button data-v="home" class="').concat(S.view == "home" ? "on" : "", '">Home</button><button data-v="list" class="').concat(S.view == "list" ? "on" : "", '">My list (').concat(S.L.length, ')</button><button data-v="history" class="').concat(S.view == "history" ? "on" : "", '">Watched</button></div>\n <input id="q" type="search" placeholder="Search titles" aria-label="Search titles" value="').concat(esc(S.q), '"><button class="btn ghost" id="sw" style="padding:.4rem .8rem">').concat(esc(S.sub.name), "</button>").concat(S.mh ? '<button class="btn ghost" id="tohs" style="padding:.4rem .8rem">Production house</button>' : "").concat(S.me ? '<button class="btn ghost" id="tocr" style="padding:.4rem .8rem">Creator</button>' : "").concat(S.me || S.mh ? '<button class="btn ghost" id="rgb" style="padding:.4rem .8rem">How ratings count</button>' : "").concat(S.isAdmin ? '<button class="btn ghost" id="toadm" style="padding:.4rem .8rem">Admin panel</button>' : "", '<button class="btn ghost" id="out" style="padding:.4rem .8rem">Sign out</button></nav>').concat(S.view === "home" ? homeMark() : "").concat(S.DX && (S.DX.re || S.DX.te || !S.T.length) ? '<div class="ann" style="background:#5a1a1a;color:#fff" role="alert">No films loaded. Rows found: '.concat(S.DX.rn, ", films found: ").concat(S.DX.tn, ", shown: ").concat(S.T.length, ". ").concat(esc(S.DX.te || S.DX.re || (S.DX.tn ? "All films are hidden (draft, future publish date, or row switched off)." : "Database returned no films for this visitor (check Row Level Security policy on titles).")), "</div>") : "").concat(S.set.announceOn && S.set.announce ? '<div class="ann" role="status">'.concat(esc(S.set.announce), "</div>") : "", '<div id="body"></div>');
   document.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => {
     if (b.dataset.v === S.view) {
       S.q = "";
@@ -1345,6 +1416,8 @@ function draw() {
     navTo("/profiles/");
   };
   $("#out").onclick = out;
+  const rgb = $("#rgb");
+  if (rgb) rgb.onclick = () => ratingGuide();
   const th2 = $("#tohs");
   if (th2) th2.onclick = () => navTo("/house/");
   const tc = $("#tocr");
@@ -2703,6 +2776,7 @@ browse = async function() {
   await _browse();
   openHash();
   pairCheck();
+  ratingGuideOnce();
 };
 addEventListener("hashchange", openHash);
 document.addEventListener("click", async (e) => {
