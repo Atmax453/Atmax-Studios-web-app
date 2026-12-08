@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1012">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spin Scanner">
+<meta name="description" content="Scan a car with your phone and share a 360° view buyers can spin and look inside.">
+<title>ATMAX Spin Scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e3262b'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='900' font-size='22' fill='white' text-anchor='middle'%3EAMS%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23e3262b'/%3E%3Ctext x='90' y='112' font-family='Arial' font-weight='900' font-size='60' fill='white' text-anchor='middle'%3EAMS%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pro camera tool for everyday sellers — calm, exact, reassuring.
+   IDEA: a car photographer's turntable + a viewfinder that coaches you.
+   COLOUR/TYPE: charcoal, white, ATMAX red; green/amber only for live checks. Archivo. */
+:root{--bg:#0f1012;--card:#1a1b1f;--ink:#f1f0ed;--mute:#a2a5ac;--line:#2c2e33;--red:#e3262b;--ok:#2ecc71;--warn:#f5a623}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+a{color:#ff6b6f}
+button,.btn{font:600 15px Archivo,system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;text-decoration:none}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,.btn:focus-within,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* home */
+#home{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,14px) calc(env(safe-area-inset-bottom) + 40px)}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.hd svg{flex:none}.hd h1{font-size:clamp(28px,6vw,40px)}.hd small{display:block;color:var(--mute);font-size:13px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.banner{background:#3a2a0c;border:1px solid #6b4a10;color:#ffd994;border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:21px}.card p{margin:0;color:var(--mute);font-size:15px}
+.meter{height:8px;background:#2a2c31;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+.meter i.good{background:var(--ok)}
+.stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}.stat b{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+label.f input,label.f textarea,label.f select{font:16px Archivo,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+label.f small{color:var(--mute);font-weight:400}
+textarea{min-height:76px;resize:vertical}
+.acts{margin-top:16px}
+#msg{min-height:1.5em;color:var(--warn);font-size:14px;margin:12px 0 0}
+details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+summary{font-weight:800;min-height:48px;display:flex;align-items:center;cursor:pointer}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 22px;color:var(--mute);font-size:15px;padding:4px 0 16px}
+.tips b{color:var(--ink);display:block}
+.priv{color:var(--mute);font-size:13px;margin:18px 0 0}
+
+/* camera */
+#cam{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none;z-index:10}
+#vid,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ctop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(#000c,#0000)}
+.ctop b{flex:1;font-size:16px}.ctop span{font-weight:800;font-variant-numeric:tabular-nums}
+.ctop button{min-height:42px;background:#0008;border-color:#fff3}
+.cmsg{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 66px);transform:translateX(-50%);width:min(92vw,520px);text-align:center;background:#000b;border-radius:14px;padding:10px 14px;font-weight:600;font-size:16px}
+.score{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 132px);width:84px;height:84px;display:grid;place-items:center;text-align:center}
+.score svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.score b{font-size:22px;line-height:1;display:block;color:#fff}.score small{font-size:10px;color:#ccc}
+.chips{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 132px);display:flex;flex-direction:column;gap:5px}
+.chip{background:#000a;border-left:4px solid var(--warn);padding:3px 9px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.ok{border-color:var(--ok)}.chip.na{border-color:#666;color:#bbb}
+.cbot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#0000,#000c)}
+.cbot button{min-width:80px;background:#0008;border-color:#fff3}
+.cbot button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.shutter{width:76px;height:76px;border-radius:50%!important;border:5px solid #fff!important;background:#fff3!important;padding:0;min-width:0!important}
+.shutter:active{background:#fff!important}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.intro{position:absolute;inset:0;background:#000e;display:grid;place-items:center;padding:24px;overflow:auto}
+.intro div{max-width:440px;display:flex;flex-direction:column;gap:12px}
+.intro h2{font-size:26px}.intro ol{margin:0;padding-left:20px;color:#d6d7db}.intro li{margin:5px 0}
+.intro .warn{color:#ffd994;font-size:14px;margin:0}
+
+/* review */
+#review{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) max(4vw,14px) calc(env(safe-area-inset-bottom) + 40px)}
+#review h2{font-size:clamp(26px,5vw,36px)}
+.verdict{display:flex;gap:16px;align-items:center;margin:14px 0 6px}
+.big{font-size:48px;font-weight:800;line-height:1;flex:none}
+.verdict p{margin:0;color:var(--mute)}
+.issues{color:var(--warn);margin:4px 0 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:12px 0 18px}
+.g{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.g img{width:100%;height:100%;object-fit:cover;display:block}
+.g span{position:absolute;left:5px;top:5px;font-size:11.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:#000b;border-left:3px solid var(--ok)}
+.g span.mid{border-color:var(--warn)}.g span.low{border-color:var(--red)}
+.g button{position:absolute;right:4px;bottom:4px;min-height:32px;padding:0 9px;font-size:12px;border-radius:8px;background:#000b;border-color:#fff3}
+
+/* viewer screen */
+#view{position:fixed;inset:0;background:#0d0e10;z-index:10}
+#vstage{position:absolute;inset:0}
+#vBack{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 10px);background:#000a;border-color:#fff3;z-index:5}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#fff;color:#111;font-weight:600;border-radius:12px;padding:10px 16px;z-index:30;max-width:92vw;text-align:center;box-shadow:0 6px 24px #0008}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <div class="hd">
+    <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#e3262b"/><text x="32" y="41" font-family="Archivo,Arial" font-weight="800" font-size="21" fill="#fff" text-anchor="middle">AMS</text></svg>
+    <div><h1>Spin Scanner</h1><small>by ATMAX STUDIOS</small></div>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+  <p class="lead">Scan a car with your phone. The camera coaches you live and takes each photo when the angle, level and focus are right. Then share a 360° view buyers can spin and step inside.</p>
+
+  <div class="cards">
+    <div class="card">
+      <h2>1 · Outside spin</h2>
+      <p>One slow walk around the car. Takes about 2 minutes.</p>
+      <label class="f">Photos in the circle
+        <select id="nSel"><option value="24">24 — quick (every 15°)</option><option value="36">36 — smoothest (every 10°)</option></select></label>
+      <div class="stat"><span>Shots <b id="extN">0</b></span><span>Accuracy <b id="extQ">–</b></span></div>
+      <div class="meter"><i id="extM"></i></div>
+      <div class="row"><button class="pri" id="goExt">Scan outside</button><button id="revExt" hidden>Review</button>
+        <label class="btn">Use photos<input id="fExt" type="file" accept="image/*" multiple></label></div>
+    </div>
+    <div class="card">
+      <h2>2 · Inside 360°</h2>
+      <p>Sit in the middle of the cabin and follow the dots. About 3 minutes.</p>
+      <div class="stat"><span>Shots <b id="intN">0</b> / 24</span><span>Accuracy <b id="intQ">–</b></span></div>
+      <div class="meter"><i id="intM"></i></div>
+      <div class="row"><button class="pri" id="goInt">Scan inside</button><button id="revInt" hidden>Review</button></div>
+    </div>
+    <div class="card">
+      <h2>3 · Listing</h2>
+      <label class="f">Vehicle<input id="tTitle" placeholder="Toyota Corolla 2019" maxlength="80" autocomplete="off"></label>
+      <label class="f">Price<input id="tPrice" placeholder="GH₵ 185,000" maxlength="40" autocomplete="off"></label>
+      <label class="f">Location<input id="tPlace" placeholder="Cape Coast" maxlength="60"></label>
+      <label class="f">WhatsApp / phone <small>Buyers get WhatsApp and Call buttons</small><input id="tPhone" type="tel" inputmode="tel" placeholder="024 123 4567 or +233…" maxlength="20"></label>
+      <label class="f">Notes<textarea id="tNotes" placeholder="Automatic · 64,000 km · Leather seats" maxlength="300"></textarea></label>
+    </div>
+  </div>
+
+  <div class="row acts">
+    <button class="pri" id="preview">Preview</button>
+    <button id="share">Share listing</button>
+    <label class="f" style="flex:1 1 180px;max-width:260px"><select id="qSel" aria-label="Photo quality"><option value="std">Standard quality</option><option value="hi">High quality (bigger)</option></select></label>
+    <button id="reset">Start over</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+
+  <details>
+    <summary>How to get a great scan</summary>
+    <div class="tips">
+      <span><b>Outside</b>Park with space all round. Stand 3–4 big steps from the front corner, phone sideways at chest height. Walk sideways, keeping the car in the middle.</span>
+      <span><b>Inside</b>Phone upright. Keep the phone in one spot and turn your body around it — don't swing your arm. Open the doors for more light.</span>
+      <span><b>Light</b>Shade or a cloudy day is best. Avoid noon sun: it causes hard reflections and dark shadows.</span>
+      <span><b>Clean up</b>Wash the car, clear the dashboard and seats, and switch the radio screen off. Consider covering the number plate.</span>
+      <span><b>Screen stays sideways?</b>Turn off rotation lock in Control Centre so the instructions face you.</span>
+      <span><b>Add to home screen</b>Safari: Share → Add to Home Screen, to open the scanner like an app.</span>
+    </div>
+  </details>
+  <p class="priv">Your photos stay on this phone. Nothing is uploaded — the listing is created as one file only when you tap Share.</p>
+</main>
+
+<section id="cam" hidden>
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
+  <div class="ctop"><button id="cClose">Finish</button><b id="cTitle">Outside scan</b><span id="cCount">0/24</span></div>
+  <div class="cmsg" id="cMsg" aria-live="polite">Starting camera…</div>
+  <div class="chips" id="chips"></div>
+  <div class="score"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="#0009" stroke="#ffffff22" stroke-width="7"/><circle id="ring" cx="42" cy="42" r="36" fill="none" stroke="#2ecc71" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/></svg><div><b id="cScore">–</b><small>accuracy</small></div></div>
+  <div class="cbot"><button id="cUndo">Undo</button><button id="cShot" class="shutter" aria-label="Take photo"></button><button id="cAuto" aria-pressed="true">Auto</button></div>
+  <div id="flash"></div>
+  <div class="intro" id="intro"><div><h2 id="iT"></h2><ol id="iL"></ol><p class="warn" id="iW" hidden></p><button class="pri" id="iGo">I'm ready</button><button id="iBack">Back</button></div></div>
+</section>
+
+<section id="review" hidden>
+  <h2 id="rT">Outside spin</h2>
+  <div class="verdict"><span class="big" id="rS">–</span><p id="rV"></p></div>
+  <p class="issues" id="rI"></p>
+  <div class="row"><button class="pri" id="rDone">Looks good</button><button id="rView">Preview</button><button id="rAgain">Scan again</button></div>
+  <div class="grid" id="rG"></div>
+</section>
+
+<section id="view" hidden><div id="vstage"></div><button id="vBack">Close</button></section>
+
+<script>
+/* ===== Viewer: also embedded, unchanged, in every shared listing file ===== */
+function viewerApp(root, D){
+  const css=`.vw{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 85%,#2a2c31,#0d0e10 70%);color:#f3f2ef;font-family:Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+.vw-c,.vw-i{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.vw-i canvas{display:block;width:100%;height:100%}
+.vw-cap{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 12px);right:96px;text-shadow:0 1px 6px #000a}
+.vw-t{display:block;font-weight:800;font-size:clamp(19px,2.6vw,28px);line-height:1.15}.vw-p{display:block;color:#ff5a5e;font-weight:800;font-size:17px}.vw-o{display:block;font-size:13px;color:#d7d8dc;max-width:46ch}
+.vw-ct{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vw-ct a{font:600 14px Archivo,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;text-decoration:none;color:#fff;background:#1fa855;text-shadow:none}.vw-ct a+a{background:#16171bcc;border:1px solid #ffffff33}
+.vw-cr{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 14px);font-size:11px;color:#c9cad0;text-decoration:none;background:#0008;padding:4px 9px;border-radius:99px}
+.vw-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;padding:8px 14px;border-radius:99px;font-size:14px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.vw-bar{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vw-bar button{font:600 14px Archivo,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid #ffffff33;background:#16171bcc;color:#fff;cursor:pointer}
+.vw-bar button[aria-pressed=true],.vw-bar .vw-in{background:#e3262b;border-color:#e3262b}
+.vw-bar button:focus-visible,.vw-ct a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vw-r{flex:1 1 140px;accent-color:#e3262b;min-height:44px}.vw-fl{color:#ddd;font-size:13px;display:flex;align-items:center;gap:6px;flex:1 1 200px}
+@media(max-width:420px){.vw-bar button{padding:0 11px;font-size:13px}}.vw [hidden]{display:none!important}`;
+  if(!document.getElementById('vw-css')){const s=document.createElement('style');s.id='vw-css';s.textContent=css;document.head.appendChild(s)}
+  root.innerHTML='<div class="vw"><canvas class="vw-c" aria-label="Exterior, drag to rotate"></canvas><div class="vw-i" hidden aria-label="Interior, drag to look around"></div>'+
+   '<div class="vw-cap"><b class="vw-t"></b><span class="vw-p"></span><span class="vw-o"></span><div class="vw-ct"></div></div><a class="vw-cr" href="https://atmaxstudios.com" target="_blank" rel="noopener">Made with ATMAX Spin</a><div class="vw-hint">Loading…</div>'+
+   '<div class="vw-bar"><button data-a="spin" aria-pressed="false">Auto-spin</button><button data-a="in" class="vw-in">Go inside</button><button data-a="gyro" aria-pressed="false" hidden>Move phone</button><input class="vw-r" type="range" min="0" value="0" step="1" aria-label="Rotate car">'+
+   '<label class="vw-fl" hidden>Seam fit<input class="vw-f" type="range" min="45" max="85" step="0.5" style="flex:1;accent-color:#e3262b"></label></div></div>';
+  const q=s=>root.querySelector(s),cv=q('.vw-c'),ctx=cv.getContext('2d'),inn=q('.vw-i'),hint=q('.vw-hint'),rng=q('.vw-r'),bIn=q('[data-a=in]'),bSpin=q('[data-a=spin]'),bGy=q('[data-a=gyro]'),fl=q('.vw-fl'),fr=q('.vw-f');
+  const fr0=D.frames||[],n=fr0.length,tiles=D.tiles||[];let loaded=0,alive=true,pos=0,vel=0,auto=false,zoom=1,px=0,py=0,dirty=true,inside=false,hinted=false,dragging=false,I=null,gy=null;
+  const imgs=fr0.map(s=>{const i=new Image();i.onload=i.onerror=()=>{loaded++;dirty=true;if(!inside){if(loaded<n)hint.textContent='Loading '+loaded+' / '+n;else showHint('Drag to spin · pinch to zoom')}};i.src=s;return i});
+  rng.max=Math.max(0,n-1);q('.vw-t').textContent=D.title||'';q('.vw-p').textContent=D.price||'';q('.vw-o').textContent=[D.place,D.notes].filter(Boolean).join(' · ');
+  if(D.edit)q('.vw-cr').hidden=true;
+  const ph=String(D.phone||'').replace(/\D/g,'');let wa=ph;if(/^0\d{9}$/.test(ph))wa='233'+ph.slice(1);
+  if(wa.length>=9&&wa.length<=15){const ct=q('.vw-ct'),a=document.createElement('a');a.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Hi, I saw the 360° view of '+(D.title||'your car')+'. Is it still available?');a.target='_blank';a.rel='noopener';a.textContent='WhatsApp seller';ct.appendChild(a);
+    const c=document.createElement('a');c.href='tel:+'+wa;c.textContent='Call '+(D.phone||'');ct.appendChild(c)}
+  bIn.hidden=!tiles.length;if(!n){bSpin.hidden=rng.hidden=true}
+  function showHint(t){hint.textContent=t;hint.style.opacity=1;hinted=false;clearTimeout(showHint.t);showHint.t=setTimeout(hideHint,3500)}
+  function hideHint(){if(!hinted&&(inside||loaded>=n)){hinted=true;hint.style.opacity=0}}
+  function draw(){const dpr=Math.min(devicePixelRatio||1,2),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+    ctx.clearRect(0,0,W,H);if(!n)return;const k=((Math.round(pos)%n)+n)%n;let img=imgs[k];if(!img.complete||!img.naturalWidth){img=imgs.find(m=>m.complete&&m.naturalWidth);if(!img)return}
+    const s=Math.min(W/img.naturalWidth,H/img.naturalHeight)*zoom,w=img.naturalWidth*s,h=img.naturalHeight*s;ctx.drawImage(img,(W-w)/2+px*dpr,(H-h)/2+py*dpr,w,h);rng.value=k}
+  const clampPan=()=>{const mx=cv.clientWidth*(zoom-1)/2,my=cv.clientHeight*(zoom-1)/2;px=Math.max(-mx,Math.min(mx,px));py=Math.max(-my,Math.min(my,py))};
+  function gestures(el,on){const pts=new Map();let d0=0;
+    el.addEventListener('pointerdown',e=>{el.setPointerCapture&&el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});d0=0;on.start&&on.start();hideHint()});
+    el.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d0)on.pinch(d/d0);d0=d;return}
+      const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;on.move(dx,dy)});
+    const up=e=>{pts.delete(e.pointerId);d0=0;if(!pts.size&&on.end)on.end()};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    el.addEventListener('wheel',e=>{e.preventDefault();on.pinch(e.deltaY<0?1.1:1/1.1)},{passive:false})}
+  gestures(cv,{start(){dragging=true;vel=0;setAuto(false)},end(){dragging=false},move(dx,dy){if(zoom>1.02){px+=dx;py+=dy;clampPan()}else{const d=-dx*n/(cv.clientWidth*1.1);pos+=d;vel=d}dirty=true},pinch(r){zoom=Math.max(1,Math.min(4,zoom*r));clampPan();dirty=true}});
+  cv.addEventListener('dblclick',()=>{zoom=1;px=py=0;dirty=true});
+  rng.addEventListener('input',()=>{pos=+rng.value;vel=0;setAuto(false);dirty=true;hideHint()});
+  root.addEventListener('keydown',e=>{if(inside)return;if(e.key==='ArrowLeft'){pos--;dirty=true}if(e.key==='ArrowRight'){pos++;dirty=true}});
+  function setAuto(v){auto=v;bSpin.setAttribute('aria-pressed',v)}bSpin.onclick=()=>{setAuto(!auto);hideHint()};
+  function sizeTiles(){const r=40,R=Math.PI/180;I.meshes.forEach(m=>{const a=m.userData.a;let hf,vf;if(a<1){vf=D.fov*R;hf=2*Math.atan(Math.tan(vf/2)*a)}else{hf=D.fov*R;vf=2*Math.atan(Math.tan(hf/2)/a)}m.scale.set(2*r*Math.tan(hf/2),2*r*Math.tan(vf/2),1)})}
+  function buildInside(){const T=window.THREE;if(!T){showHint('Could not load the 3D view. Check your internet and reload.');return false}
+    let r;try{r=new T.WebGLRenderer({antialias:true})}catch(e){showHint('This browser cannot show the 3D cabin.');return false}
+    r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=T.sRGBEncoding;inn.appendChild(r.domElement);
+    const scene=new T.Scene(),cam=new T.PerspectiveCamera(70,1,.1,200);I={r,scene,cam,lon:0,lat:0,fov:70,meshes:[]};
+    const fc=document.createElement('canvas');fc.width=fc.height=64;const fx=fc.getContext('2d'),id=fx.createImageData(64,64);
+    for(let y=0;y<64;y++)for(let x=0;x<64;x++){const e=Math.min(x,y,63-x,63-y)/7,v=Math.max(0,Math.min(1,e))*255,k=(y*64+x)*4;id.data[k]=id.data[k+1]=id.data[k+2]=v;id.data[k+3]=255}
+    fx.putImageData(id,0,0);const feather=new T.CanvasTexture(fc),geo=new T.PlaneGeometry(1,1),R=Math.PI/180;
+    [...tiles].sort((a,b)=>Math.abs(b.pitch)-Math.abs(a.pitch)).forEach((t,i)=>{const img=new Image();img.onload=()=>{const tex=new T.Texture(img);tex.encoding=T.sRGBEncoding;tex.minFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true;
+      const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,alphaMap:feather,transparent:true,depthWrite:false,side:T.DoubleSide}));m.userData.a=img.naturalWidth/img.naturalHeight;m.renderOrder=i;
+      const a=t.az*R,p=t.pitch*R;m.position.set(Math.cos(a)*Math.cos(p)*40,Math.sin(p)*40,Math.sin(a)*Math.cos(p)*40);m.lookAt(0,0,0);scene.add(m);I.meshes.push(m);sizeTiles()};img.src=t.src});
+    gestures(inn,{move(dx,dy){const k=.12*I.fov/70;if(gy){gy.off-=dx*k}else{I.lon-=dx*k;I.lat+=dy*k}},pinch(f){I.fov=Math.max(30,Math.min(100,I.fov/f))}});
+    bGy.hidden=!('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches);return true}
+  function ori(e){if(!gy||e.alpha==null||!I)return;const R=Math.PI/180,a=e.alpha*R,b=e.beta*R,g=e.gamma*R;
+    const cx=-(Math.sin(g)*Math.cos(a)+Math.cos(g)*Math.sin(b)*Math.sin(a)),cy=-(Math.sin(g)*Math.sin(a)-Math.cos(g)*Math.sin(b)*Math.cos(a)),cz=-(Math.cos(g)*Math.cos(b));
+    const az=Math.atan2(cx,cy)/R,pt=Math.asin(Math.max(-1,Math.min(1,cz)))/R;if(gy.off==null)gy.off=I.lon-az;I.lon=az+gy.off;I.lat=pt}
+  bGy.onclick=async()=>{if(gy){gy=null;bGy.setAttribute('aria-pressed',false);return}
+    try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted'){showHint('Motion access was not allowed');return}}catch(_){showHint('Motion access was not allowed');return}
+    gy={off:null};bGy.setAttribute('aria-pressed',true);showHint('Move your phone to look around')};
+  addEventListener('deviceorientation',ori);
+  function renderInside(){const W=inn.clientWidth,H=inn.clientHeight;if(!W||!H)return;const pr=I.r.getPixelRatio(),c=I.r.domElement;if(c.width!==Math.round(W*pr)||c.height!==Math.round(H*pr))I.r.setSize(W,H,false);
+    I.cam.fov=I.fov;I.cam.aspect=W/H;I.cam.updateProjectionMatrix();I.lat=Math.max(-80,Math.min(80,I.lat));const lo=I.lon*Math.PI/180,la=I.lat*Math.PI/180;
+    I.cam.lookAt(Math.cos(lo)*Math.cos(la),Math.sin(la),Math.sin(lo)*Math.cos(la));I.r.render(I.scene,I.cam)}
+  if(D.edit){fr.value=D.fov;fr.addEventListener('input',()=>{D.fov=+fr.value;if(I)sizeTiles();D.onFov&&D.onFov(D.fov)})}
+  bIn.onclick=()=>{if(!inside){if(!I&&!buildInside())return;inside=true;inn.hidden=false;cv.hidden=true;bIn.textContent=n?'Back outside':'Look around';bSpin.hidden=rng.hidden=true;fl.hidden=!D.edit;showHint('Drag to look around')}
+    else if(n){inside=false;gy=null;bGy.setAttribute('aria-pressed',false);bGy.hidden=true;inn.hidden=true;cv.hidden=false;bIn.textContent='Go inside';bSpin.hidden=rng.hidden=false;fl.hidden=true;dirty=true}};
+  if(!n&&tiles.length)bIn.click();
+  const ro=new ResizeObserver(()=>dirty=true);ro.observe(cv);
+  (function loop(){if(!alive)return;if(inside)renderInside();else{if(!dragging){if(auto){pos+=n/360;dirty=true}else if(Math.abs(vel)>.02){pos+=vel;vel*=.93;dirty=true}}if(dirty){dirty=false;draw()}}requestAnimationFrame(loop)})();
+  return{destroy(){alive=false;ro.disconnect();removeEventListener('deviceorientation',ori);if(I){I.r.dispose();I.r.forceContextLoss&&I.r.forceContextLoss()}root.innerHTML=''}};
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), R=Math.PI/180, THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const wrap=a=>((a+540)%360)-180, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const S={N:24,ext:[],extQ:[],extI:[],int:[],intQ:[],intI:[],fov:64,q:'std',title:'',price:'',place:'',phone:'',notes:''};
+const FIELDS=['title','price','place','phone','notes'];
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function show(id){['home','cam','review','view'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+
+/* ---------- environment checks ---------- */
+const ua=navigator.userAgent, inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|MicroMessenger/i.test(ua);
+const secure=window.isSecureContext, touch=matchMedia('(pointer:coarse)').matches;
+const hasCam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+(function banner(){let t='';
+  if(inApp)t='You opened this inside another app. Tap ••• or Share and choose “Open in Safari” (or Chrome) so the camera works.';
+  else if(!secure)t='The camera only works on a secure https:// address. Open this page from its https link.';
+  else if(!hasCam)t='This browser cannot use the camera. Use Safari on iPhone or Chrome on Android.';
+  else if(!touch)t='Scanning works best on a phone. On a computer you can still add photos and preview.';
+  if(t){$('banner').textContent=t;$('banner').hidden=false}})();
+
+/* ---------- autosave (IndexedDB, debounced) ---------- */
+const DB={db:null,o(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('atmax-spin',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('s'))r.result.createObjectStore('s')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  t:0,put(){clearTimeout(this.t);this.t=setTimeout(async()=>{try{const d=await this.o(),tx=d.transaction('s','readwrite');tx.objectStore('s').put(Object.assign({},S),'state');tx.onerror=()=>toast('Phone storage is full — share your listing soon so nothing is lost.')}catch(_){}},600)},
+  async get(){try{const d=await this.o();return await new Promise(ok=>{const g=d.transaction('s').objectStore('s').get('state');g.onsuccess=()=>ok(g.result);g.onerror=()=>ok(null)})}catch(_){return null}}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+
+function home(){
+  const eq=S.extQ.length?Math.round(avg(S.extQ)):null, iq=S.intQ.length?Math.round(avg(S.intQ)):null;
+  $('extN').textContent=S.ext.length+' / '+S.N; $('extQ').textContent=eq==null?'–':eq+'%'; $('extM').style.width=Math.min(100,S.ext.length/S.N*100)+'%'; $('extM').className=S.ext.length>=S.N?'good':'';
+  $('intN').textContent=S.int.length; $('intQ').textContent=iq==null?'–':iq+'%'; $('intM').style.width=Math.min(100,S.int.length/24*100)+'%'; $('intM').className=S.int.length>=24?'good':'';
+  $('revExt').hidden=!S.ext.length; $('revInt').hidden=!S.int.length;
+  $('goExt').textContent=S.ext.length?'Scan outside again':'Scan outside'; $('goInt').textContent=S.int.length?'Scan inside again':'Scan inside';
+  $('nSel').value=S.N; $('qSel').value=S.q; FIELDS.forEach(k=>{const el=$('t'+k[0].toUpperCase()+k.slice(1));if(el.value!==S[k])el.value=S[k]||''});
+  const has=S.ext.length||S.int.length; $('preview').disabled=$('share').disabled=!has;
+}
+FIELDS.forEach(k=>$('t'+k[0].toUpperCase()+k.slice(1)).addEventListener('input',e=>{S[k]=e.target.value;DB.put()}));
+$('nSel').onchange=()=>{S.N=+$('nSel').value;home();DB.put()};
+$('qSel').onchange=()=>{S.q=$('qSel').value;DB.put()};
+
+/* ---------- sensors ---------- */
+const O={az:0,pitch:0,roll:0,ok:false,at:0}; let rate=0,motionSeen=false;
+function onOri(e){if(e.alpha==null)return;const a=e.alpha*R,b=e.beta*R,g=e.gamma*R;
+  const cx=-(Math.sin(g)*Math.cos(a)+Math.cos(g)*Math.sin(b)*Math.sin(a)),cy=-(Math.sin(g)*Math.sin(a)-Math.cos(g)*Math.sin(b)*Math.cos(a)),cz=-(Math.cos(g)*Math.cos(b));
+  O.az=Math.atan2(cx,cy)/R;O.pitch=Math.asin(clamp(cz,-1,1))/R;O.roll=Math.atan2(-Math.sin(g)*Math.cos(b),Math.sin(b))/R;O.ok=true;O.at=performance.now()}
+addEventListener('deviceorientation',onOri);
+addEventListener('devicemotion',e=>{const r=e.rotationRate;if(r&&r.alpha!=null){motionSeen=true;rate=rate*.7+.3*Math.hypot(r.alpha,r.beta,r.gamma)}});
+function askSensors(){ // both requests start inside the tap, as iOS requires
+  const p=[];try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)p.push(DeviceOrientationEvent.requestPermission().catch(()=>'denied'))}catch(_){}
+  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)p.push(DeviceMotionEvent.requestPermission().catch(()=>'denied'))}catch(_){}
+  return Promise.all(p);
+}
+const sensorsLive=()=>O.ok&&performance.now()-O.at<1500;
+
+/* ---------- camera ---------- */
+const vid=$('vid'),ov=$('ov'),oc=ov.getContext('2d'),sm=document.createElement('canvas'),sx=sm.getContext('2d',{willReadFrequently:true});
+let stream=null,mode='ext',tick=null,raf=0,lastShot=0,autoOn=true,ghost=null,live={},E={},IN={},wake=null,sharpHist=[],pend=null;
+async function getStream(){return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false})}
+async function lockWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(_){}}
+function confirmTap(btn,label,fn){if(btn.dataset.c==='1'){btn.dataset.c='';fn();return}btn.dataset.c='1';const old=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.dataset.c==='1'){btn.dataset.c='';btn.textContent=old}},3500)}
+async function openCam(m){
+  $('msg').textContent='';
+  if(inApp||!secure||!hasCam){$('msg').textContent=$('banner').textContent||'The camera is not available here.';$('banner').hidden=false;return}
+  const sens=askSensors();
+  try{stream=await getStream()}
+  catch(e){$('msg').textContent=e&&e.name==='NotAllowedError'?'Camera access was refused. In Settings → Safari (or your browser) → Camera, choose Allow, then reload.':e&&e.name==='NotFoundError'?'No camera was found on this device.':'The camera could not start. Close other apps using it and try again.';return}
+  const res=await sens;
+  vid.srcObject=stream;try{await vid.play()}catch(_){}
+  mode=m;ghost=null;lastShot=0;sharpHist=[];pend=null;lockWake();show('cam');
+  const denied=res.includes('denied');
+  if(m==='ext'){S.ext=[];S.extQ=[];S.extI=[];E={base:null,cum:0,last:null,dir:0,step:360/S.N};$('cTitle').textContent='Outside scan';
+    intro('Outside spin',['Hold your phone <b>sideways</b> at chest height.','Stand 3–4 big steps from the <b>front corner</b> with the whole car in view.','Tap the white button for the first photo.','Walk sideways around the car, keeping it in the middle. Pause when it says <b>Hold still</b> — it shoots by itself.','Tap <b>Finish</b> when you are back at the start.'],denied?'Motion access was not allowed, so photos will not be taken automatically. Tap the white button every small step instead.':'')}
+  else{S.int=[];S.intQ=[];S.intI=[];IN={base:null,t:[],cur:null};
+    [[0,12],[50,6],[-50,6]].forEach(([p,c])=>{for(let i=0;i<c;i++)IN.t.push({az:i*360/c,pitch:p,done:false})});
+    $('cTitle').textContent='Inside scan';
+    intro('Inside 360°',['Sit in the middle of the cabin (or the driver\'s seat). Hold your phone <b>upright</b>.','Face the windscreen and tap the white button.','Turn slowly and put the ring on each white dot. Hold still — it shoots by itself.','Middle ring first, then tilt up, then down.','Keep the phone in one place and turn around it.'],denied?'Motion access was not allowed. The inside scan needs it to know where each photo points. Go back, reload the page and tap Allow.':'')}
+  updCount();clearInterval(tick);tick=setInterval(analyse,110);cancelAnimationFrame(raf);raf=requestAnimationFrame(drawOv);
+  setTimeout(()=>{if(!$('cam').hidden&&!sensorsLive()&&!$('intro').hidden){$('iW').textContent=$('iW').textContent||'Motion sensors are not responding. Auto-capture is off; tap the white button to take each photo.';$('iW').hidden=false}},1800);
+}
+function intro(t,items,warn){$('iT').textContent=t;$('iL').innerHTML=items.map(x=>'<li>'+x+'</li>').join('');$('iW').textContent=warn;$('iW').hidden=!warn;$('intro').hidden=false}
+$('iGo').onclick=()=>{if(mode==='int'&&!sensorsLive()){toast('The inside scan needs motion access. Reload the page and tap Allow.');return}$('intro').hidden=true};
+$('iBack').onclick=()=>stopCam(false);
+function stopCam(toReview){clearInterval(tick);cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;try{wake&&wake.release()}catch(_){}wake=null;DB.put();
+  if(toReview&&(mode==='ext'?S.ext.length:S.int.length))review(mode);else{show('home');home()}}
+$('cClose').onclick=()=>stopCam(true);
+$('cAuto').onclick=()=>{autoOn=!autoOn;$('cAuto').setAttribute('aria-pressed',autoOn);toast(autoOn?'Auto-capture on':'Auto-capture off — tap the white button')};
+$('cShot').onclick=()=>shoot(true);
+$('cUndo').onclick=()=>{
+  if(mode==='ext'&&S.ext.length){S.ext.pop();S.extQ.pop();S.extI.pop();if(!S.ext.length){E.base=null;E.dir=0}ghost=S.ext.length?img(S.ext[S.ext.length-1]):null}
+  else if(mode==='int'&&S.int.length){const t=S.int.pop();S.intQ.pop();S.intI.pop();const tg=IN.t.find(x=>x.done&&x.az===t.taz&&x.pitch===t.tp);if(tg)tg.done=false;if(!S.int.length){IN.base=null;IN.t.forEach(x=>x.done=false)}}
+  else return; lastShot=performance.now(); updCount(); DB.put()};
+function updCount(){$('cCount').textContent=mode==='ext'?S.ext.length+'/'+S.N:S.int.length+'/'+IN.t.length}
+const img=s=>{const i=new Image();i.src=s;return i};
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||$('cam').hidden)return;
+  const tr=stream&&stream.getVideoTracks()[0];
+  if(!tr||tr.readyState==='ended'){try{stream=await getStream();vid.srcObject=stream;await vid.play()}catch(_){toast('Camera stopped. Tap Finish and start again.')}}
+  lockWake();
+});
+
+/* ---------- live analysis ---------- */
+function analyse(){
+  if(!vid.videoWidth||!$('intro').hidden)return;
+  const w=120,h=Math.round(w*vid.videoHeight/vid.videoWidth);if(sm.width!==w||sm.height!==h){sm.width=w;sm.height=h}
+  sx.drawImage(vid,0,0,w,h);const d=sx.getImageData(0,0,w,h).data,g=new Float32Array(w*h);
+  let sum=0;for(let i=0;i<w*h;i++){g[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;sum+=g[i]}
+  let lm=0,lv=0,cnt=0;const col=new Float32Array(w);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,L=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];lm+=L;lv+=L*L;cnt++;col[x]+=Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+w]-g[i-w])}
+  lm/=cnt;const sharp=lv/cnt-lm*lm;let tot=0,cen=0;for(let x=0;x<w;x++){tot+=col[x];cen+=x*col[x]}cen=tot?cen/tot/w:.5;
+  let acc=0,x15=0,x85=w;for(let x=0;x<w;x++){acc+=col[x];if(acc<tot*.15)x15=x;if(acc<tot*.85)x85=x}
+  sharpHist.push(sharp);if(sharpHist.length>30)sharpHist.shift();
+  live={lum:sum/(w*h),sharp,sharpRef:Math.max(...sharpHist),cen,span:Math.max(.05,(x85-x15)/w)};
+  evaluate();
+}
+function chk(name,err,tol,txt,need){const s=err<=tol?1:clamp(1-(err-tol)/(tol*1.5),0,1);return{name,ok:err<=tol,s,txt,need}}
+function evaluate(){
+  const C=[],sens=sensorsLive(),tilt=Math.abs(O.roll-Math.round(O.roll/90)*90),side=Math.abs(Math.round(O.roll/90))%2===1;
+  let msg='',angleOk=false;
+  if(mode==='ext'){
+    if(sens){if(E.last!=null)E.cum+=wrap(O.az-E.last);E.last=O.az}
+    const k=S.ext.length;
+    if(!E.base){msg=sens&&!side?'Turn your phone sideways':'Frame the whole car, then tap the white button'}
+    else if(!sens){msg=k>=S.N?'Full circle — tap Finish':'Take a small step sideways, then tap the button ('+k+'/'+S.N+')'}
+    else{
+      if(!E.dir&&Math.abs(E.cum)>4)E.dir=Math.sign(E.cum);
+      const rem=k*E.step-(E.dir?E.cum*E.dir:Math.abs(E.cum)),a=chk('Angle',Math.abs(rem),2.5,rem>2.5?Math.ceil(rem)+'° to go':rem<-2.5?'went past':'on target',true);angleOk=a.ok;C.push(a);
+      msg=k>=S.N?'Full circle done! Tap Finish':rem>2.5?'Walk sideways — '+Math.ceil(rem)+'° to the next photo':rem<-2.5?'Too far — step back '+Math.ceil(-rem)+'°':'Hold still…';
+    }
+    if(sens){C.push(chk('Level',tilt,3,tilt.toFixed(1)+'°',true));if(!side)C.push({name:'Sideways',ok:false,s:.3,txt:'rotate phone'})}
+    if(E.base){
+      if(sens&&E.base.pitch!=null){const dp=O.pitch-E.base.pitch;C.push(chk('Height',Math.abs(dp),5,dp>5?'aim lower':dp<-5?'aim higher':'good',true))}
+      C.push(chk('Light',Math.abs(live.lum-E.base.lum),.12,live.lum<E.base.lum-.12?'darker':live.lum>E.base.lum+.12?'brighter':'even'));
+      C.push(chk('Centred',Math.abs(live.cen-E.base.cen),.07,live.cen<E.base.cen-.07?'move right':live.cen>E.base.cen+.07?'move left':'good'));
+      const sp=live.span/E.base.span-1;C.push(chk('Distance',Math.abs(sp),.12,sp>.12?'step back':sp<-.12?'step closer':'good'))}
+  } else {
+    if(!sens){msg='Motion sensors are off — the inside scan needs them';C.push({name:'Motion',ok:false,s:0,txt:'off'})}
+    else if(IN.base==null){msg=side?'Hold the phone upright':'Face the windscreen and tap the white button'}
+    else{const rel=wrap(O.az-IN.base),open=IN.t.filter(t=>!t.done);
+      if(!open.length)msg='Cabin complete!';
+      else{let best=null,bd=1e9;open.forEach(t=>{const dd=Math.hypot(wrap(t.az-rel),t.pitch-O.pitch);if(dd<bd){bd=dd;best=t}});IN.cur=best;
+        const a=chk('Angle',bd,3,bd<=3?'on target':Math.round(bd)+'° off',true);angleOk=a.ok;C.push(a);
+        const da=wrap(best.az-rel),dp=best.pitch-O.pitch;
+        msg=bd<=3?'Hold still…':Math.abs(dp)>Math.abs(da)?(dp>0?'Tilt up':'Tilt down')+' to the dot':(da>0?'Turn right':'Turn left')+' to the next dot'}}
+    if(sens){C.push(chk('Level',tilt,3,tilt.toFixed(1)+'°',true));if(side)C.push({name:'Upright',ok:false,s:.3,txt:'rotate phone'})}
+    C.push(chk('Light',Math.max(0,.13-live.lum),.001,live.lum<.13?'too dark':'good'));
+  }
+  C.push(motionSeen?chk('Steady',rate,18,rate<18?'good':'hold still',true):{name:'Steady',ok:true,s:1,na:true,txt:'n/a'});
+  const sr=live.sharpRef>0?live.sharp/live.sharpRef:1;C.push(chk('Sharp',Math.max(0,.6-sr),.001,sr>=.6?'good':'blurry',true));
+  const score=Math.round(avg(C.map(c=>c.s))*100);live.score=score;live.fails=C.filter(c=>!c.ok&&!c.na).map(c=>c.name);
+  $('chips').innerHTML=C.map(c=>`<div class="chip ${c.na?'na':c.ok?'ok':''}">${c.name} · ${c.txt}</div>`).join('');
+  $('cScore').textContent=score+'%';const L=2*Math.PI*36;$('ring').setAttribute('stroke-dasharray',(L*score/100)+' '+L);$('ring').setAttribute('stroke',score>=85?'#2ecc71':score>=65?'#f5a623':'#e3262b');
+  if($('cMsg').textContent!==msg)$('cMsg').textContent=msg;
+  const started=mode==='ext'?!!E.base:IN.base!=null,ready=C.filter(c=>c.need).every(c=>c.ok),now=performance.now();
+  if(autoOn&&sens&&started&&angleOk&&ready&&now-lastShot>700)shoot(false);
+  const done=mode==='ext'?S.ext.length>=S.N:IN.base!=null&&!IN.t.some(t=>!t.done);
+  if(done&&now-lastShot>1200)stopCam(true);
+}
+function shoot(manual){
+  if(!vid.videoWidth)return;const now=performance.now();if(now-lastShot<350)return;
+  const isExt=mode==='ext';
+  if(isExt&&S.ext.length>=S.N){toast('All '+S.N+' photos taken — tap Finish');return}
+  if(!isExt&&!sensorsLive()){toast('The inside scan needs motion sensors');return}
+  const hi=S.q==='hi',vw=vid.videoWidth,vh=vid.videoHeight,mx=isExt?(hi?1920:1400):(hi?1600:1280),s=Math.min(1,mx/Math.max(vw,vh)),c=document.createElement('canvas');
+  c.width=Math.round(vw*s);c.height=Math.round(vh*s);c.getContext('2d').drawImage(vid,0,0,c.width,c.height);const src=c.toDataURL('image/jpeg',hi?.86:.8);
+  lastShot=now;$('flash').style.opacity=.7;setTimeout(()=>$('flash').style.opacity=0,90);if(navigator.vibrate)navigator.vibrate(30);
+  const q=live.score||0,iss=live.fails||[];
+  if(isExt){
+    if(!E.base){E.base={pitch:sensorsLive()?O.pitch:null,lum:live.lum,cen:live.cen,span:live.span};E.cum=0;E.last=sensorsLive()?O.az:null;E.dir=0}
+    S.ext.push(src);S.extQ.push(q);S.extI.push(iss);ghost=img(src);
+  } else {
+    let t;if(IN.base==null){IN.base=O.az;t=IN.t[0]}else t=IN.cur&&!IN.cur.done?IN.cur:null;
+    if(t)t.done=true;
+    S.int.push({src,az:wrap(O.az-IN.base),pitch:O.pitch,taz:t?t.az:null,tp:t?t.pitch:null});S.intQ.push(q);S.intI.push(iss);
+  }
+  updCount();DB.put();
+}
+
+/* ---------- overlay: ghost, guides, AR dots ---------- */
+function fovs(){const vw=vid.videoWidth||4,vh=vid.videoHeight||3,f=S.fov*R,fx=vw>=vh?f:2*Math.atan(Math.tan(f/2)*vw/vh),fy=vw>=vh?2*Math.atan(Math.tan(f/2)*vh/vw):f;
+  const W=ov.clientWidth,H=ov.clientHeight,sc=Math.max(W/vw,H/vh);return{x:2*Math.atan(Math.tan(fx/2)*W/(vw*sc))/R,y:2*Math.atan(Math.tan(fy/2)*H/(vh*sc))/R}}
+function drawOv(){
+  raf=requestAnimationFrame(drawOv);
+  const dpr=Math.min(devicePixelRatio||1,2),W=ov.clientWidth,H=ov.clientHeight;if(ov.width!==Math.round(W*dpr)||ov.height!==Math.round(H*dpr)){ov.width=Math.round(W*dpr);ov.height=Math.round(H*dpr)}
+  oc.setTransform(dpr,0,0,dpr,0,0);oc.clearRect(0,0,W,H);const sens=sensorsLive();
+  if(mode==='ext'){
+    if(ghost&&ghost.complete&&ghost.naturalWidth){const sc=Math.max(W/ghost.naturalWidth,H/ghost.naturalHeight),gw=ghost.naturalWidth*sc,gh=ghost.naturalHeight*sc;oc.globalAlpha=.28;oc.drawImage(ghost,(W-gw)/2,(H-gh)/2,gw,gh);oc.globalAlpha=1}
+    oc.strokeStyle='#ffffff55';oc.lineWidth=1;oc.setLineDash([6,6]);oc.beginPath();oc.moveTo(W/2,H*.22);oc.lineTo(W/2,H*.78);oc.moveTo(W*.1,H/2);oc.lineTo(W*.9,H/2);oc.stroke();oc.setLineDash([]);
+    if(sens){const t=(O.roll-Math.round(O.roll/90)*90)*R,ok=Math.abs(t/R)<=3;oc.strokeStyle=ok?'#2ecc71':'#f5a623';oc.lineWidth=3;oc.beginPath();oc.moveTo(W/2-80*Math.cos(t),H/2+80*Math.sin(t));oc.lineTo(W/2+80*Math.cos(t),H/2-80*Math.sin(t));oc.stroke()}
+    const cx=W/2,cy=H-150,r=34,dir=E.dir||1;oc.lineWidth=6;oc.strokeStyle='#ffffff2a';oc.beginPath();oc.arc(cx,cy,r,0,7);oc.stroke();
+    for(let i=0;i<S.N;i++){const a=-Math.PI/2+i/S.N*2*Math.PI*dir;oc.fillStyle=i<S.ext.length?'#2ecc71':'#ffffff55';oc.beginPath();oc.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,0,7);oc.fill()}
+    if(E.base&&sens){const a=-Math.PI/2+(E.dir?E.cum*E.dir:Math.abs(E.cum))*R*dir;oc.fillStyle='#e3262b';oc.beginPath();oc.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,6,0,7);oc.fill()}
+  } else {
+    const F=fovs(),rel=IN.base==null?0:wrap(O.az-IN.base);
+    oc.strokeStyle='#fff';oc.lineWidth=3;oc.beginPath();oc.arc(W/2,H/2,26,0,7);oc.stroke();
+    if(IN.base!=null&&sens){IN.t.forEach(t=>{const dx=wrap(t.az-rel),dy=t.pitch-O.pitch;if(Math.abs(dx)>F.x*.7||Math.abs(dy)>F.y*.7)return;
+      const x=W/2+dx/F.x*W,y=H/2-dy/F.y*H;oc.beginPath();oc.arc(x,y,t===IN.cur?14:10,0,7);oc.fillStyle=t.done?'#2ecc71aa':t===IN.cur?'#ffffffee':'#ffffff66';oc.fill()});
+      if(IN.cur&&!IN.cur.done){const dx=wrap(IN.cur.az-rel),dy=IN.cur.pitch-O.pitch;if(Math.abs(dx)>F.x/2||Math.abs(dy)>F.y/2){const a=Math.atan2(-dy,dx);oc.fillStyle='#e3262b';oc.save();oc.translate(W/2+Math.cos(a)*70,H/2+Math.sin(a)*70);oc.rotate(a);oc.beginPath();oc.moveTo(14,0);oc.lineTo(-8,-10);oc.lineTo(-8,10);oc.fill();oc.restore()}}}
+  }
+}
+
+/* ---------- review ---------- */
+let rMode='ext';
+const NAMES={Angle:'off-angle',Level:'tilted',Height:'at a different height',Steady:'shaky',Sharp:'blurry',Light:'badly lit',Centred:'off-centre',Distance:'at a different distance',Sideways:'not sideways',Upright:'not upright'};
+function review(m){
+  rMode=m;const isExt=m==='ext',list=isExt?S.ext:S.int,Q=isExt?S.extQ:S.intQ,Iss=isExt?S.extI:S.intI,need=isExt?S.N:24,sc=Math.round(avg(Q));
+  $('rT').textContent=isExt?'Outside spin':'Inside 360°';$('rS').textContent=list.length?sc+'%':'–';$('rS').style.color=sc>=85?'#2ecc71':sc>=70?'#f5a623':'#ff5a5e';
+  const missing=need-list.length;
+  $('rV').textContent=(missing>0?list.length+' of '+need+' photos. ':'All '+need+' photos taken. ')+(missing>0&&!isExt?'Parts of the cabin are missing — scan again to fill the gaps.':missing>0&&list.length<12?'Too few photos for a smooth spin — scan again.':sc>=85?'Great scan — ready to share.':sc>=70?'Good. A rescan could make it smoother.':'Consider scanning again for a cleaner result.');
+  const cnt={};Iss.forEach(a=>(a||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>c+' '+(c===1?'photo was ':'photos were ')+(NAMES[n]||n.toLowerCase()));
+  $('rI').textContent=top.length?top.join(' · ')+'.':'';
+  $('rG').innerHTML=list.map((it,i)=>{const s=isExt?it:it.src,q=Math.round(Q[i]||0);return `<div class="g"><img src="${s}" alt="Photo ${i+1}" loading="lazy"><span class="${q>=85?'':q>=70?'mid':'low'}">${i+1} · ${q}%</span><button type="button" data-rm="${i}" aria-label="Delete photo ${i+1}">Delete</button></div>`}).join('');
+  show('review');
+}
+$('rG').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const i=+b.dataset.rm;
+  if(rMode==='ext'){S.ext.splice(i,1);S.extQ.splice(i,1);S.extI.splice(i,1)}else{S.int.splice(i,1);S.intQ.splice(i,1);S.intI.splice(i,1)}DB.put();review(rMode)});
+$('rDone').onclick=()=>{show('home');home()};
+$('rAgain').onclick=()=>openCam(rMode);
+$('rView').onclick=()=>openView('review');
+$('revExt').onclick=()=>review('ext');$('revInt').onclick=()=>review('int');
+
+/* ---------- photos instead of camera ---------- */
+function shrink(file,mx){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const s=Math.min(1,mx/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+$('fExt').addEventListener('change',async e=>{const f=[...e.target.files].filter(x=>/^image\//.test(x.type)||/\.(jpe?g|png|webp|heic)$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})||a.lastModified-b.lastModified);e.target.value='';
+  if(f.length<2){$('msg').textContent='Choose at least 2 photos, in order around the car.';return}
+  const out=[];for(let i=0;i<f.length;i++){$('msg').textContent='Preparing photo '+(i+1)+' of '+f.length+'…';try{out.push(await shrink(f[i],S.q==='hi'?1920:1400))}catch(_){}}
+  if(!out.length){$('msg').textContent='Those photos could not be read. Try JPEG or PNG.';return}
+  S.ext=out;S.extQ=out.map(()=>0);S.extI=out.map(()=>[]);$('msg').textContent=out.length<f.length?(f.length-out.length)+' photo(s) could not be read and were skipped.':'';home();DB.put();toast(out.length+' photos added')});
+
+/* ---------- preview / share ---------- */
+let V=null,backTo='home';
+const data=edit=>({title:S.title.trim(),price:S.price.trim(),place:S.place.trim(),phone:S.phone.trim(),notes:S.notes.trim(),frames:S.ext,tiles:S.int.map(t=>({src:t.src,az:t.az,pitch:t.pitch})),fov:S.fov,edit,onFov:edit?f=>{S.fov=f;DB.put()}:null});
+function openView(from){if(!S.ext.length&&!S.int.length){$('msg').textContent='Scan the outside or inside first.';return}backTo=from;show('view');V=viewerApp($('vstage'),data(true))}
+$('preview').onclick=()=>openView('home');
+$('vBack').onclick=()=>{V&&V.destroy();V=null;show(backTo);if(backTo==='home')home()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let threeSrc=null;
+async function threeInline(){if(threeSrc)return threeSrc;try{const r=await fetch(THREE_URL);if(r.ok){const t=await r.text();if(t.length>100000)threeSrc=t.replace(/<\/script/gi,'<\\/script')}}catch(_){}return threeSrc}
+async function exportHTML(){
+  const d=data(false);delete d.onFov;delete d.edit;const j=JSON.stringify(d).replace(/</g,'\\u003c'),t=esc(S.title.trim()||'360° car view');
+  const three=S.int.length?await threeInline():null, lib=!S.int.length?'':three?'<script>'+three+'<\/script>':'<script src="'+THREE_URL+'"><\/script>';
+  const desc=esc([S.price,S.place].map(x=>x.trim()).filter(Boolean).join(' · ')||'Spin it and look inside');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0e10"><title>'+t+'</title><meta name="description" content="'+desc+'"><meta property="og:title" content="'+t+'"><meta property="og:description" content="'+desc+'">'+
+   '<style>html,body{margin:0;height:100%;background:#0d0e10;overscroll-behavior:none}#v{position:fixed;inset:0}</style></head><body><div id="v"></div>'+lib+
+   '<script>('+viewerApp.toString()+')(document.getElementById("v"),'+j+');<\/script></body></html>';
+}
+$('share').onclick=async()=>{
+  if(!S.ext.length&&!S.int.length){$('msg').textContent='Nothing to share yet.';return}
+  if(!S.title.trim()){$('tTitle').focus();$('msg').textContent='Add the vehicle name first — buyers see it at the top.';return}
+  $('share').disabled=true;$('msg').textContent='Building your listing…';
+  try{
+    const name=(S.title.trim()||'listing').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-360.html',html=await exportHTML(),file=new File([html],name,{type:'text/html'}),mb=(html.length/1048576).toFixed(1);
+    if(S.int.length&&!threeSrc)toast('Buyers will need internet to open the inside view.');
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:S.title.trim(),text:S.title.trim()+' — 360° view'});$('msg').textContent='Shared ('+mb+' MB).';return}catch(e){if(e.name==='AbortError'){$('msg').textContent='';return}}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+    $('msg').textContent='Saved '+name+' ('+mb+' MB). Send it on WhatsApp or email, or upload it to your website.';
+  }catch(e){$('msg').textContent='The listing could not be created. Try Standard quality or fewer photos.'}
+  finally{$('share').disabled=false}
+};
+$('reset').onclick=()=>confirmTap($('reset'),'Tap again to erase everything',()=>{Object.assign(S,{ext:[],extQ:[],extI:[],int:[],intQ:[],intI:[],title:'',price:'',place:'',phone:'',notes:''});$('reset').textContent='Start over';home();DB.put();toast('Cleared')});
+$('goExt').onclick=()=>{if(S.ext.length&&$('goExt').dataset.c!=='1'){confirmTap($('goExt'),'Tap again — replaces '+S.ext.length+' photos',()=>{});return}$('goExt').dataset.c='';openCam('ext')};
+$('goInt').onclick=()=>{if(S.int.length&&$('goInt').dataset.c!=='1'){confirmTap($('goInt'),'Tap again — replaces '+S.int.length+' photos',()=>{});return}$('goInt').dataset.c='';openCam('int')};
+
+home();
+DB.get().then(s=>{if(s){Object.assign(S,s,{extI:s.extI||[],intI:s.intI||[]});home();if(S.ext.length||S.int.length)toast('Your last scan was restored')}});
+threeInline();
+}
+</script>
+</body>
+</html>
