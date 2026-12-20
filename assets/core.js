@@ -1170,14 +1170,14 @@ const socialKey = (l) => {
   const m = SOCIALS.find((x) => x[2] && (h === x[2] || h.endsWith("." + x[2])));
   return m ? m[0] : null;
 };
-function socialFields(me, ct) {
+function socialFields(me) {
   const by = {}, other = [];
   (Array.isArray(me.links) ? me.links : []).forEach((l) => {
     if (!l || !/^https?:\/\//i.test(l.u || "")) return;
     const k = socialKey(l);
     if (k && !by[k]) by[k] = l.u; else other.push(l.u);
   });
-  return '<div style="margin:1rem 0 .3rem"><b>Find me elsewhere</b><br><small style="opacity:.7">Add the places you already use. They show on your page and help Google match this page to the real you. Leave blank what you do not have.</small></div>' + SOCIALS.map((x) => '<label>' + x[1] + '<input name="s_' + x[0] + '" type="text" inputmode="url" autocomplete="off" placeholder="' + x[3] + '" value="' + esc(by[x[0]] || "") + '"></label>').join("") + '<label>Other links, one per line<textarea name="links" rows="2" placeholder="https://">' + esc(other.join("\n")) + '</textarea></label><label>Contact email (optional)<input name="cemail" type="email" autocomplete="email" placeholder="you@example.com" value="' + esc(ct && ct.email || "") + '"></label><label style="display:flex;gap:.5rem;align-items:flex-start;margin:.2rem 0 .6rem"><input type="checkbox" name="cpub" style="margin-top:.25rem"' + (ct && ct.is_public ? " checked" : "") + '><span>Show this email on my public page<br><small style="opacity:.7">Unticked, your email stays private. Ticked, anyone can see it, so spam is possible.</small></span></label>';
+  return '<div style="margin:1rem 0 .3rem"><b>Find me elsewhere</b><br><small style="opacity:.7">Add the places you already use. They show on your page and help Google match this page to the real you. Leave blank what you do not have.</small></div>' + SOCIALS.map((x) => '<label>' + x[1] + '<input name="s_' + x[0] + '" type="text" inputmode="url" autocomplete="off" placeholder="' + x[3] + '" value="' + esc(by[x[0]] || "") + '"></label>').join("") + '<label>Other links, one per line<textarea name="links" rows="2" placeholder="https://">' + esc(other.join("\n")) + '</textarea></label>';
 }
 function socialUrl(k, raw) {
   let v = (raw || "").trim();
@@ -1213,12 +1213,6 @@ async function creatorSheet() {
   };
   d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button><p class="empty">Loading your numbers\u2026</p></div></div>';
   d.querySelector(".x").onclick = () => d.remove();
-  let ct = { email: "", is_public: false };
-  try {
-    const c0 = await sb.rpc("my_contact");
-    if (c0.data && c0.data[0]) ct = c0.data[0];
-  } catch (e) {
-  }
   const r = await sb.rpc("creator_stats"), st = r.data || { films: [], ratings: [], trend: [], overall: {}, views: [] };
   const T = (id) => S.T.find((x) => x.id == id), rt = {}, vw = {};
   (st.ratings || []).forEach((x) => rt[x.title_id] = x);
@@ -1235,7 +1229,7 @@ async function creatorSheet() {
     d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>\n '.concat(tcHero({ img: me.photo_url, name: me.name, v: window.VER && window.VER[me.id], vt: "Verified creator", sub: "Creator account", chips: myRoles() }), '\n <div class="cst"><div><b>').concat(ov.avg ? (+ov.avg).toFixed(1) : "\u2013", "</b><small>\u2605 average</small></div><div><b>").concat(ov.votes || 0, "</b><small>ratings</small></div><div><b>").concat(tv, "</b><small>views</small></div><div><b>").concat(tu, '</b><small>viewers</small></div></div>\n <h4 style="margin:1rem 0 .4rem">Ratings over the last 12 months</h4>').concat(tr.length ? '<div class="ctr">'.concat(tr.map((x) => '<span title="'.concat(esc(x.m), ": ").concat(x.avg, "\u2605 (").concat(x.votes, ')"><b>').concat((+x.avg).toFixed(1), '</b><div class="ctb"><i style="height:').concat(Math.max(6, x.avg / mx * 100), '%"></i></div><small>').concat(esc(x.m.slice(5)), "</small></span>")).join(""), "</div>") : '<p class="empty" style="margin:.3rem 0">No ratings yet.</p>', '\n <h4 style="margin:1rem 0 .4rem">Your films</h4>').concat((st.films || []).map(T).filter(Boolean).map((t) => {
       const a = rt[t.id], v = vw[t.id];
       return '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(t.title), '</b><span class="mchips"><em>').concat(a ? "\u2605 ".concat((+a.avg).toFixed(1), " \xB7 ").concat(a.votes) : "No ratings yet", "</em><em>").concat(v ? v.total : 0, " views</em><em>").concat(v ? v.uniq : 0, " viewers</em></span></span></span></div>");
-    }).join("") || '<p class="empty">No published films yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public profile</h4>\n <form id="cpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;margin-right:.8rem;background-image:').concat(me.photo_url ? "url('".concat(esc(me.photo_url), "')") : "none", '">').concat(me.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the circle to change your photo (JPG, PNG or WebP).</small></div><div class="fpk" id="cfpk"></div>\n <label>About you (max 1,200 characters)<textarea name="bio" rows="5" maxlength="1200">').concat(esc(me.bio || ""), '</textarea></label>\n ').concat(socialFields(me, ct), '\n <div class="acts"><button class="btn">Save profile</button>').concat('<button type="button" class="btn ghost" id="cps">Copy my page link</button>', '<button type="button" class="btn ghost" id="cpc">Close</button></div><small style="opacity:.7;display:block;margin-top:.4rem">Paste your page link into your Instagram and LinkedIn bio. Links from your own profiles help Google find this page.</small><div class="ok" id="cpm" role="status"></div></form></div></div>');
+    }).join("") || '<p class="empty">No published films yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public profile</h4>\n <form id="cpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;margin-right:.8rem;background-image:').concat(me.photo_url ? "url('".concat(esc(me.photo_url), "')") : "none", '">').concat(me.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the circle to change your photo (JPG, PNG or WebP).</small></div><div class="fpk" id="cfpk"></div>\n <label>About you (max 1,200 characters)<textarea name="bio" rows="5" maxlength="1200">').concat(esc(me.bio || ""), '</textarea></label>\n ').concat(socialFields(me), '\n <div class="acts"><button class="btn">Save profile</button>').concat('<button type="button" class="btn ghost" id="cps">Copy my page link</button>', '<button type="button" class="btn ghost" id="cpc">Close</button></div><small style="opacity:.7;display:block;margin-top:.4rem">Paste your page link into your Instagram and LinkedIn bio. Links from your own profiles help Google find this page.</small><div class="ok" id="cpm" role="status"></div></form></div></div>');
     d.querySelector(".x").onclick = d.querySelector("#cpc").onclick = () => d.remove();
     const cps = d.querySelector("#cps");
     if (cps) cps.onclick = () => shareLink(pageUrl("people", me.id, me.name), me.name + " on ATMAX STUDIOS", d.querySelector("#cpm"));
@@ -1275,14 +1269,13 @@ async function creatorSheet() {
           }
         });
         if (links.length > 12) throw new Error("Please keep it to 12 links.");
-        const bio = (v.bio || "").trim(), em = (v.cemail || "").trim().toLowerCase(), pub = !!v.cpub && !!em;
-        if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw new Error("Enter a valid email address.");
-        let q = await sb.rpc("update_my_profile2", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null, p_email: em || null, p_email_public: pub });
+        const bio = (v.bio || "").trim();
+        let q = await sb.rpc("update_my_profile2", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null });
         if (q.error && /update_my_profile2|schema cache|does not exist/i.test(q.error.message || "")) {
-          q = await sb.rpc("update_my_profile", { p_bio: bio, p_photo: photo, p_links: links.slice(0, 5).length ? links.slice(0, 5) : null, p_focus: photo ? v.focus || null : null });
+          if (links.length > 5) throw new Error("Only 5 links can be saved right now. Remove some and save again.");
+          q = await sb.rpc("update_my_profile", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null });
         }
         if (q.error) throw q.error;
-        ct = { email: em, is_public: pub };
         Object.assign(me, { bio: bio || null, photo_url: photo || null, photo_focus: photo ? v.focus || null : null, links: links.length ? links : null });
         if (window.PPL[me.id]) Object.assign(window.PPL[me.id], { bio: me.bio, photo_url: me.photo_url, photo_focus: me.photo_focus, links: me.links });
         m.textContent = "Saved. Your public profile is updated.";
