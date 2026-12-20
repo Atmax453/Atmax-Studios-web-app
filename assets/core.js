@@ -1200,6 +1200,56 @@ function socialUrl(k, raw) {
   }
   return v;
 }
+const nudgeDone = () => {
+  try {
+    if (S.user && S.user.user_metadata && S.user.user_metadata.links_added) return true;
+    return !!(S.user && localStorage.getItem("atmax_ln_" + S.user.id));
+  } catch (e) {
+    return false;
+  }
+};
+function nudgeEl() {
+  if (!S.user || !S.me || nudgeDone()) return null;
+  const el = document.createElement("div");
+  el.className = "lnb";
+  el.setAttribute("role", "alert");
+  el.style.cssText = "background:#fff4d6;color:#4a3500;border:1.5px solid #e6b422;border-radius:14px;padding:.9rem 1rem;margin:.6rem 4%;display:flex;flex-direction:column;gap:.7rem;font-size:.95rem;line-height:1.4;position:relative;z-index:6";
+  el.innerHTML = '<div><b>\u26A0\uFE0F Add your page link to your bios</b><br>Put your ATMAX STUDIOS page link in your Instagram, LinkedIn and other social bios, so Google can show you as part of the film industry. Have you done it?</div><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button type="button" class="lnc" style="border:1.5px solid #4a3500;background:none;color:#4a3500;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer">Copy my link</button><button type="button" class="lnd" style="border:0;background:#1f9d55;color:#fff;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer">I have added it \u2713</button></div>';
+  el.querySelector(".lnc").onclick = async (ev) => {
+    const ok = await copyText(pageUrl("people", S.me.id, S.me.name));
+    ev.target.textContent = ok ? "Copied \u2713 Now paste it in your bios" : "Copy failed. Open Edit profile";
+  };
+  el.querySelector(".lnd").onclick = async () => {
+    document.querySelectorAll(".lnb").forEach((x) => x.remove());
+    try {
+      localStorage.setItem("atmax_ln_" + S.user.id, "1");
+    } catch (e) {
+    }
+    try {
+      const r = await sb.auth.updateUser({ data: { links_added: true } });
+      if (r && r.data && r.data.user) S.user = Object.assign(S.user, { user_metadata: r.data.user.user_metadata });
+      else S.user.user_metadata = Object.assign({}, S.user.user_metadata, { links_added: true });
+    } catch (e) {
+    }
+  };
+  return el;
+}
+function linkNudge() {
+  document.querySelectorAll("#lnbTop").forEach((x) => x.remove());
+  let n = 0;
+  const t = setInterval(() => {
+    n++;
+    if (!S.user || n > 10) return clearInterval(t);
+    if (!S.me) return;
+    clearInterval(t);
+    const el = nudgeEl();
+    if (!el) return;
+    el.id = "lnbTop";
+    el.style.margin = ".6rem 4% 0";
+    const app = document.getElementById("app");
+    if (app && app.parentNode) app.parentNode.insertBefore(el, app);
+  }, 1000);
+}
 function savedPanel(me, roles) {
   const url = pageUrl("people", me.id, me.name), r = (roles && roles[0] || "").toLowerCase(), rr = r.replace(/^(a|an) /, ""), job = r ? (/^[aeiou]/.test(rr) ? "an " : "a ") + rr : "a film professional";
   const W = "var(--wine,#9b2c4b)", st = (n, h, t, extra) => '<div style="display:flex;gap:.9rem;align-items:flex-start"><span style="flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:' + W + ';color:#fff;font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:center">' + n + '</span><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:1.02rem;line-height:1.9rem">' + h + '</div><div style="opacity:.75;font-size:.93rem;line-height:1.4">' + t + '</div>' + (extra ? '<div style="margin-top:.8rem">' + extra + '</div>' : "") + '</div></div>';
@@ -1262,6 +1312,13 @@ async function creatorSheet() {
       const a = rt[t.id], v = vw[t.id];
       return '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(t.title), '</b><span class="mchips"><em>').concat(a ? "\u2605 ".concat((+a.avg).toFixed(1), " \xB7 ").concat(a.votes) : "No ratings yet", "</em><em>").concat(v ? v.total : 0, " views</em><em>").concat(v ? v.uniq : 0, " viewers</em></span></span></span></div>");
     }).join("") || '<p class="empty">No published films yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public profile</h4>\n <form id="cpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;margin-right:.8rem;background-image:').concat(me.photo_url ? "url('".concat(esc(me.photo_url), "')") : "none", '">').concat(me.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the circle to change your photo (JPG, PNG or WebP).</small></div><div class="fpk" id="cfpk"></div>\n <label>About you (max 1,200 characters)<textarea name="bio" rows="5" maxlength="1200">').concat(esc(me.bio || ""), '</textarea></label>\n ').concat(socialFields(me), '\n <div class="acts"><button class="btn">Save profile</button>').concat('<button type="button" class="btn ghost" id="cps">Copy my page link</button>', '<button type="button" class="btn ghost" id="cpc">Close</button></div><small style="opacity:.7;display:block;margin-top:.4rem">Paste your page link into your Instagram and LinkedIn bio. Links from your own profiles help Google find this page.</small><div class="ok" id="cpm" role="status"></div></form></div></div>');
+    {
+      const nb = nudgeEl();
+      if (nb) {
+        nb.style.margin = ".4rem 0 .8rem";
+        d.querySelector(".mbody").insertBefore(nb, d.querySelector(".x").nextSibling);
+      }
+    }
     d.querySelector(".x").onclick = d.querySelector("#cpc").onclick = () => d.remove();
     const cps = d.querySelector("#cps");
     if (cps) cps.onclick = () => shareLink(pageUrl("people", me.id, me.name), me.name + " on ATMAX STUDIOS", d.querySelector("#cpm"));
@@ -1315,6 +1372,7 @@ async function creatorSheet() {
         d.querySelector("#cpm").textContent = "Saved. Your public profile is updated.";
         const fm = d.querySelector("#cpf");
         fm.insertAdjacentHTML("beforebegin", savedPanel(me, myRoles()));
+        d.querySelectorAll(".lnb").forEach((x) => x.remove());
         fm.style.display = "none";
         d.querySelector("#cpshare").insertAdjacentHTML("beforeend", '<button type="button" id="cpedit" style="align-self:flex-start;background:none;border:1.5px solid currentColor;border-radius:999px;padding:.6rem 1.1rem;font-weight:600;font-size:.95rem;line-height:1;color:inherit;cursor:pointer">Edit my profile</button>');
         d.querySelector("#cpedit").onclick = () => {
@@ -2882,6 +2940,7 @@ browse = async function() {
   openHash();
   pairCheck();
   ratingGuideOnce();
+  linkNudge();
 };
 addEventListener("hashchange", openHash);
 document.addEventListener("click", async (e) => {
