@@ -21,6 +21,15 @@ jobs:
           node-version: 20
       - name: Build film and people pages
         run: node seo/build_seo.js
+      - name: Tell search engines about new pages (IndexNow)
+        continue-on-error: true
+        run: |
+          KEY=0cd48b50a94361fc09b3b3dd8d5cf4f0
+          git add -N films people production-houses genre 2>/dev/null || true
+          git diff --name-only -- films people production-houses genre | grep 'index.html$' | sed -E 's#/index.html$#/#' | sed -E 's#^#https://atmaxstudios.com/#' > /tmp/urls.txt || true
+          if [ -s /tmp/urls.txt ]; then
+            node -e 'const u=require("fs").readFileSync("/tmp/urls.txt","utf8").split("\n").filter(Boolean).slice(0,9000);fetch("https://api.indexnow.org/indexnow",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({host:"atmaxstudios.com",key:process.argv[1],keyLocation:"https://atmaxstudios.com/"+process.argv[1]+".txt",urlList:u})}).then(r=>console.log("IndexNow",r.status,u.length,"urls")).catch(e=>console.log("IndexNow failed",e.message))' "$KEY"
+          else echo "No page changes to announce"; fi
       - name: Save changes
         run: |
           git config user.name "atmax-bot"
