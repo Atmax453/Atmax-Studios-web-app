@@ -1138,7 +1138,7 @@ async function houseDash() {
 const linksOf = (e) => {
   let l = e && e.links;
   if (!Array.isArray(l)) return [];
-  return l.map((x) => x && x.u).filter((u) => /^https?:\/\//i.test(u || "")).slice(0, 5);
+  return l.map((x) => x && x.u).filter((u) => /^https?:\/\//i.test(u || "")).slice(0, 12);
 };
 const hostOf = (u) => {
   try {
@@ -1161,6 +1161,45 @@ async function claimProfile(e, d) {
   m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this profile. We will get back to you." : r.error.message : "Request sent. The ATMAX team will review it and your account will become a creator account once approved.";
   if (r.error && !/duplicate|unique/i.test(r.error.message)) b.disabled = false;
 }
+const SOCIALS = [["instagram", "Instagram", "instagram.com", "@yourname or https://instagram.com/\u2026"], ["linkedin", "LinkedIn", "linkedin.com", "https://linkedin.com/in/\u2026"], ["facebook", "Facebook", "facebook.com", "https://facebook.com/\u2026"], ["tiktok", "TikTok", "tiktok.com", "@yourname or https://tiktok.com/@\u2026"], ["youtube", "YouTube", "youtube.com", "https://youtube.com/@\u2026"], ["x", "X / Twitter", "x.com", "@yourname or https://x.com/\u2026"], ["imdb", "IMDb", "imdb.com", "https://imdb.com/name/\u2026"], ["web", "Website", "", "https://"]];
+const socialKey = (l) => {
+  if (l && l.k && SOCIALS.some((x) => x[0] === l.k)) return l.k;
+  const h = hostOf(l && l.u || "");
+  if (/(^|\.)twitter\.com$/.test(h)) return "x";
+  if (/(^|\.)youtu\.be$/.test(h)) return "youtube";
+  const m = SOCIALS.find((x) => x[2] && (h === x[2] || h.endsWith("." + x[2])));
+  return m ? m[0] : null;
+};
+function socialFields(me, ct) {
+  const by = {}, other = [];
+  (Array.isArray(me.links) ? me.links : []).forEach((l) => {
+    if (!l || !/^https?:\/\//i.test(l.u || "")) return;
+    const k = socialKey(l);
+    if (k && !by[k]) by[k] = l.u; else other.push(l.u);
+  });
+  return '<div style="margin:1rem 0 .3rem"><b>Find me elsewhere</b><br><small style="opacity:.7">Add the places you already use. They show on your page and help Google match this page to the real you. Leave blank what you do not have.</small></div>' + SOCIALS.map((x) => '<label>' + x[1] + '<input name="s_' + x[0] + '" type="text" inputmode="url" autocomplete="off" placeholder="' + x[3] + '" value="' + esc(by[x[0]] || "") + '"></label>').join("") + '<label>Other links, one per line<textarea name="links" rows="2" placeholder="https://">' + esc(other.join("\n")) + '</textarea></label><label>Contact email (optional)<input name="cemail" type="email" autocomplete="email" placeholder="you@example.com" value="' + esc(ct && ct.email || "") + '"></label><label style="display:flex;gap:.5rem;align-items:flex-start;margin:.2rem 0 .6rem"><input type="checkbox" name="cpub" style="margin-top:.25rem"' + (ct && ct.is_public ? " checked" : "") + '><span>Show this email on my public page<br><small style="opacity:.7">Unticked, your email stays private. Ticked, anyone can see it, so spam is possible.</small></span></label>';
+}
+function socialUrl(k, raw) {
+  let v = (raw || "").trim();
+  if (!v) return null;
+  const h = v.replace(/^@/, "");
+  if (!/^https?:\/\//i.test(v)) {
+    if (/^@?[A-Za-z0-9._]{2,40}$/.test(v)) {
+      if (k === "instagram") return "https://instagram.com/" + h;
+      if (k === "tiktok") return "https://tiktok.com/@" + h;
+      if (k === "x") return "https://x.com/" + h;
+    }
+    if (/^[^\s\/]+\.[^\s]+$/.test(v)) v = "https://" + v;
+  }
+  if (!/^https?:\/\/[^\s]+$/i.test(v)) throw new Error("Check the " + (SOCIALS.find((x) => x[0] === k) || [0, "link"])[1] + " link. It should start with https://");
+  const d = (SOCIALS.find((x) => x[0] === k) || [])[2];
+  if (d && k !== "web") {
+    const hh = hostOf(v);
+    const ok = hh === d || hh.endsWith("." + d) || k === "x" && /twitter\.com$/.test(hh) || k === "youtube" && /youtu\.be$/.test(hh);
+    if (!ok) throw new Error("The " + SOCIALS.find((x) => x[0] === k)[1] + " link should be a " + d + " link.");
+  }
+  return v;
+}
 async function creatorSheet() {
   if (!S.me) return;
   const me = S.me, d = document.createElement("div");
@@ -1174,6 +1213,12 @@ async function creatorSheet() {
   };
   d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button><p class="empty">Loading your numbers\u2026</p></div></div>';
   d.querySelector(".x").onclick = () => d.remove();
+  let ct = { email: "", is_public: false };
+  try {
+    const c0 = await sb.rpc("my_contact");
+    if (c0.data && c0.data[0]) ct = c0.data[0];
+  } catch (e) {
+  }
   const r = await sb.rpc("creator_stats"), st = r.data || { films: [], ratings: [], trend: [], overall: {}, views: [] };
   const T = (id) => S.T.find((x) => x.id == id), rt = {}, vw = {};
   (st.ratings || []).forEach((x) => rt[x.title_id] = x);
@@ -1190,7 +1235,7 @@ async function creatorSheet() {
     d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>\n '.concat(tcHero({ img: me.photo_url, name: me.name, v: window.VER && window.VER[me.id], vt: "Verified creator", sub: "Creator account", chips: myRoles() }), '\n <div class="cst"><div><b>').concat(ov.avg ? (+ov.avg).toFixed(1) : "\u2013", "</b><small>\u2605 average</small></div><div><b>").concat(ov.votes || 0, "</b><small>ratings</small></div><div><b>").concat(tv, "</b><small>views</small></div><div><b>").concat(tu, '</b><small>viewers</small></div></div>\n <h4 style="margin:1rem 0 .4rem">Ratings over the last 12 months</h4>').concat(tr.length ? '<div class="ctr">'.concat(tr.map((x) => '<span title="'.concat(esc(x.m), ": ").concat(x.avg, "\u2605 (").concat(x.votes, ')"><b>').concat((+x.avg).toFixed(1), '</b><div class="ctb"><i style="height:').concat(Math.max(6, x.avg / mx * 100), '%"></i></div><small>').concat(esc(x.m.slice(5)), "</small></span>")).join(""), "</div>") : '<p class="empty" style="margin:.3rem 0">No ratings yet.</p>', '\n <h4 style="margin:1rem 0 .4rem">Your films</h4>').concat((st.films || []).map(T).filter(Boolean).map((t) => {
       const a = rt[t.id], v = vw[t.id];
       return '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(t.title), '</b><span class="mchips"><em>').concat(a ? "\u2605 ".concat((+a.avg).toFixed(1), " \xB7 ").concat(a.votes) : "No ratings yet", "</em><em>").concat(v ? v.total : 0, " views</em><em>").concat(v ? v.uniq : 0, " viewers</em></span></span></span></div>");
-    }).join("") || '<p class="empty">No published films yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public profile</h4>\n <form id="cpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;margin-right:.8rem;background-image:').concat(me.photo_url ? "url('".concat(esc(me.photo_url), "')") : "none", '">').concat(me.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the circle to change your photo (JPG, PNG or WebP).</small></div><div class="fpk" id="cfpk"></div>\n <label>About you (max 1,200 characters)<textarea name="bio" rows="5" maxlength="1200">').concat(esc(me.bio || ""), '</textarea></label>\n <label>Links, one per line (website, Instagram, IMDb\u2026)<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(me).join("\n")), '</textarea></label>\n <div class="acts"><button class="btn">Save profile</button>').concat((st.films || []).length ? '<button type="button" class="btn ghost" id="cps">Share my page</button>' : "", '<button type="button" class="btn ghost" id="cpc">Close</button></div><div class="ok" id="cpm" role="status"></div></form></div></div>');
+    }).join("") || '<p class="empty">No published films yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public profile</h4>\n <form id="cpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;margin-right:.8rem;background-image:').concat(me.photo_url ? "url('".concat(esc(me.photo_url), "')") : "none", '">').concat(me.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the circle to change your photo (JPG, PNG or WebP).</small></div><div class="fpk" id="cfpk"></div>\n <label>About you (max 1,200 characters)<textarea name="bio" rows="5" maxlength="1200">').concat(esc(me.bio || ""), '</textarea></label>\n ').concat(socialFields(me, ct), '\n <div class="acts"><button class="btn">Save profile</button>').concat('<button type="button" class="btn ghost" id="cps">Copy my page link</button>', '<button type="button" class="btn ghost" id="cpc">Close</button></div><small style="opacity:.7;display:block;margin-top:.4rem">Paste your page link into your Instagram and LinkedIn bio. Links from your own profiles help Google find this page.</small><div class="ok" id="cpm" role="status"></div></form></div></div>');
     d.querySelector(".x").onclick = d.querySelector("#cpc").onclick = () => d.remove();
     const cps = d.querySelector("#cps");
     if (cps) cps.onclick = () => shareLink(pageUrl("people", me.id, me.name), me.name + " on ATMAX STUDIOS", d.querySelector("#cpm"));
@@ -1214,11 +1259,30 @@ async function creatorSheet() {
           if (u.error) throw u.error;
           photo = sb.storage.from("films").getPublicUrl(path).data.publicUrl;
         }
-        const ls = (v.links || "").split(/\n+/).map((x) => x.trim()).filter(Boolean);
-        if (ls.some((u) => !/^https?:\/\/[^\s]+$/i.test(u))) throw new Error("Each link must start with https://");
-        const links = ls.slice(0, 5).map((u) => ({ u })), bio = (v.bio || "").trim();
-        const q = await sb.rpc("update_my_profile", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null });
+        const links = [], seen = {};
+        SOCIALS.forEach((x) => {
+          const u = socialUrl(x[0], v["s_" + x[0]]);
+          if (u && !seen[u]) {
+            seen[u] = 1;
+            links.push({ u, k: x[0] });
+          }
+        });
+        (v.links || "").split(/\n+/).map((x) => x.trim()).filter(Boolean).forEach((u0) => {
+          const u = socialUrl("web", u0);
+          if (u && !seen[u]) {
+            seen[u] = 1;
+            links.push({ u });
+          }
+        });
+        if (links.length > 12) throw new Error("Please keep it to 12 links.");
+        const bio = (v.bio || "").trim(), em = (v.cemail || "").trim().toLowerCase(), pub = !!v.cpub && !!em;
+        if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) throw new Error("Enter a valid email address.");
+        let q = await sb.rpc("update_my_profile2", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null, p_email: em || null, p_email_public: pub });
+        if (q.error && /update_my_profile2|schema cache|does not exist/i.test(q.error.message || "")) {
+          q = await sb.rpc("update_my_profile", { p_bio: bio, p_photo: photo, p_links: links.slice(0, 5).length ? links.slice(0, 5) : null, p_focus: photo ? v.focus || null : null });
+        }
         if (q.error) throw q.error;
+        ct = { email: em, is_public: pub };
         Object.assign(me, { bio: bio || null, photo_url: photo || null, photo_focus: photo ? v.focus || null : null, links: links.length ? links : null });
         if (window.PPL[me.id]) Object.assign(window.PPL[me.id], { bio: me.bio, photo_url: me.photo_url, photo_focus: me.photo_focus, links: me.links });
         m.textContent = "Saved. Your public profile is updated.";
