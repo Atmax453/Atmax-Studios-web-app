@@ -1202,7 +1202,15 @@ function socialUrl(k, raw) {
 }
 function savedPanel(me, roles) {
   const url = pageUrl("people", me.id, me.name), r = (roles && roles[0] || "").toLowerCase(), rr = r.replace(/^(a|an) /, ""), job = r ? (/^[aeiou]/.test(rr) ? "an " : "a ") + rr : "a film professional";
-  return '<div id="cpshare" style="border:2px solid var(--acc,#c0182f);border-radius:14px;padding:1rem;margin:.6rem 0 1rem"><b style="font-size:1.05rem">\u2705 Profile saved. One last step</b><p style="margin:.5rem 0">Add your new page link to your <b>Instagram, LinkedIn and every other bio</b> you use. When your own profiles point to this page, Google can connect them and list you in search as ' + esc(job) + ' on ATMAX STUDIOS.</p><input id="cpurl" readonly value="' + esc(url) + '" style="width:100%;margin:.2rem 0 .6rem" onclick="this.select()"><div class="acts" style="margin:0"><button type="button" class="btn" id="cpcopy">Copy my page link</button></div><small id="cpcm" role="status" style="display:block;opacity:.75;margin-top:.4rem"></small></div>';
+  const st = (n, h, t) => '<div style="display:flex;gap:.7rem;align-items:flex-start;margin:.7rem 0"><span style="flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--wine,#9b2c4b);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center">' + n + '</span><div style="line-height:1.35"><b>' + h + '</b><div style="opacity:.75;font-size:.92rem;margin-top:.1rem">' + t + '</div></div></div>';
+  return '<style>@keyframes cpop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}.cpok{animation:cpop .5s ease-out}@media(prefers-reduced-motion:reduce){.cpok{animation:none}}#cpcopy:active{transform:scale(.98)}</style>' + '<div id="cpshare" style="border-radius:18px;padding:1.2rem 1.1rem 1.1rem;margin:.6rem 0 1.2rem;background:linear-gradient(160deg,rgba(155,44,75,.12),rgba(155,44,75,.03));border:1.5px solid rgba(155,44,75,.35)">'
+    + '<div style="display:flex;align-items:center;gap:.8rem"><span class="cpok" style="flex:none;width:2.8rem;height:2.8rem;border-radius:50%;background:#1f9d55;color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center">\u2713</span><div style="line-height:1.25"><b style="font-size:1.25rem">Your profile is saved</b><div style="opacity:.75;font-size:.95rem">One quick step so Google finds you</div></div></div>'
+    + st(1, "Copy your page link", "This is your own page on ATMAX STUDIOS.")
+    + '<div style="display:flex;align-items:center;gap:.5rem;background:var(--bg,#fff);border:1.5px solid var(--line,#eadde1);border-radius:12px;padding:.25rem .3rem .25rem .8rem;margin:.2rem 0 .3rem"><input id="cpurl" readonly value="' + esc(url) + '" onclick="this.select()" style="flex:1;min-width:0;border:0;background:none;padding:.5rem 0;font-size:.9rem;outline:none;text-overflow:ellipsis"><button type="button" id="cpcopy" style="flex:none;border:0;border-radius:9px;background:var(--wine,#9b2c4b);color:#fff;font-weight:700;padding:.7rem 1.1rem;font-size:1rem;cursor:pointer">Copy link</button></div>'
+    + '<small id="cpcm" role="status" style="display:block;min-height:1.1rem;opacity:.8"></small>'
+    + st(2, "Paste it in your bios", "Put it in the link or website box on Instagram, LinkedIn, TikTok and Facebook.")
+    + '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.1rem 0 .2rem 2.4rem"><a href="https://www.instagram.com/accounts/edit/" target="_blank" rel="noopener" style="text-decoration:none;border:1.5px solid var(--wine,#9b2c4b);color:var(--wine,#9b2c4b);border-radius:999px;padding:.45rem .9rem;font-weight:600;font-size:.9rem">Open Instagram</a><a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener" style="text-decoration:none;border:1.5px solid var(--wine,#9b2c4b);color:var(--wine,#9b2c4b);border-radius:999px;padding:.45rem .9rem;font-weight:600;font-size:.9rem">Open LinkedIn</a></div>'
+    + st(3, "That is it", "Google can then link your profiles to this page and show you as " + esc(job) + ".") + '</div>';
 }
 async function copyText(t) {
   try {
@@ -1309,8 +1317,8 @@ async function creatorSheet() {
         const cb = d.querySelector("#cpcopy");
         cb.onclick = async () => {
           const ok = await copyText(d.querySelector("#cpurl").value);
-          cb.textContent = ok ? "Copied \u2713" : "Press and hold the link to copy";
-          d.querySelector("#cpcm").textContent = ok ? "Now paste it into your Instagram and LinkedIn bios." : "";
+          cb.textContent = ok ? "Copied \u2713" : "Hold the link to copy";
+          d.querySelector("#cpcm").textContent = ok ? "Copied. Now paste it into your bios (step 2)." : "";
         };
         d.querySelector("#cpshare").scrollIntoView({ block: "center", behavior: "smooth" });
       } catch (er) {
