@@ -1200,6 +1200,29 @@ function socialUrl(k, raw) {
   }
   return v;
 }
+function savedPanel(me, roles) {
+  const url = pageUrl("people", me.id, me.name), r = (roles && roles[0] || "").toLowerCase(), rr = r.replace(/^(a|an) /, ""), job = r ? (/^[aeiou]/.test(rr) ? "an " : "a ") + rr : "a film professional";
+  return '<div id="cpshare" style="border:2px solid var(--acc,#c0182f);border-radius:14px;padding:1rem;margin:.6rem 0 1rem"><b style="font-size:1.05rem">\u2705 Profile saved. One last step</b><p style="margin:.5rem 0">Add your new page link to your <b>Instagram, LinkedIn and every other bio</b> you use. When your own profiles point to this page, Google can connect them and list you in search as ' + esc(job) + ' on ATMAX STUDIOS.</p><input id="cpurl" readonly value="' + esc(url) + '" style="width:100%;margin:.2rem 0 .6rem" onclick="this.select()"><div class="acts" style="margin:0"><button type="button" class="btn" id="cpcopy">Copy my page link</button></div><small id="cpcm" role="status" style="display:block;opacity:.75;margin-top:.4rem"></small></div>';
+}
+async function copyText(t) {
+  try {
+    await navigator.clipboard.writeText(t);
+    return true;
+  } catch (e) {
+    try {
+      const a = document.createElement("textarea");
+      a.value = t;
+      a.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(a);
+      a.select();
+      const ok = document.execCommand("copy");
+      a.remove();
+      return ok;
+    } catch (e2) {
+      return false;
+    }
+  }
+}
 async function creatorSheet() {
   if (!S.me) return;
   const me = S.me, d = document.createElement("div");
@@ -1281,6 +1304,15 @@ async function creatorSheet() {
         m.textContent = "Saved. Your public profile is updated.";
         draw2();
         d.querySelector("#cpm").textContent = "Saved. Your public profile is updated.";
+        const fm = d.querySelector("#cpf");
+        fm.insertAdjacentHTML("beforebegin", savedPanel(me, myRoles()));
+        const cb = d.querySelector("#cpcopy");
+        cb.onclick = async () => {
+          const ok = await copyText(d.querySelector("#cpurl").value);
+          cb.textContent = ok ? "Copied \u2713" : "Press and hold the link to copy";
+          d.querySelector("#cpcm").textContent = ok ? "Now paste it into your Instagram and LinkedIn bios." : "";
+        };
+        d.querySelector("#cpshare").scrollIntoView({ block: "center", behavior: "smooth" });
       } catch (er) {
         m.textContent = er.message || "Something went wrong.";
         b.disabled = false;
