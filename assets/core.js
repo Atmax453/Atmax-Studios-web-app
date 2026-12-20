@@ -1315,6 +1315,13 @@ async function creatorSheet() {
         d.querySelector("#cpm").textContent = "Saved. Your public profile is updated.";
         const fm = d.querySelector("#cpf");
         fm.insertAdjacentHTML("beforebegin", savedPanel(me, myRoles()));
+        fm.style.display = "none";
+        d.querySelector("#cpshare").insertAdjacentHTML("beforeend", '<button type="button" id="cpedit" style="align-self:flex-start;background:none;border:1.5px solid currentColor;border-radius:999px;padding:.6rem 1.1rem;font-weight:600;font-size:.95rem;line-height:1;color:inherit;cursor:pointer">Edit my profile</button>');
+        d.querySelector("#cpedit").onclick = () => {
+          d.querySelector("#cpshare").remove();
+          fm.style.display = "";
+          fm.scrollIntoView({ block: "start", behavior: "smooth" });
+        };
         const cb = d.querySelector("#cpcopy");
         cb.onclick = async () => {
           const ok = await copyText(d.querySelector("#cpurl").value);
