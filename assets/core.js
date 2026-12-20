@@ -1177,7 +1177,7 @@ function socialFields(me) {
     const k = socialKey(l);
     if (k && !by[k]) by[k] = l.u; else other.push(l.u);
   });
-  return '<div style="margin:1rem 0 .3rem"><b>Find me elsewhere</b><br><small style="opacity:.7">Add the places you already use. They show on your page and help Google match this page to the real you. Leave blank what you do not have.</small></div>' + SOCIALS.map((x) => '<label>' + x[1] + '<input name="s_' + x[0] + '" type="text" inputmode="url" autocomplete="off" placeholder="' + x[3] + '" value="' + esc(by[x[0]] || "") + '"></label>').join("") + '<label>Other links, one per line<textarea name="links" rows="2" placeholder="https://">' + esc(other.join("\n")) + '</textarea></label>';
+  return '<div style="margin:1rem 0 .3rem"><b>Find me elsewhere</b><br><small style="opacity:.7">Add up to 5 places you already use, such as Instagram and LinkedIn first. They show on your page and help Google match this page to the real you.</small></div>' + SOCIALS.map((x) => '<label>' + x[1] + '<input name="s_' + x[0] + '" type="text" inputmode="url" autocomplete="off" placeholder="' + x[3] + '" value="' + esc(by[x[0]] || "") + '"></label>').join("") + '<label>Other links, one per line<textarea name="links" rows="2" placeholder="https://">' + esc(other.join("\n")) + '</textarea></label>';
 }
 function socialUrl(k, raw) {
   let v = (raw || "").trim();
@@ -1357,11 +1357,10 @@ async function creatorSheet() {
             links.push({ u });
           }
         });
-        if (links.length > 12) throw new Error("Please keep it to 12 links.");
+        if (links.length > 5) throw new Error("You can add up to 5 links. Remove " + (links.length - 5) + " and save again.");
         const bio = (v.bio || "").trim();
         let q = await sb.rpc("update_my_profile2", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null });
         if (q.error && /update_my_profile2|schema cache|does not exist/i.test(q.error.message || "")) {
-          if (links.length > 5) throw new Error("Only 5 links can be saved right now. Remove some and save again.");
           q = await sb.rpc("update_my_profile", { p_bio: bio, p_photo: photo, p_links: links.length ? links : null, p_focus: photo ? v.focus || null : null });
         }
         if (q.error) throw q.error;
