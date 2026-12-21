@@ -18,11 +18,10 @@ const links=[...urls(B.sameAs).map(u=>[u,"Brand"]),...urls(B.founder.sameAs).map
 const lab=u=>{try{const x=new URL(u).hostname.replace(/^www\./,"");const m={"instagram.com":"Instagram","linkedin.com":"LinkedIn","youtube.com":"YouTube","youtu.be":"YouTube","facebook.com":"Facebook","tiktok.com":"TikTok","x.com":"X / Twitter","twitter.com":"X / Twitter"};return m[x]||x}catch(e){return u}};
 const li=a=>urls(a).map(u=>`<a href="${esc(u)}" rel="me noopener" target="_blank">${esc(lab(u))}</a>`).join(" &middot; ");
 const block=`<!--brand:start-->
-<h2>Who runs ATMAX STUDIOS</h2>
-<p>ATMAX STUDIOS was founded by <b>${esc(B.founder.name)}</b>, a Ghanaian content creator and entrepreneur. ATMAX STUDIOS is both a media production agency and the film streaming website you are on now, run by the same team.</p>
-${urls(B.sameAs).length?`<p><b>ATMAX STUDIOS online:</b> ${li(B.sameAs)}</p>`:""}${urls(B.founder.sameAs).length?`<p><b>${esc(B.founder.name)} online:</b> ${li(B.founder.sameAs)}</p>`:""}
+<p>ATMAX STUDIOS was founded by <b>${esc(B.founder.name)}</b>.</p>
+${urls(B.sameAs).length?`<p><b>ATMAX STUDIOS online:</b> ${li(B.sameAs)}</p>`:""}
 <h2>Contact</h2>
-<p>ATMAX STUDIOS, Ghana<br>Email: <a href="mailto:${esc(B.email)}">${esc(B.email)}</a><br>Phone: <a href="tel:${esc(B.phone)}">${esc(B.phoneDisplay)}</a></p>
+<p>ATMAX STUDIOS, Ghana<br>Email: <a href="mailto:${esc(B.email)}">${esc(B.email)}</a></p>
 <!--brand:end-->`;
 f=path.join(root,"about.html");let a=fs.readFileSync(f,"utf8");
 if(a.includes("<!--brand:start-->"))a=a.replace(/<!--brand:start-->[\s\S]*?<!--brand:end-->/,()=>block);
