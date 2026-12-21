@@ -21,6 +21,10 @@
   "phone": "+233545031981",
   "phoneDisplay": "054 503 1981",
   "country": "GH",
-  "sameAs": [],
+  "sameAs": [
+    "https://www.linkedin.com/company/atmax-studios/",
+    "https://www.youtube.com/@atmaxstudios8821",
+    "https://www.tiktok.com/@atmaxstudio"
+  ],
   "_note": "Add full profile URLs to sameAs (brand pages) and founder.sameAs (personal profiles), then run: node seo/apply_brand.js"
 }
