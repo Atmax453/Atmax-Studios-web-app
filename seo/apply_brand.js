@@ -18,6 +18,7 @@ const links=[...urls(B.sameAs).map(u=>[u,"Brand"]),...urls(B.founder.sameAs).map
 const lab=u=>{try{const x=new URL(u).hostname.replace(/^www\./,"");const m={"instagram.com":"Instagram","linkedin.com":"LinkedIn","youtube.com":"YouTube","youtu.be":"YouTube","facebook.com":"Facebook","tiktok.com":"TikTok","x.com":"X / Twitter","twitter.com":"X / Twitter"};return m[x]||x}catch(e){return u}};
 const li=a=>urls(a).map(u=>`<a href="${esc(u)}" rel="me noopener" target="_blank">${esc(lab(u))}</a>`).join(" &middot; ");
 const block=`<!--brand:start-->
+<h2>Who runs ATMAX STUDIOS</h2>
 <p>ATMAX STUDIOS was founded by <b>${esc(B.founder.name)}</b>.</p>
 ${urls(B.sameAs).length?`<p><b>ATMAX STUDIOS online:</b> ${li(B.sameAs)}</p>`:""}
 <h2>Contact</h2>
