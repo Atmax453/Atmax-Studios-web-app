@@ -1,0 +1,14 @@
+{
+  "name": "ATMAX STUDIOS",
+  "alternateName": ["Atmax Studios", "ATMAX Studios"],
+  "url": "https://atmaxstudios.com/",
+  "logo": "https://atmaxstudios.com/icon-512.png",
+  "description": "ATMAX STUDIOS is a Ghanaian media production agency and film streaming platform. Watch Ghanaian films and series online, discover directors and actors, and rate your favourite performances.",
+  "founder": { "name": "Atanga Maxwell", "jobTitle": "Founder of ATMAX STUDIOS", "description": "Ghanaian content creator and entrepreneur, founder of ATMAX STUDIOS.", "sameAs": [] },
+  "email": "atmaxstudios@gmail.com",
+  "phone": "+233545031981",
+  "phoneDisplay": "054 503 1981",
+  "country": "GH",
+  "sameAs": [],
+  "_note": "Add full profile URLs to sameAs (brand pages) and founder.sameAs (personal profiles), then run: node seo/apply_brand.js"
+}
