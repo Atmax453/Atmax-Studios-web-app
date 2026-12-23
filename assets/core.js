@@ -36,6 +36,9 @@ window.DEEP = (() => {
   }
   return d;
 })();
+/* the live preview in the admin area opens the site itself in a frame, signed out, with the look that is not saved yet */
+const PV = /[?&]pv=1/.test(location.search) && window.parent !== window;
+if (PV) window.DEEP = null;
 const PAGE = window.ATMAX_PAGE || "home", navTo = (p) => {
   location.href = p;
 }, VPATH = { home: "/", list: "/my-list/", history: "/watched/" };
@@ -216,6 +219,14 @@ function theme() {
 async function init() {
   const { data } = await sb.from("settings").select("data").eq("id", 1).single();
   S.set = (data == null ? void 0 : data.data) || {};
+  if (PV) {
+    try {
+      Object.assign(S.set, window.parent.ATMAX_LOOK || {});
+    } catch (e) {
+    }
+    theme();
+    return go();
+  }
   applyAnim(S.set);
   theme();
   try {
@@ -1681,6 +1692,7 @@ const heroList = () => {
 const HV = { done: {}, w: 0, v: null };
 const trFile = (t) => /^https:\/\/\S+\.(mp4|webm|m4v|mov)([?#]|$)/i.test((t || {}).trailer_url || "") ? t.trailer_url : "";
 const trOK = () => {
+  if (PV) return false;
   const c = navigator.connection || {};
   return S.set.heroTr !== false && !S.set.noanim && !matchMedia("(prefers-reduced-motion:reduce)").matches && !c.saveData && !/2g/.test(c.effectiveType || "");
 };
@@ -1942,7 +1954,7 @@ function body() {
   document.querySelectorAll("[data-id]").forEach((b) => b.onclick = () => detail(+b.dataset.id));
   document.querySelectorAll("[data-play]").forEach((b) => b.onclick = () => play(+b.dataset.play));
   document.querySelectorAll("#body [data-tr]").forEach((b) => b.onclick = () => play(+b.dataset.tr, 1));
-  if (TV && !document.querySelector(".mod,.player") && document.activeElement === document.body) {
+  if (TV && !PV && !document.querySelector(".mod,.player") && document.activeElement === document.body) {
     const f = document.querySelector("[data-play],.tile[data-id]");
     if (f) f.focus({ preventScroll: true });
   }
@@ -3693,6 +3705,23 @@ draw = function() {
       q.before(b);
     }
   }
+};
+if (PV) window.ATMAX_PV = (v, show) => {
+  const was = S.set, redraw = ["brand", "logo", "heroImg", "heroT", "heroD", "studio", "nostudio", "nohb", "look", "fpage", "lh"].some((k) => String(v[k] || "") !== String(was[k] || "")) || !document.querySelector("nav,.login");
+  S.set = __spreadValues(__spreadValues({}, was), v);
+  theme();
+  if (PAGE === "home") frSync();
+  if (S.RALL && redraw) draw();
+  else if (PAGE === "login" && redraw) login();
+  if (PAGE !== "home" || !S.RALL) return;
+  document.querySelectorAll(".mod").forEach((m) => m.remove());
+  if (show === "film") {
+    const f = heroList()[0] || S.T[0];
+    if (f) detail(f.id);
+  }
+  const r = show === "rows" && document.querySelector(".rail");
+  document.documentElement.style.scrollBehavior = "auto";
+  scrollTo(0, r ? r.getBoundingClientRect().top + scrollY - innerHeight * 0.28 : 0);
 };
 window.ATMAX_START = init;
 (function() {

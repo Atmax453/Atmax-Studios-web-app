@@ -871,6 +871,12 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
   Object.assign(TH, THX);
   const FN = { clean: "Clean (built-in)", serif: "Classic serif (built-in)", rounded: "Rounded (built-in)", cond: "Condensed (built-in)", poppins: "Poppins", montserrat: "Montserrat", playfair: "Playfair Display", bebas: "Bebas Neue", oswald: "Oswald", lora: "Lora" };
   const CKEYS = CK;
+  /* the look form as it is saved, also used by the preview */
+  const lookVals = (v) => {
+    ["ht", "hb", "hbt", "qb", "qt", "cb", "ct"].forEach((k) => v[k] = /^#[0-9a-f]{6}$/i.test((v[k] || "").trim()) ? v[k].trim() : "");
+    ["noarr", "noanim", "ltg", "nostudio", "nohb", "asOn", "afOn", "atOn", "asSn", "afSn", "atSn", "ppd", "ppx"].forEach((k) => v[k] = !!v[k]);
+    return v;
+  };
   function initLook(lf) {
     const g = (k) => lf.elements[k] ? lf.elements[k].value : "", cur = () => {
       const o = {};
@@ -889,11 +895,74 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       const x = L(a), y = L(b);
       return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     };
+    /* ---- the live preview: the real site in a frame, given the values on this form before they are saved ---- */
+    const PVD = { pc: [1280, 720, "tv=0"], ph: [390, 780, "tv=0"], tv: [1920, 1080, "tv=1"] }, box = lf.querySelector(".lpbx"), fr = $("#lpv"), pvS = { show: "top", dev: innerWidth < 700 ? "ph" : "pc" }, pics = {};
+    let pvT = 0, pvAt = "";
+    const vals = () => {
+      const v = lookVals(Object.fromEntries(new FormData(lf)));
+      ["logo", "bgImage", "icon", "heroImg"].forEach((k) => {
+        const f = v[k + "_file"];
+        delete v[k + "_file"];
+        if (f && f.size) {
+          const n = f.name + f.size;
+          if (!pics[k] || pics[k].n !== n) pics[k] = { n, u: URL.createObjectURL(f) };
+          v[k] = pics[k].u;
+        }
+        if (v["rm_" + k]) v[k] = "";
+        delete v["rm_" + k];
+      });
+      return v;
+    };
+    const pvFit = () => {
+      if (!box.isConnected) return removeEventListener("resize", pvFit);
+      const d = PVD[pvS.dev], k = Math.min(box.clientWidth / d[0], Math.max(240, innerHeight * 0.5) / d[1]);
+      fr.style.width = d[0] + "px";
+      fr.style.height = d[1] + "px";
+      fr.style.transform = "translateX(-50%) scale(" + k + ")";
+      box.style.height = Math.round(d[1] * k) + "px";
+    };
+    const pvGo = () => {
+      if (!box.isConnected) return;
+      const v = window.ATMAX_LOOK = vals(), d = PVD[pvS.dev], url = (pvS.show === "login" ? "/login/" : "/") + "?pv=1&" + d[2];
+      pvFit();
+      if (pvAt !== url) {
+        pvAt = url;
+        box.classList.remove("on");
+        fr.onload = () => {
+          let n = 0;
+          const t = setInterval(() => {
+            let ok = 0;
+            try {
+              ok = fr.contentDocument.querySelector("#body main,.login");
+            } catch (e) {
+            }
+            if (!ok && ++n < 100) return;
+            clearInterval(t);
+            if (!ok) return $("#lpld") && ($("#lpld").textContent = "The preview did not load. Check your internet, then open this page again.");
+            box.classList.add("on");
+            pvGo();
+          }, 150);
+        };
+        fr.contentWindow.location.replace(url);
+      } else if (box.classList.contains("on")) try {
+        fr.contentWindow.ATMAX_PV(v, pvS.show);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+    lf.querySelectorAll(".lpsg button").forEach((b) => b.onclick = () => {
+      pvS[b.parentNode.dataset.lpk] = b.dataset.lp;
+      pvMark();
+      pvGo();
+    });
+    const pvMark = () => lf.querySelectorAll(".lpsg button").forEach((x) => x.setAttribute("aria-pressed", pvS[x.parentNode.dataset.lpk] === x.dataset.lp));
+    pvMark();
+    addEventListener("resize", pvFit);
+    lf.addEventListener("change", (e) => e.target.closest(".lpwrap") || pv());
     const pv = () => {
-      const o = cur(), P = $("#lpv");
-      if (!P) return;
-      const bg = o.pgd == "none" ? o.pg : o.pgd == "radial" ? "radial-gradient(circle at 50% 0%,".concat(o.pg2, ",").concat(o.pg, ")") : "linear-gradient(".concat(o.pgd == "diag" ? "135deg" : "180deg", ",").concat(o.pg, ",").concat(o.pg2, ")");
-      P.style.cssText = "--a:".concat(o.accent, ";--a2:").concat(o.ac2, ";--bt:").concat(o.btx, ";--bar:").concat(o.dark, ";--nt:").concat(o.nt, ";--tx:").concat(o.tx, ";--mu:").concat(o.mu, ";--sf:").concat(o.sf, ";--sx:").concat(o.sx, ";--st:").concat(o.star, ";--hov:").concat(rgbaOf(o.dark, (g("ho") === "" ? 100 : g("ho")) / 100), ";background:").concat(bg, ";color:").concat(o.tx);
+      const o = cur();
+      clearTimeout(pvT);
+      pvT = setTimeout(pvGo, 120);
       const w = [];
       [["Text on the page", o.tx, o.pg, 4.5], ["Secondary text on the page", o.mu, o.pg, 3], ["Button text on the accent color", o.btx, o.accent, 4.5], ["Top bar text on the top bar", o.nt, o.dark, 4.5], ["Pop-up text on the pop-up background", o.sx, o.sf, 4.5]].forEach(([n, f, b, m]) => {
         const r = cr(f, b);
@@ -957,7 +1026,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
   function look() {
     var _a, _b;
     const d = S.set, c = (k, l, df) => "<label>".concat(l, '<input type="color" name="').concat(k, '" value="').concat(esc(d[k] || df), '"></label>'), t = (k, l) => "<label>".concat(l, '<input name="').concat(k, '" value="').concat(esc(d[k]), '"></label>'), up = (k, l) => "<label>".concat(l, ': paste an open image link<input name="').concat(k, '" value="').concat(esc(d[k]), '"></label><label>\u2026or upload a picture<input type="file" name="').concat(k, '_file" accept="image/*"></label>').concat(d[k] ? '<label class="chk"><input type="checkbox" name="rm_'.concat(k, '"> Remove it</label>') : ""), sel = (k, l, o) => "<label>".concat(l, '<select name="').concat(k, '">').concat(o.map((x) => '<option value="'.concat(x[0], '" ').concat((d[k] || o[0][0]) == x[0] ? "selected" : "", ">").concat(x[1], "</option>")).join(""), "</select></label>"), fo = Object.keys(FN).map((k) => [k, FN[k]]), ck = (k, l) => '<label class="chk"><input type="checkbox" name="'.concat(k, '" ').concat(d[k] ? "checked" : "", "> ").concat(l, "</label>"), ckd = (k, l, df) => '<label class="chk"><input type="checkbox" name="'.concat(k, '" ').concat((d[k] === void 0 ? df : d[k]) ? "checked" : "", "> ").concat(l, "</label>");
-    return '<form id="lf" class="panel"><h3>Look & feel</h3><label>Quick themes (fills the colors below; press Save to apply)</label><div class="acts" style="margin-top:0">'.concat(Object.keys(TH).map((k) => '<button type="button" class="btn ghost" data-th="'.concat(k, '">').concat(TH[k][0], "</button>")).join(""), '</div>\n <h3 style="margin-top:1rem">My themes</h3><div class="acts" style="margin-top:0">').concat((d.cthemes || []).map((x) => '<span class="chip"><button type="button" class="btn ghost" data-ct="'.concat(esc(x.n), '">').concat(esc(x.n), '</button><button type="button" class="btn del" data-ctd="').concat(esc(x.n), '" aria-label="Delete theme ').concat(esc(x.n), '" style="padding:.35rem .6rem">\u2715</button></span>')).join("") || '<span style="color:var(--mute)">No saved themes yet.</span>', '</div>\n <div class="acts"><input id="ctname" placeholder="Name for this color set" style="max-width:220px" maxlength="24"><button type="button" class="btn" id="ctsave">Save colors as theme</button><button type="button" class="btn ghost" id="ctexp">Copy theme code</button><button type="button" class="btn ghost" id="ctimp">Paste theme code</button><button type="button" class="btn ghost" id="ctreset">Reset colors</button></div>\n <p style="color:var(--mute);font-size:.85rem;margin:.4rem 0 0">Saving a theme also applies the colors on screen now. Use a theme code to move a design to another site.</p>\n <h3 style="margin-top:1rem">Event theme (switches on and off by itself)</h3>').concat(sel("evt", "Theme to use", [["", "Off"], ...Object.keys(TH).map((k) => [k, TH[k][0]]), ...(d.cthemes || []).map((x) => ["c:" + x.n, "My theme: " + x.n])]), '<div class="cgrid"><label>From<input type="date" name="evf" value="').concat(esc(d.evf), '"></label><label>Until (included)<input type="date" name="evu" value="').concat(esc(d.evu), '"></label></div>\n <h3 style="margin-top:1rem">Brand</h3>').concat(t("brand", "Brand name")).concat(up("logo", "Logo"), '<label>Logo height: <span data-o="lh"></span>px<input type="range" name="lh" min="20" max="80" value="').concat(d.lh || 30, '"></label>').concat(up("icon", "Site icon (browser tab and home screen; square, 512\xD7512 is best)"), '\n <div class="lpwrap"><h3 style="margin:0 0 .4rem">Live preview</h3><div id="lpv" class="lpv"><div class="lpn"><b>').concat(esc(d.brand || "ATMAX"), '</b><span>Home</span><span>My list</span></div><div class="lph"><h4>Film title</h4><p>A short description of the film.</p><span class="lpb">Play</span> <span class="lpg">More info</span></div><div class="lpr">Row title<small>secondary text</small></div><div class="lpt"><i></i><i></i><i></i></div><div class="lpc"><b>Pop-up card</b><p>Details and comments look like this.</p><span class="lpb">Button</span><span class="lps">\u2605 4.5</span></div></div><div id="lpw" class="lpw"></div></div>\n <h3 style="margin-top:1rem">Colors</h3><div class="cgrid">').concat(c("accent", "Accent (buttons, highlights, glow)", "#9b2c4b")).concat(c("ac2", "Second accent (button gradient; same as accent = solid)", d.accent || "#9b2c4b")).concat(c("btx", "Button text", "#ffffff")).concat(c("dark", "Top bar and profile screen", "#0e0b0c")).concat(c("nt", "Top bar text", "#ffffff")).concat(c("pg", "Page background", "#0a0809")).concat(c("pg2", "Page background, second color (for a gradient)", d.pg || "#0a0809")).concat(c("tx", "Text", "#f4ecef")).concat(c("mu", "Secondary text (hints, empty messages)", "#a89aa0")).concat(c("sf", "Pop-up and sign-in card background", "#ffffff")).concat(c("sx", "Pop-up and sign-in card text", "#141012")).concat(c("star", "Rating badge text", "#ffffff"), '</div>\n<p style="color:var(--mute);font-size:.85rem;margin:.6rem 0 0">Tip: pick a light page color and the app switches to its light layout by itself. Any text that would be hard to read on its background is corrected automatically, so you can change one color at a time.</p>\n <h3 style="margin-top:1rem">Fine tuning (type a color code like #141012, or leave empty for automatic)</h3><div class="cgrid">').concat(["ht|Banner text", "hb|Banner button color", "hbt|Banner button text", "qb|Search box color", "qt|Search box text", "cb|Cast and creator cards color", "ct|Cast and creator cards text"].map((x) => {
+    return '<form id="lf" class="panel"><h3>Look & feel</h3><label>Quick themes (fills the colors below; press Save to apply)</label><div class="acts" style="margin-top:0">'.concat(Object.keys(TH).map((k) => '<button type="button" class="btn ghost" data-th="'.concat(k, '">').concat(TH[k][0], "</button>")).join(""), '</div>\n <h3 style="margin-top:1rem">My themes</h3><div class="acts" style="margin-top:0">').concat((d.cthemes || []).map((x) => '<span class="chip"><button type="button" class="btn ghost" data-ct="'.concat(esc(x.n), '">').concat(esc(x.n), '</button><button type="button" class="btn del" data-ctd="').concat(esc(x.n), '" aria-label="Delete theme ').concat(esc(x.n), '" style="padding:.35rem .6rem">\u2715</button></span>')).join("") || '<span style="color:var(--mute)">No saved themes yet.</span>', '</div>\n <div class="acts"><input id="ctname" placeholder="Name for this color set" style="max-width:220px" maxlength="24"><button type="button" class="btn" id="ctsave">Save colors as theme</button><button type="button" class="btn ghost" id="ctexp">Copy theme code</button><button type="button" class="btn ghost" id="ctimp">Paste theme code</button><button type="button" class="btn ghost" id="ctreset">Reset colors</button></div>\n <p style="color:var(--mute);font-size:.85rem;margin:.4rem 0 0">Saving a theme also applies the colors on screen now. Use a theme code to move a design to another site.</p>\n <h3 style="margin-top:1rem">Event theme (switches on and off by itself)</h3>').concat(sel("evt", "Theme to use", [["", "Off"], ...Object.keys(TH).map((k) => [k, TH[k][0]]), ...(d.cthemes || []).map((x) => ["c:" + x.n, "My theme: " + x.n])]), '<div class="cgrid"><label>From<input type="date" name="evf" value="').concat(esc(d.evf), '"></label><label>Until (included)<input type="date" name="evu" value="').concat(esc(d.evu), '"></label></div>\n <h3 style="margin-top:1rem">Brand</h3>').concat(t("brand", "Brand name")).concat(up("logo", "Logo"), '<label>Logo height: <span data-o="lh"></span>px<input type="range" name="lh" min="20" max="80" value="').concat(d.lh || 30, '"></label>').concat(up("icon", "Site icon (browser tab and home screen; square, 512\xD7512 is best)"), '\n <div class="lpwrap"><div class="lphd"><h3>Live preview</h3><div class="lpsg" data-lpk="show" role="group" aria-label="What to show"><button type="button" data-lp="top" aria-pressed="true">Home</button><button type="button" data-lp="rows">Film rows</button><button type="button" data-lp="film">Film page</button><button type="button" data-lp="login">Sign in</button></div><div class="lpsg" data-lpk="dev" role="group" aria-label="Screen"><button type="button" data-lp="pc" aria-pressed="true">Computer</button><button type="button" data-lp="ph">Phone</button><button type="button" data-lp="tv">TV</button></div></div><div class="lpbx"><iframe id="lpv" title="Preview of your site" tabindex="-1" src="about:blank"></iframe><span id="lpld">Loading your site\u2026</span></div><p class="lpnt">This is your real site. Changes show here first. Visitors see them after you press Save look &amp; feel.</p><div id="lpw" class="lpw"></div></div>\n <h3 style="margin-top:1rem">Colors</h3><div class="cgrid">').concat(c("accent", "Accent (buttons, highlights, glow)", "#9b2c4b")).concat(c("ac2", "Second accent (button gradient; same as accent = solid)", d.accent || "#9b2c4b")).concat(c("btx", "Button text", "#ffffff")).concat(c("dark", "Top bar and profile screen", "#0e0b0c")).concat(c("nt", "Top bar text", "#ffffff")).concat(c("pg", "Page background", "#0a0809")).concat(c("pg2", "Page background, second color (for a gradient)", d.pg || "#0a0809")).concat(c("tx", "Text", "#f4ecef")).concat(c("mu", "Secondary text (hints, empty messages)", "#a89aa0")).concat(c("sf", "Pop-up and sign-in card background", "#ffffff")).concat(c("sx", "Pop-up and sign-in card text", "#141012")).concat(c("star", "Rating badge text", "#ffffff"), '</div>\n<p style="color:var(--mute);font-size:.85rem;margin:.6rem 0 0">Tip: pick a light page color and the app switches to its light layout by itself. Any text that would be hard to read on its background is corrected automatically, so you can change one color at a time.</p>\n <h3 style="margin-top:1rem">Fine tuning (type a color code like #141012, or leave empty for automatic)</h3><div class="cgrid">').concat(["ht|Banner text", "hb|Banner button color", "hbt|Banner button text", "qb|Search box color", "qt|Search box text", "cb|Cast and creator cards color", "ct|Cast and creator cards text"].map((x) => {
       const [k, l] = x.split("|");
       return "<label>".concat(l, '<input name="').concat(k, '" value="').concat(esc(d[k] || ""), '" placeholder="automatic" maxlength="7" autocapitalize="off" autocomplete="off"></label>');
     }).join(""), "</div>\n ").concat(sel("pgd", "Page background style", [["none", "Solid color"], ["down", "Gradient, top to bottom"], ["diag", "Gradient, diagonal"], ["radial", "Soft glow from the top"]]), '\n <label>Banner darkness on the left: <span data-o="ho"></span>%<input type="range" name="ho" min="0" max="100" value="').concat((_a = d.ho) != null ? _a : 100, '"></label><label>Glow around tiles on hover: <span data-o="glw"></span>%<input type="range" name="glw" min="0" max="100" value="').concat((_b = d.glw) != null ? _b : 55, '"></label>\n ').concat(up("bgImage", "Page background image (optional, overrides the page color and gradient)"), '\n <h3 style="margin-top:1rem">Fonts</h3>').concat(sel("ft", "Titles and banner font", fo)).concat(sel("fb", "Body font", fo)).concat(sel("fs", "Text size", [["m", "Medium"], ["s", "Small"], ["l", "Large"]]), '\n <h3 style="margin-top:1rem">Tiles</h3>').concat(sel("tsh", "Shape", [["port", "Portrait poster (2:3)"], ["wide", "Wide card (16:9)"], ["sq", "Square"]])).concat(sel("ts", "Size", [["m", "Medium"], ["s", "Small"], ["l", "Large"]])).concat(sel("tr", "Corners", [["12", "Rounded"], ["0", "Square"], ["6", "Slightly rounded"], ["24", "Very round"]])).concat(sel("th", "Hover effect", [["zoom", "Zoom up"], ["glow", "Glow only"], ["none", "None"]])).concat(sel("dn", "Spacing between tiles", [["m", "Normal"], ["c", "Compact"], ["r", "Roomy"]])).concat(sel("br", "Button shape", [["m", "Rounded"], ["sq", "Square"], ["pill", "Pill"]]), '\n <h3 style="margin-top:1rem">Banner</h3>').concat(sel("hh", "Height", [["m", "Medium"], ["s", "Short"], ["l", "Almost full screen"]])).concat(t("heroT", "Coming soon banner: title")).concat(t("heroD", "Coming soon banner: description")).concat(up("heroImg", "Coming soon banner picture (16:9, 1920\xD71080, keep faces and text near the middle)"), '\n <h3 style="margin-top:1rem">Studio name under the logo</h3>').concat(t("studio", "Text shown boldly under the logo (default ATMAX STUDIOS)")).concat(ck("nostudio", "Hide the studio name")).concat(ck("nohb", "Hide the logo block at the top of Home"), '\n <h3 style="margin-top:1rem">Top bar and motion</h3>').concat(sel("nb", "Top bar style", [["glass", "Frosted glass"], ["solid", "Solid"], ["clear", "See-through"]])).concat(sel("look", "Site look", [["classic", "Classic"], ["frosted", "Frosted (moving glass over your red)"]])).concat(sel("fpage", "Film page style", [["py", "PY (full-screen, big title)"], ["lite", "Lite (full-screen, fast, no effects)"], ["classic", "Classic (small sheet)"]])).concat(ck("noarr", "Hide the row arrow buttons")).concat(ck("noanim", "Turn off animations")).concat(ck("ltg", "Let viewers switch between dark and light"), '\n<h3 style="margin-top:1rem">Animations</h3><p class="mut" style="margin:.2rem 0 .6rem">Choose each animation\'s speed and sound. Sound on the opening animation only plays after a viewer has tapped once (browser rule). Changes reach viewers on their next visit.</p>\n ').concat([["as", "Opening the website"], ["af", "Before a film"], ["at", "Before a trailer"]].map(([k, l]) => '<div class="panel" style="padding:.7rem;margin:.4rem 0"><b>'.concat(l, "</b>").concat(ckd(k + "On", "Play this animation", 1)).concat(sel(k + "Sp", "Speed", [["1", "Normal"], ["0.7", "Slower (0.7\xD7)"], ["1.5", "Faster (1.5\xD7)"], ["2", "Very fast (2\xD7)"]])).concat(ckd(k + "Sn", "Play sound", k !== "as"), "</div>")).join(""), '\n <h3 style="margin-top:1rem">Pause screen</h3><p class="mut" style="margin:.2rem 0 .6rem">What slides up from the bottom when a viewer pauses a film.</p>').concat(ckd("ppd", "Show film details and \u201CMore like this\u201D", 1)).concat(ckd("ppx", "Show the director's other films and the next episodes of a series (needs director, series name and episode number on the film)", 1), '\n <h3 style="margin-top:1rem">Advanced</h3><label>Custom CSS (applies to the viewer site; leave empty if unsure)<textarea name="ccss" rows="5" spellcheck="false" style="font-family:monospace">').concat(esc(d.ccss), '</textarea></label>\n <div class="acts"><button class="btn">Save look & feel</button></div>').concat(note(), "</form>");
@@ -1725,15 +1794,7 @@ ${card("Payments", p.length ? `<div class="scroll"><table class="dpt"><tr><th>Vi
           ok.textContent = err.message || "Upload failed.";
           return;
         }
-        ["ht", "hb", "hbt", "qb", "qt", "cb", "ct"].forEach((k) => {
-          v[k] = /^#[0-9a-f]{6}$/i.test((v[k] || "").trim()) ? v[k].trim() : "";
-        });
-        v.noarr = !!v.noarr;
-        v.noanim = !!v.noanim;
-        v.ltg = !!v.ltg;
-        v.nostudio = !!v.nostudio;
-        v.nohb = !!v.nohb;
-        ["asOn", "afOn", "atOn", "asSn", "afSn", "atSn", "ppd", "ppx"].forEach((k) => v[k] = !!v[k]);
+        lookVals(v);
         const r = await sb.from("settings").update({ data: __spreadValues(__spreadValues({}, S.set), v) }).eq("id", 1);
         if (!r.error) {
           S.set = __spreadValues(__spreadValues({}, S.set), v);

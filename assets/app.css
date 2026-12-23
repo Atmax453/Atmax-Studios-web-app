@@ -136,21 +136,11 @@ nav{color:var(--nt,#fff)}nav .tabs button{color:var(--nt2,#cdbfc4)}nav .tabs .on
 body.th-glow .tile:hover,body.th-glow .tile:focus-visible{transform:none}
 body.th-none .tile:hover,body.th-none .tile:focus-visible{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #adm .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 1rem}
-#adm .lpv{border-radius:12px;overflow:hidden;border:1px solid var(--line);padding-bottom:.8rem}
-#adm .lpn{background:var(--bar);color:var(--nt);padding:.6rem .8rem;display:flex;gap:1rem;font-size:.85rem}#adm .lpn b{color:var(--a);margin-right:auto}
-#adm .lph{padding:1.6rem 1rem 1rem;background:linear-gradient(100deg,var(--hov),transparent 90%),linear-gradient(135deg,#4a4a4a,#222);color:#fff}
-#adm .lph h4{margin:0 0 .2rem;font-size:1.3rem}#adm .lph p{margin:0 0 .6rem;font-size:.8rem}
-#adm .lpb{display:inline-block;padding:.35rem .8rem;border-radius:6px;font-weight:600;font-size:.8rem;background:linear-gradient(135deg,var(--a),var(--a2));color:var(--bt)}
-#adm .lpg{display:inline-block;padding:.3rem .8rem;border:1.5px solid #fff;border-radius:6px;font-size:.8rem}
-#adm .lpr{padding:.7rem 1rem .3rem;font-weight:700;color:var(--tx)}#adm .lpr small{font-weight:400;color:var(--mu);margin-left:.5rem}
-#adm .lpt{display:flex;gap:.5rem;padding:0 1rem}#adm .lpt i{width:64px;aspect-ratio:2/3;border-radius:8px;background:linear-gradient(160deg,var(--a),#111)}
-#adm .lpc{margin:.8rem 1rem 0;padding:.7rem;border-radius:8px;background:var(--sf);color:var(--sx);font-size:.85rem}#adm .lpc p{margin:.2rem 0 .5rem}
-#adm .lps{margin-left:.5rem;color:var(--st);background:#333;padding:.2rem .5rem;border-radius:99px;font-size:.78rem}
 #adm .lpw{font-size:.85rem;margin:.5rem 0;color:var(--mute)}
-#adm .lpwrap{position:sticky;top:0;z-index:3;background:#fff;padding:.4rem 0;max-height:60vh;overflow:auto}
+#adm .lpwrap{position:sticky;top:0;z-index:3;margin:0 0 12px}
 #adm .chip{display:inline-flex;gap:.2rem}
 
-@supports not (aspect-ratio:1/1){.tile{width:var(--tw,200px);height:calc(var(--tw,200px)*var(--arn,1.5))}.mart{height:220px}.lph{min-height:120px}}
+@supports not (aspect-ratio:1/1){.tile{width:var(--tw,200px);height:calc(var(--tw,200px)*var(--arn,1.5))}.mart{height:220px}}
 html.nofg .rail>*,html.nofg .acts>*,html.nofg .hero .b>*,html.nofg nav>*{margin-right:.7rem}
 
 .sm-img{display:block;margin:0 auto;height:90px;width:auto;max-width:80%;object-fit:contain}
@@ -584,3 +574,11 @@ html.tv.adon{font-size:18px}body.tv #adm :focus{outline:3px solid #fff;outline-o
 @media(max-height:800px){html.tv.adon{font-size:16px}.axs{padding-top:12px}#adm .axt,.axs button{min-height:40px}.axg{padding:3px 0}.axg>div button{min-height:38px}.axg>div{padding-bottom:4px}}
 #adm input[type=range]{background:none;border:0;padding:0;min-height:32px;accent-color:#d6202b}
 @media(min-height:900px) and (min-width:1500px){html.tv.adon{font-size:22px}body.tv #adm main#pane,body.tv .axh{max-width:none}body.tv #adm .fwin,body.tv .fwin2{max-width:64rem}body.tv .dwrap{max-width:none}}
+
+/* live preview of the real site */
+.lphd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}#adm .lphd h3{margin:0 auto 0 0}
+.lpsg{display:flex;background:var(--bg);border-radius:12px;padding:4px}#adm .lpsg button{border:0;background:none;color:var(--mu);border-radius:9px;padding:0 13px;min-height:38px;font:inherit;font-size:.9rem;font-weight:600;white-space:nowrap;cursor:pointer}#adm .lpsg button[aria-pressed=true]{background:var(--cd);color:var(--tx);box-shadow:0 1px 3px #0003}
+.lpbx{position:relative;overflow:hidden;border-radius:10px;background:#000;min-height:180px}#lpv{position:absolute;left:50%;top:0;border:0;max-width:none;transform-origin:50% 0;pointer-events:none;background:#000;opacity:0;transition:opacity .25s}.lpbx.on #lpv{opacity:1}#lpld{position:absolute;left:0;right:0;top:50%;text-align:center;color:#fff;font-size:.95rem;padding:0 16px}.lpbx.on #lpld{display:none}
+#adm .lpnt{margin:10px 0 0;font-size:.9rem;color:var(--mu)}#adm .lpwrap .lpw{margin:4px 0 0}
+@media(max-width:760px){.lpsg{width:100%;box-sizing:border-box}#adm .lpsg button{flex:1;padding:0 4px;font-size:.84rem}#adm .lpwrap{padding:12px}.lpnt{display:none}}
+#adm .fold[open]{padding-bottom:16px}#adm .fold>.acts{margin:10px 0 4px!important;flex-wrap:wrap}
