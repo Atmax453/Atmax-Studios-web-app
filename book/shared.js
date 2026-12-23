@@ -114,13 +114,13 @@ const okDay=(d,n,me)=>(!n.p||left(d,"p",me)>0)&&(!n.v||left(d,"v",me)>0),freeOn=
 /* ---- the invoice, shared by both sides ---- */
 const paper=(b,live)=>{const c=calc(b),p=live||b.status==="new"?["none","Not billed yet"]:pay(b,c),q=!c.priced;
 return `<article class="inv"><header><div><b>${live?"Your bill so far":b.status==="new"?"Booking request":"Invoice"}</b>${b.ref?E(b.ref):"ATMAX STUDIOS"}</div><span class="st ${p[0]}">${p[1]}</span></header>
-<div class="who"><div><span>For</span><b>${E(b.org||b.name)||"Your name"}</b>${b.org&&b.name?`<span>${E(b.name)}</span>`:""}${b.phone?`<span>${E(b.phone)}</span>`:""}${b.home?`<span>From ${E(b.home)}</span>`:""}</div><div><span>${isT(b)||len(b)>1?"Shoot days":"Shoot date"}</span><b>${b.date?when(b):"Not picked yet"}</b><span>${isT(b)&&b.meet?"":E(b.place)}</span></div></div>
+<div class="who"><div><span>For</span><b>${E(b.org||b.name)||"Your name"}</b>${b.org&&b.name?`<span>${E(b.name)}</span>`:""}${b.phone||b.email?`<span>${E(b.phone||b.email)}</span>`:""}${b.home?`<span>From ${E(b.home)}</span>`:""}</div><div><span>${isT(b)||len(b)>1?"Shoot days":"Shoot date"}</span><b>${b.date?when(b):"Not picked yet"}</b><span>${isT(b)&&b.meet?"":E(b.place)}</span></div></div>
 <dl>${b.lines.map(l=>`<div><dt>${E(l.t)}${l.d?`<small>${desc(l.d)}</small>`:""}</dt><dd>${+l.a?GH(l.a):l.m?"Quote":GH(0)}</dd></div>`).join("")}
 ${c.disc?`<div><dt>Discount</dt><dd>−${GH(c.disc)}</dd></div>`:""}${c.tax.map(t=>`<div><dt>${t[0]}</dt><dd>${GH(t[1])}</dd></div>`).join("")}
 <div class="tot"><dt>Total</dt><dd>${q?"We will quote":GH(c.total)}</dd></div>
 ${b.pays.filter(x=>x.ok).map(x=>`<div><dt>${x.amt<0?"Refunded":"Paid by "+E(x.how)}<small>${nice(x.date)}</small></dt><dd>${x.amt<0?GH(-x.amt):"−"+GH(x.amt)}</dd></div>`).join("")}
 ${!q&&c.paid<c.dep?`<div><dt>Deposit to secure the date (${b.dep??DB.set.deposit}%)</dt><dd>${GH(c.dep)}</dd></div>${c.tr?`<div><dt>Team travel, pay ${trBy(b)}</dt><dd>${GH(c.tr)}</dd></div>`:""}<div><dt>Balance before final files</dt><dd>${GH(r2(c.total-c.dep-c.tr))}</dd></div>`:""}</dl>
-<div class="due ${p[0]}">${q?"<span>We send your price on WhatsApp</span>":c.bal<0?`<span>Paid too much, to be returned</span><b>${GH(-c.bal)}</b>`:c.bal===0?"<span>Nothing left to pay</span><b>GH₵0</b>":`<span>${live||b.status==="new"?"Deposit after we accept":dueT(b,c)}${isT(b)&&DB.set.usd>0?`<br><small style="font-weight:500">About $${Math.round(c.now/DB.set.usd).toLocaleString("en-GB")} at GH₵${DB.set.usd} to $1</small>`:""}</span><b>${GH(c.now)}</b>`}</div></article>`};
+<div class="due ${p[0]}">${q?"<span>We will send your price</span>":c.bal<0?`<span>Paid too much, to be returned</span><b>${GH(-c.bal)}</b>`:c.bal===0?"<span>Nothing left to pay</span><b>GH₵0</b>":`<span>${live||b.status==="new"?"Deposit after we accept":dueT(b,c)}${isT(b)&&DB.set.usd>0?`<br><small style="font-weight:500">About $${Math.round(c.now/DB.set.usd).toLocaleString("en-GB")} at GH₵${DB.set.usd} to $1</small>`:""}</span><b>${GH(c.now)}</b>`}</div></article>`};
 
 /* ---- calendar ---- */
 let mon=today().slice(0,7);

@@ -13,10 +13,10 @@ export async function client(p, src, now) {
   const link = `${SITE}/book/?b=${encodeURIComponent(ref)}#my-booking`, chat = `https://wa.me/${A.intl(A.DB.set.agency)}?text=${encodeURIComponent(`Hello ATMAX STUDIOS, I am writing about booking ${ref}.`)}`;
   const see = (l) => row(btn(link, l || "See your booking", "#d6202b", "#ffffff"), "4px 28px 10px") + row(btn(chat, "Message us on WhatsApp", "#f3ecea", "#1a1416"), "0 28px 26px");
   const date = row(tile(T, now)), pic = `<tr><td><img src="${SITE}/assets/mail/${photo(T)}.jpg" width="580" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`;
-  const foot = `Booking number ${esc(ref)}. To see it, use this number and the WhatsApp number you booked with. Questions? Reply to this email. If you did not make this booking, you can ignore it.`;
+  const foot = `Booking number ${esc(ref)}. To see it, use this number and your email address. Questions? Reply to this email. If you did not make this booking, you can ignore it.`;
   const meet = M.map((x) => [nice(x.d), [clock(x.t), tour ? x.at : b.place].filter(Boolean).join(", ")]).filter((x) => x[1]);
   const where = meet.length ? row(`<div style="${F}font-size:17px;font-weight:bold;padding-bottom:4px">${tour ? "Where we meet" : "Where and when we arrive"}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${meet.slice(0, 8).map((x, i) => `<tr><td width="96" valign="top" style="${F}font-size:15px;line-height:1.45;color:#7a6f70;padding:9px 12px 9px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${x[0]}</td><td valign="top" style="${F}font-size:16px;line-height:1.45;padding:9px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(SHORT(x[1], 160))}</td></tr>`).join("")}</table>`) : "";
-  const pays = A.DB.set.momo ? `Send MoMo to <b>${esc(A.DB.set.momo)}</b>${A.DB.set.momoName ? ` (${esc(A.DB.set.momoName)})` : ""} and use <b>${esc(ref)}</b> as the reference. Then open your booking and tap \u201CI have paid\u201D.` : `We will send the payment details on WhatsApp. Use <b>${esc(ref)}</b> as the reference.`;
+  const pays = A.DB.set.momo ? `Send MoMo to <b>${esc(A.DB.set.momo)}</b>${A.DB.set.momoName ? ` (${esc(A.DB.set.momoName)})` : ""} and use <b>${esc(ref)}</b> as the reference. Then open your booking and tap \u201CI have paid\u201D.` : `We will send you the payment details. Use <b>${esc(ref)}</b> as the reference.`;
   const sums = c.priced ? table(f.S.map((s) => [s[0], s[1], s[2]])) : "", owe = c.priced && c.bal > 0 ? box(G(c.now), esc(A.dueT(b, c)), "#faf3f1", "#1a1416") + text(`${pays} ${A.PAYUS}`) : "";
   const att = "Your invoice is attached as a PDF.", secured = c.priced && c.paid > 0 && c.paid >= c.dep;
   let subject, h, sub, body, pdf = false, t = m.t;
@@ -28,7 +28,7 @@ export async function client(p, src, now) {
     case "got": if (!c.priced && !tour) {
         subject = `We have your quote request, ${ref}`; h = "We have your quote request"; sub = `${svc(T)}, ${W}`;
         const ask = `https://wa.me/${A.intl(A.DB.set.agency)}?text=${encodeURIComponent(`Hello ATMAX STUDIOS, I asked for a quote, booking number ${ref}. Here is what I have in mind: `)}`;
-        body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will message you on WhatsApp to talk about what you need and agree on a price. <b>You pay nothing now.</b>`) + where + row(btn(ask, "Talk to us on WhatsApp", "#128c4a", "#ffffff"), "4px 28px 10px") + row(btn(link, "See your request", "#f3ecea", "#1a1416"), "0 28px 26px"); break;
+        body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will write to you to talk about what you need and agree on a price. <b>You pay nothing now.</b>`) + where + row(btn(ask, "Talk to us on WhatsApp", "#128c4a", "#ffffff"), "4px 28px 10px") + row(btn(link, "See your request", "#f3ecea", "#1a1416"), "0 28px 26px"); break;
       }
       subject = `We have your booking request, ${ref}`; h = "We have your request"; sub = `${svc(T)}, ${W}`;
       body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will check your date and answer you soon. <b>You pay nothing now.</b> When we accept, we email your invoice here.`) + where + see(); break;
