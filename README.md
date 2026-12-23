@@ -16,3 +16,4 @@ Named points we can always return to.
 |---|---|---|---|
 | **Films First** | 23 Dec 2026 | `stage-films-first` | The site before booking. The front page is the film home. Pages: Films, Top rated, Cast & crew, Production houses, genres, My list, Watched, Profiles, Login, Admin, Creator, About, Privacy, Terms, Sign & Fill. No `/book/`, no welcome screen. |
 | **Booking Opens** | 23 Dec 2026 | `stage-booking-opens` | Films First, plus the booking pages at `/book/` and the team dashboard at `/book/admin/`. Nothing on the front page links to them yet, and search engines are told to skip them. |
+| **Two Doors** | 23 Dec 2026 | `stage-two-doors` | Booking Opens, plus the welcome screen on the front page: Book a shoot (`/book/`) or Watch films (the film home). Film links, sign-in, payments and TVs skip it. |
