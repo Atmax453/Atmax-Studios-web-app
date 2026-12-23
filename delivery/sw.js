@@ -1,24 +1,22 @@
-// Keeps the page itself on the rider's phone, so it still opens with no signal.
-// Map pictures and routes still need internet.
-const CACHE = "gate-to-gate-v1";
+// Keeps the app's own files on the phone, so it still opens with no signal.
+// Map pictures, new routes and chat still need internet.
+const CACHE = "gate-to-gate-v3";
+const FILES = ["", "rider/", "customer/", "core.css?v=3", "core.js?v=3", "office.js?v=3", "rider.js?v=3", "customer.js?v=3"];
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil((async () => {
-    const page = self.registration.scope, res = await fetch(page);
-    if (res.ok) await (await caches.open(CACHE)).put(new URL(page).pathname, res);
-  })().catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => self.registration.scope + f))).catch(() => {}));
 });
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith("gate-to-gate-") && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
 self.addEventListener("fetch", e => {
-  if (e.request.mode !== "navigate") return;
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || !u.href.startsWith(self.registration.scope)) return;
+  const key = e.request.mode === "navigate" ? u.origin + u.pathname : u.href;
   e.respondWith((async () => {
-    const cache = await caches.open(CACHE), key = new URL(e.request.url).pathname;
-    try {
-      const res = await fetch(e.request);
-      if (res.ok) await cache.put(key, res.clone());
-      return res;
-    } catch (err) {
-      return (await cache.match(key)) || Response.error();
-    }
+    const cache = await caches.open(CACHE);
+    try { const res = await fetch(e.request); if (res.ok) await cache.put(key, res.clone()); return res; }
+    catch (err) { return (await cache.match(key)) || Response.error(); }
   })());
 });
