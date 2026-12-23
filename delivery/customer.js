@@ -50,7 +50,7 @@ async function track(token){
       el("div",{class:"row fill"},el("button",{class:"primary",type:"button",onclick:openChat},ic("message-circle"),"Chat",un>0&&el("span",{class:"badge"},String(un))),data.rider_phone&&el("a",{class:"btn",href:"tel:+"+data.rider_phone},ic("phone"),"Call")),
       data.photos.length>0&&el("div",{class:"stack",style:"gap:8px"},el("h3",{},"Your package"),el("div",{class:"shots"},data.photos.map(x=>shot(x)))),
       (fee>0||it>0)&&el("div",{class:"bill num"},it>0&&el("div",{},el("span",{},"Item"),el("span",{},money(it))),el("div",{},el("span",{},"Delivery, "+(+s.km).toFixed(1)+" km"),el("span",{},s.fee_paid?"Paid":money(fee))),el("div",{class:"sum"},el("span",{},shut&&g===4?"Paid to the rider":"To pay the rider"),el("span",{},money(toPay(s))))),
-      el("div",{class:"row"},s.dispute!=="open"&&el("button",{type:"button",onclick:problem},"Report a problem"),el("button",{class:"quiet",type:"button",onclick:()=>keepLink("customer",token,t=>toast(t))},"Save to my account"))].filter(Boolean)); }
+      el("div",{class:"row"},s.dispute!=="open"&&el("button",{type:"button",onclick:problem},"Report a problem"),!store.has("g2g-account")&&el("button",{class:"quiet",type:"button",onclick:()=>keepLink("customer",token,t=>toast(t))},"Save to my account"))].filter(Boolean)); }
   const P=poll(async()=>{ try{ const j=await rpc("dl_customer",{token,since:box.since()}); if(!j){ $("#app").replaceChildren(el("main",{class:"home"},el("h1",{},"This link does not work"),el("p",{},"Ask the business to send your tracking link again."))); P.end(); return; }
       const had=!!data; data=j; off=false; const fresh=box.add(j.msgs); if(had&&fresh.some(m=>m.w!=="customer"&&m.k==="msg")) ping();
       if(!had){ readTo=Math.max(0,...j.msgs.map(m=>m.id)); $("#app").replaceChildren(sh.root); makeMap(sh.host,{center:j.stop}).then(x=>{ x.pad=sh.pad; map=x; first=true; sig=""; draw(); }); }
@@ -60,6 +60,6 @@ async function track(token){
 begin(function boot(){
   const a=location.hash.match(/^#ask=([\w-]+)/), t=location.hash.match(/^#t=(\w{32})$/);
   if(a){ try{ return pinScreen(unpack(a[1])); }catch{ return $("#app").replaceChildren(el("p",{class:"msg bad",style:"margin:16px"},"This link is incomplete. Ask for it to be sent again.")); } }
-  if(t) return track(t[1]);
+  if(t){ autoKeep("customer",t[1]); return track(t[1]); }
   savedHome("customer","Track your package","Open the link the business sent you. With an account, your deliveries are kept in one place.");
 });
