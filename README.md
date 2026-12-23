@@ -18,3 +18,4 @@ Named points we can always return to.
 | **Booking Opens** | 23 Dec 2026 | `stage-booking-opens` | Films First, plus the booking pages at `/book/` and the team dashboard at `/book/admin/`. Nothing on the front page links to them yet, and search engines are told to skip them. |
 | **Two Doors** | 23 Dec 2026 | `stage-two-doors` | Booking Opens, plus the welcome screen on the front page: Book a shoot (`/book/`) or Watch films (the film home). Film links, sign-in, payments and TVs skip it. |
 | **Found on Google** | 23 Dec 2026 | `stage-found-on-google` | Two Doors, plus one About page for both sides, a page for filmmakers, a page for NGOs, new Google titles, and booking pages open to Google. |
+| **Full House** | 23 Dec 2026 | `stage-full-house` | Found on Google, plus a film home that fits a small catalogue: each film once, its cast and crew, and links to earn from a film or book a shoot. No "Coming soon" boxes. The normal rows return at 6 films. |

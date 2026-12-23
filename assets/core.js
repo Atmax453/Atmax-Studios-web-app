@@ -953,11 +953,11 @@ async function personSheet(key) {
   } catch (er) {
   }
 }
-const lbHTML = () => S.set.noLb ? "" : '<section class="rw lb"><div class="lbh"><h3 class="rowt">Top Performances</h3><div class="lbtabs lbk">'.concat([["cast", "Cast"], ["crew", "Crew spotlight"]].map(([k, l]) => '<button data-lk="'.concat(k, '" class="').concat((S.lbk || "cast") == k ? "on" : "", '">').concat(l, "</button>")).join(""), '</div><div class="lbtabs">').concat([["month", "This month"], ["year", "This year"], ["all", "All time"]].map(([k, l]) => '<button data-lb="'.concat(k, '" class="').concat((S.lbp || "month") == k ? "on" : "", '">').concat(l, "</button>")).join(""), '</div></div><div class="lbs" id="lbs"><p class="empty" style="margin:1rem 0">Loading\u2026</p></div></section>');
+const lbHTML = () => S.set.noLb ? "" : '<section class="rw lb"><div class="lbh"><h3 class="rowt">Top Performances</h3><div class="lbtabs lbk">'.concat([["cast", "Cast"], ["crew", "Crew spotlight"]].map(([k, l]) => '<button data-lk="'.concat(k, '" class="').concat((S.lbk || "cast") == k ? "on" : "", '">').concat(l, "</button>")).join(""), '</div><div class="lbtabs">').concat([["month", "This month"], ["year", "This year"], ["all", "All time"]].map(([k, l]) => '<button data-lb="'.concat(k, '" class="').concat((S.lbp || S.lbd || "month") == k ? "on" : "", '">').concat(l, "</button>")).join(""), '</div></div><div class="lbs" id="lbs"><p class="empty" style="margin:1rem 0">Loading\u2026</p></div></section>');
 async function lbInit() {
   const box = document.getElementById("lbs");
   if (!box) return;
-  const per = S.lbp || "month";
+  const per = S.lbp || S.lbd || "month";
   document.querySelectorAll("[data-lk]").forEach((b) => b.onclick = () => {
     S.lbk = b.dataset.lk;
     document.querySelectorAll("[data-lk]").forEach((x) => x.classList.toggle("on", x === b));
@@ -976,6 +976,11 @@ async function lbInit() {
   if (!box2) return;
   const kind = S.lbk || "cast", idx = peopleIdx();
   const rows = S.LB[per].map((x) => ({ x, e: idx.get(String(x.person_id)) })).filter((o) => o.e && (kind == "cast" ? o.e.cast : [...o.e.roles].some((r) => !isCast(r))));
+  if (!rows.length && !S.lbp && per != "all") {
+    S.lbd = per == "month" ? "year" : "all";
+    document.querySelectorAll("[data-lb]").forEach((x) => x.classList.toggle("on", x.dataset.lb == S.lbd));
+    return lbInit();
+  }
   if (!rows.length) {
     box2.innerHTML = '<p class="empty" style="margin:1rem 0">Nobody rated '.concat(per == "month" ? "this month" : per == "year" ? "this year" : "yet", ". Open a film and tap a name in Cast &amp; crew to rate.</p>");
     return;
@@ -1621,6 +1626,13 @@ function frSync() {
     }
   } else if (e) e.remove();
 }
+/* with fewer than 6 films the home page shows each film once, then real links instead of empty rows */
+const FEW = () => S.T.filter((t) => t.status !== "soon").length < 6;
+const crewRow = () => {
+  const L = [...peopleIdx().values()].filter((e) => e.films.length).slice(0, 12);
+  return L.length ? '<section class="rw cwr"><h3 class="rowt">Cast and crew</h3><div class="cws">'.concat(L.map((e) => '<button class="cw" data-pn="'.concat(esc(e.k), '"><i style="').concat(e.p ? "background-image:url('".concat(esc(e.p), "')") : "", '">').concat(e.p ? "" : esc(e.n.charAt(0).toUpperCase()), "</i><b>").concat(esc(e.n.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()))).concat(vb(e.id), "</b><small>").concat(esc([...e.roles][0] || ""), "</small></button>")).join(""), "</div></section>") : "";
+};
+const doors = () => '<section class="dors"><a class="dor" href="/filmmakers/" style="background-image:url(/assets/welcome/b2.jpg);background-position:50% 25%"><span><b>Earn from your film</b>Put your film online and get a share each time someone pays to watch.</span></a><a class="dor" href="/book/" style="background-image:url(/assets/welcome/b4.jpg);background-position:50% 12%"><span><b>Book a shoot</b>Weddings, events, documentaries, portraits and tours.</span></a></section>';
 function frHome(f, hh, rest) {
   const dd = (t) => {
     try {
@@ -1633,7 +1645,7 @@ function frHome(f, hh, rest) {
     (gm[g] = gm[g] || []).push(t);
   }));
   const gen = Object.keys(gm).sort((a, b) => gm[b].length - gm[a].length).slice(0, 5), mini = (t, sub) => '<button class="frm1" data-id="'.concat(t.id, '"><i style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></i><span><b>').concat(esc(t.title), "</b><small>").concat(esc(sub || [t.year, gl(t)].filter(Boolean).join(" \xB7 ")), "</small></span></button>");
-  return '<div class="frw"><section class="frm">'.concat(hh, '<div class="frs">').concat(soon.length ? '<div class="frc"><h3>Coming soon</h3>'.concat(soon.map((t) => mini(t, t.publish_at ? "Releases " + dd(t) : "Coming soon")).join(""), "</div>") : "").concat(latest.length ? '<div class="frc"><h3>Latest</h3>'.concat(latest.map((t) => mini(t)).join(""), "</div>") : "", "</div>").concat(gen.length ? '<div class="frc frg"><h3>Genres for you</h3><div class="frgs">'.concat(gen.map((g) => '<button class="frgt" data-fg="'.concat(esc(g), '" style="background-image:').concat(artf(gm[g][0]), ";background-position:").concat(pick(gm[g][0], "poster").pos, '"><span>').concat(esc(g.replace(/\b\w/g, (c) => c.toUpperCase())), "</span></button>")).join(""), "</div></div>") : "", '</section></div><div class="frr">').concat(rest, "</div>");
+  return '<div class="frw"><section class="frm">'.concat(hh, '<div class="frs">').concat(soon.length ? '<div class="frc"><h3>Coming soon</h3>'.concat(soon.map((t) => mini(t, t.publish_at ? "Releases " + dd(t) : "Coming soon")).join(""), "</div>") : "").concat(latest.length && !FEW() ? '<div class="frc"><h3>Latest</h3>'.concat(latest.map((t) => mini(t)).join(""), "</div>") : "", "</div>").concat(gen.length > 1 && !FEW() ? '<div class="frc frg"><h3>Genres for you</h3><div class="frgs">'.concat(gen.map((g) => '<button class="frgt" data-fg="'.concat(esc(g), '" style="background-image:').concat(artf(gm[g][0]), ";background-position:").concat(pick(gm[g][0], "poster").pos, '"><span>').concat(esc(g.replace(/\b\w/g, (c) => c.toUpperCase())), "</span></button>")).join(""), "</div></div>") : "", '</section></div><div class="frr">').concat(rest, "</div>");
 }
 function body() {
   const q = S.q.trim().toLowerCase();
@@ -1651,7 +1663,7 @@ function body() {
     const hh = f ? heroHTML(f) : "";
     if (!FR() && f) h += hh;
     if (!f) h += '<section class="hero" style="background-image:linear-gradient(100deg,var(--hov,var(--bar)) 5%,transparent 90%),'.concat(S.set.heroImg ? "url('".concat(esc(dimg(S.set.heroImg).replace(/'/g, "%27")), "'),") : "", 'linear-gradient(100deg,var(--bar),var(--wine))"><h2>').concat(esc(S.set.heroT || "Coming soon"), "</h2><p>").concat(esc(S.set.heroD || "New films are on the way. Check back shortly."), "</p></section>");
-    h += lbHTML();
+    if (!FEW()) h += lbHTML();
     h += rail("Continue watching", hist().filter((t) => {
       const x = S.H.find((y) => y.title_id == t.id);
       return x.position > 5;
@@ -1659,6 +1671,11 @@ function body() {
     const have = S.RALL.map((r) => r.name.toLowerCase());
     const dn = ["Trending Now", "Action", "Drama", "Comedy", "Documentary"];
     const auto = (n) => n == "Trending Now" ? [...S.T].reverse().slice(0, 10) : S.T.filter((t) => (t.genre || "").toLowerCase().includes(n.toLowerCase())), dl = dn.map((x) => x.toLowerCase());
+    if (FEW()) {
+      const all = [...S.T].filter((t) => t.status !== "soon").sort((a, b) => b.id - a.id);
+      if (all.length > 1) h = rail("All films", all) + h;
+      h += crewRow() + doors();
+    } else {
     h += S.R.map((r) => {
       let a = S.T.filter((t) => t.row_id == r.id);
       if (dl.indexOf(r.name.toLowerCase()) > -1) {
@@ -1670,9 +1687,11 @@ function body() {
     h += dn.filter((n) => !have.includes(n.toLowerCase())).map((n) => rail(n, n == "Trending Now" ? [...S.T].reverse().slice(0, 10) : S.T.filter((t) => (t.genre || "").toLowerCase().includes(n.toLowerCase())), 7)).join("");
     const loose = S.T.filter((t) => !t.row_id);
     h += rail("More to watch", loose);
+    }
     if (FR() && f) h = frHome(f, hh, h);
   }
   $("#body").innerHTML = "<main>" + h + "</main>" + LEGAL;
+  document.querySelectorAll(".cw").forEach((b) => b.onclick = () => personSheet(b.dataset.pn));
   lbInit();
   if (q) searchBind();
   clearInterval(S.ht);
