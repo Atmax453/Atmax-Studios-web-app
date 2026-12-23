@@ -15,7 +15,7 @@ def founder(): f=ORG["founder"];return {"@type":"Person","@id":S+"/#founder","na
 def site(): return {"@type":"WebSite","@id":S+"/#site","name":ORG["name"],"alternateName":ORG["alternateName"],"url":S+"/","publisher":{"@id":S+"/#org"},"inLanguage":"en"}
 def page(path,title,desc,img,body,extra,here,sub='',js=''):
     url=S+path;ld={"@context":"https://schema.org","@graph":extra}
-    nav=''.join(f'<a href="{u}"{" aria-current=page" if u==here else ""}>{t}</a>' for u,t in [('/book/','Book a shoot'),('/films/','Films'),('/filmmakers/','Creator Program'),('/about.html','About')])
+    nav=''.join(f'<a href="{u}"{" aria-current=page" if u==here else ""}>{t}</a>' for u,t in ([] if sub else [('/book/','Book a shoot')])+[('/films/','Films'),('/filmmakers/','Creator Program'),('/about.html','About')])
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
@@ -30,7 +30,7 @@ def page(path,title,desc,img,body,extra,here,sub='',js=''):
 </style>{'<link rel="stylesheet" href="/assets/creators.css?v=1">' if sub else ''}</head><body{f' data-page="{js}"' if js else ''}>
 <header class="wrap gh1"><a class="logo" href="/" aria-label="ATMAX STUDIOS, home"><b>ATMAX</b><span>STUD<i>ı</i>OS</span></a><nav class="gn" aria-label="Main">{nav}</nav></header>{sub}
 <main><article class="wrap ab sv">{body}</article></main>
-<footer class="wrap gf"><a href="/book/">Book a shoot</a><a href="/book/ngo-documentaries.html">NGOs and organisations</a><a href="/films/">Films</a><a href="/filmmakers/">Creator Program</a><a href="/filmmakers/roles/">Open Roles</a><a href="/filmmakers/fund/">Fund a film</a><a href="/people/">Cast and crew</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><p>ATMAX STUDIOS, Ghana. <a href="tel:+233545031981">054 503 1981</a>, <a href="mailto:atmaxstudios@gmail.com">atmaxstudios@gmail.com</a></p></footer>
+<footer class="wrap gf">{'' if sub else '<a href="/book/">Book a shoot</a><a href="/book/ngo-documentaries.html">NGOs and organisations</a>'}<a href="/films/">Films</a><a href="/filmmakers/">Creator Program</a><a href="/filmmakers/roles/">Open Roles</a><a href="/filmmakers/fund/">Fund a film</a><a href="/people/">Cast and crew</a><a href="/about.html">About</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><p>ATMAX STUDIOS, Ghana. <a href="tel:+233545031981">054 503 1981</a>, <a href="mailto:atmaxstudios@gmail.com">atmaxstudios@gmail.com</a></p></footer>
 {SCR if js else ''}</body></html>
 '''
 im=lambda f,a,w=2000,h=1333:f'<img src="/book/w/{f}-l.jpg" alt="{e(a)}" width="{w}" height="{h}" loading="lazy" decoding="async">'
