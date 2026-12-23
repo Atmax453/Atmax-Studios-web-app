@@ -22,7 +22,9 @@ function slide(d,late){var S=[].slice.call(d.querySelectorAll(".s")),N=S.length,
 slide(document.getElementById("hiB"),0);slide(document.getElementById("hiF"),900);
 function set(on){R.classList.toggle("hi",on);if(A)A.inert=on;if(!on)scrollTo(0,0)}
 set(true);
+/* the logo animation plays over the change from the choice to the films. People who turn off motion go straight in */
+function logo(){try{if(window.ATMAX_LOGO_LATER&&window.ATMAXIntro&&!matchMedia("(prefers-reduced-motion:reduce)").matches)window.ATMAXIntro.playSplash()}catch(x){}}
 /* choosing films uncovers the film home. The Back button returns to this choice */
-document.getElementById("hiW").addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();try{history.pushState({films:1},"")}catch(x){}set(false)});
+document.getElementById("hiW").addEventListener("click",function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();try{history.pushState({films:1},"")}catch(x){}logo();set(false)});
 addEventListener("popstate",function(e){if(!location.hash)set(!(e.state&&e.state.films))});
 })();
