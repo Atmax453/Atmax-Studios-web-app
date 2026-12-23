@@ -5,6 +5,7 @@ const pad=n=>String(n).padStart(2,"0"),ymd=d=>`${d.getFullYear()}-${pad(d.getMon
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const nice=(s,w)=>s?D(s).toLocaleDateString("en-GB",{weekday:w?"long":"short",day:"numeric",month:w?"long":"short",year:"numeric"}).replace(",",""):"";
 const r2=n=>Math.round(n*100)/100,GH=n=>"GH₵"+r2(+n||0).toLocaleString("en-GB",{minimumFractionDigits:Number.isInteger(r2(+n||0))?0:2,maximumFractionDigits:2});
+const okMail=m=>/^[^\s@<>"',;:\\()]+@[^\s@<>"',;:\\()]+\.[a-z]{2,}$/i.test(String(m).trim());
 const intl=p=>String(p).replace(/\D/g,"").replace(/^0/,"233"),wa=(p,t)=>`https://wa.me/${intl(p)}?text=${encodeURIComponent(t)}`;
 
 /* ---- data: everything reads and writes DB through save(), so a real database can replace it ---- */

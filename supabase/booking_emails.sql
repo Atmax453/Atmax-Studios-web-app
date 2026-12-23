@@ -1,0 +1,2 @@
+-- Booking emails, as set up in the database on 23 Dec 2026. Owner alerts: bk_private.alert. Client emails: bk_private.watch, tell_changes, mail_tick (runs every minute).
+-- The full SQL is in the Supabase migrations: booking_alert_emails, booking_alert_layout, client_booking_emails.
