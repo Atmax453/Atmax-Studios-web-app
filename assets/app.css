@@ -338,13 +338,14 @@ body .hb,body.tv .hb{display:none!important}
  body nav .logo{flex:1 1 auto;min-width:0;overflow:hidden}
  body nav .tabs{flex:0 0 auto;gap:.4rem}
  body nav .tabs button[data-v="home"],body nav .nic,body nav.g #out,body nav.g #sup{width:40px;height:40px;min-width:40px;border-radius:50%;padding:0!important;margin:0;font-size:0;display:grid;place-items:center;flex:0 0 auto;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;cursor:pointer;line-height:1}
- body nav .tabs button[data-v="home"]::before,body nav .nic::before,body nav.g #out::before,body nav.g #sup::before{font-size:1.15rem;line-height:1}
- body nav .tabs button[data-v="home"]::before{content:"\2302"}
- body nav #nsr::before{content:"\2315";font-size:1.5rem}
- body nav #nmo::before{content:"\2630"}
- body nav #qrb::before{content:"\25A6"}
- body nav.g #out::before{content:"\1F464"}
- body nav.g #sup::before{content:"\FF0B";font-weight:800}
+ body nav .tabs button[data-v="home"]::before,body nav .nic::before,body nav.g #out::before,body nav.g #sup::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;background:center/100% 100% no-repeat}
+ body nav .tabs button[data-v="home"],body nav .nic,body nav.g #out,body nav.g #sup{position:relative}
+ body nav .tabs button[data-v="home"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v8.2a.8.8 0 01-.8.8H15v-5.5H9V20H4.8a.8.8 0 01-.8-.8z'/%3E%3C/svg%3E")}
+ body nav #nsr::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M15.8 15.8L20.5 20.5'/%3E%3C/svg%3E")}
+ body nav #nmo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E")}
+ body nav #qrb::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5M20 14v2.5M14 20v-2.5h3V20M20 20h.01'/%3E%3C/svg%3E")}
+ body nav.g #out::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20c.6-4 3.6-6 7.5-6s6.900 2 7.500 6'/%3E%3C/svg%3E")}
+ body nav.g #sup::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9.500' cy='8' r='4'/%3E%3Cpath d='M2.500 20c.6-4 3.300-6 7-6 1.700 0 3.200.4 4.400 1.200M18.500 14v6M15.500 17h6'/%3E%3C/svg%3E")}
  body nav .tabs .on{background:rgba(255,255,255,.28)}
  body nav #q{display:none}
  body nav.sq #q{display:block;order:10;flex:1 1 100%;width:100%;box-sizing:border-box;font-size:16px}

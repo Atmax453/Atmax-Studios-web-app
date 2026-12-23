@@ -406,7 +406,7 @@ function login(msg) {
     if (a) {
       const b = document.createElement("button");
       b.id = "qrb";
-      b.textContent = "\u25A6 Scan QR";
+      b.textContent = "Scan QR";
       b.style.marginLeft = ".8rem";
       b.onclick = showQR;
       a.appendChild(b);
@@ -3616,7 +3616,7 @@ draw = function() {
       b.id = "qrb";
       b.className = "btn ghost";
       b.style.padding = ".4rem .8rem";
-      b.textContent = "\u25A6 Scan QR";
+      b.textContent = "Scan QR";
       b.onclick = showQR;
       o.before(b);
     }
