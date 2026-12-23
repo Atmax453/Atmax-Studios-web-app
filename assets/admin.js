@@ -143,14 +143,14 @@ const ADMIN = (() => {
       }));
       return [...o].slice(0, 3).join(" \xB7 ");
     };
-    const form = e ? '<div class="fov"><form id="pf" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit person" : "Add person", '</h3><button type="button" class="fclose" id="pcx" aria-label="Close">\xD7</button></div>\n <div style="display:flex;align-items:center;margin:.6rem 0"><div class="crp" style="width:90px;height:90px;margin-right:1rem;background-image:').concat(e.photo_url ? "url('".concat(esc(e.photo_url), "')") : "none", '">').concat(e.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/*"></div><small style="color:var(--mute)">Tap the circle to ').concat(e.photo_url ? "replace" : "add", ' the photo. It updates everywhere this person appears.</small></div><div class="fpk" id="fpk"></div>\n <label>Name<input name="name" required value="').concat(esc(e.name), '"></label><label>Label to tell people with the same name apart (optional)<input name="label" value="').concat(esc(e.label), '"></label><label>Creator login email (optional). When this person signs up or signs in with this email they get a creator account<input name="lemail" type="email" value="').concat(esc(e.id && window.PRIV[e.id] ? window.PRIV[e.id].link_email : ""), '"></label><label>About (public bio, optional)<textarea name="bio" rows="4" maxlength="1200">').concat(esc(e.bio || ""), '</textarea></label><div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" id="pcx2">Cancel</button></div>').concat(note(), "</form></div>") : "";
+    const form = e ? '<div class="fov"><form id="pf" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit person" : "Add person", '</h3><button type="button" class="fclose" id="pcx" aria-label="Close">\xD7</button></div>\n <div style="display:flex;align-items:center;margin:.6rem 0"><div class="crp" style="width:90px;height:90px;margin-right:1rem;background-image:').concat(e.photo_url ? "url('".concat(esc(e.photo_url), "')") : "none", '">').concat(e.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/*"></div><small style="color:var(--mute)">Tap the circle to ').concat(e.photo_url ? "replace" : "add", ' the photo. It updates everywhere this person appears.</small></div><div class="fpkb" id="fpkb"></div>\n <label>Name<input name="name" required value="').concat(esc(e.name), '"></label><label>Label to tell people with the same name apart (optional)<input name="label" value="').concat(esc(e.label), '"></label><label>Creator login email (optional). When this person signs up or signs in with this email they get a creator account<input name="lemail" type="email" value="').concat(esc(e.id && window.PRIV[e.id] ? window.PRIV[e.id].link_email : ""), '"></label><label>About (public bio, optional)<textarea name="bio" rows="4" maxlength="1200">').concat(esc(e.bio || ""), '</textarea></label><div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" id="pcx2">Cancel</button></div>').concat(note(), "</form></div>") : "";
     const mgf = mg ? '<div class="fov"><div class="panel fwin"><div class="fhd"><h3>Merge \u201C'.concat(esc(mg.name), '\u201D</h3><button type="button" class="fclose" id="pmx" aria-label="Close">\xD7</button></div><p>Pick the person to keep. All of \u201C').concat(esc(mg.name), "\u201D's films and ratings move to them, then \u201C").concat(esc(mg.name), '\u201D is removed. This cannot be undone.</p><label>Keep this person<select id="pmk"><option value="">Choose\u2026</option>').concat(all.filter((p) => p.id != mg.id).map((p) => '<option value="'.concat(p.id, '">').concat(esc(p.name)).concat(p.label ? " (" + esc(p.label) + ")" : "", " \xB7 ").concat(filmsOf(p.id), " films</option>")).join(""), '</select></label><div class="acts"><button class="btn del" id="pmgo">Merge</button><button class="btn ghost" id="pmx2">Cancel</button></div>').concat(note(), "</div></div>") : "";
     return form + mgf + claimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">People ('.concat(all.length, ')</h3><button class="btn" id="padd">Add person</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">A person gets the gold tick by themselves after working on ').concat(S.set.verFilms || 5, " films with ").concat(S.set.verHouses || 5, ' different production houses (change these numbers in Site rules), or you can verify or remove it by hand. Everyone listed in Cast &amp; crew. Each person exists once, so their photo and ratings follow them across all films.</p><input id="pq" type="search" placeholder="Search people\u2026" autocomplete="off"><table id="pt"><tr><th></th><th>Name</th><th>Roles</th><th>Films</th><th></th></tr>').concat(all.map((p) => '<tr data-q="'.concat(esc(pnorm(p.name + " " + (p.label || ""))), '"><td><span class="crp" style="width:38px;height:38px;margin:0;display:inline-flex;font-size:1rem;background-image:').concat(p.photo_url ? "url('".concat(esc(p.photo_url), "')") : "none", '">').concat(p.photo_url ? "" : esc(p.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(p.name)).concat(vb(p.id)).concat(p.label ? '<br><small style="color:var(--mute)">'.concat(esc(p.label), "</small>") : "", "</td><td>").concat(esc(rolesOf(p.id)), '<br><small style="color:var(--mute)">').concat(window.VER[p.id] ? window.VER[p.id] == "admin" ? "Verified by admin" : "Verified automatically" : p.unverified ? "Badge removed by admin" : "Not verified", " \xB7 ").concat((window.PROG[p.id] || {}).films || 0, "/").concat(S.set.verFilms || 5, " films \xB7 ").concat((window.PROG[p.id] || {}).houses || 0, "/").concat(S.set.verHouses || 5, " houses</small>").concat(window.PRIV[p.id] && window.PRIV[p.id].user_id ? '<br><small style="color:var(--mute)">Creator \u2713 '.concat(esc(window.PRIV[p.id].user_email || ""), "</small>") : window.PRIV[p.id] && window.PRIV[p.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.PRIV[p.id].link_email), "</small>") : "", "</td><td>").concat(filmsOf(p.id), '</td><td><button class="btn ghost" data-pv="').concat(p.id, '">').concat(window.VER[p.id] ? "Remove badge" : "Verify", '</button> <button class="btn ghost" data-pe="').concat(p.id, '">Edit</button> <button class="btn ghost" data-pm="').concat(p.id, '">Merge\u2026</button> <button class="btn del" data-pd="').concat(p.id, '">Delete</button></td></tr>')).join(""), "</table></div>");
   }
   function peopleBind() {
     const go = () => shell();
     {
-      const pk = document.getElementById("fpk");
+      const pk = document.getElementById("fpkb");
       if (pk && S.pedit) focusPick(pk, S.pedit.photo_url, S.pedit.photo_focus);
     }
     document.querySelectorAll("[data-pv]").forEach((b) => b.onclick = async () => {
@@ -305,7 +305,7 @@ const ADMIN = (() => {
   const SW = { poster: ["Poster", "The tall picture on the film cards.", "1000 \xD7 1500"], pc: ["Wide banner", "The big picture on laptops and TVs.", "1920 \xD7 1080"], phone: ["Phone banner", "The big picture on phones. If empty, the wide banner is used.", "1080 \xD7 1350"], head: ["Film page picture", "Only if you want a different picture on the film page.", "1280 \xD7 720"] };
   const sw = (nm, on, l, h) => `<label class="swl"><input type="checkbox" name="${nm}" ${on ? "checked" : ""}><span><b>${l}</b>${h ? `<small>${h}</small>` : ""}</span></label>`;
   const fld = (l, inp, h) => `<label class="fl"><b>${l}</b>${h ? `<small>${h}</small>` : ""}${inp}</label>`;
-  const fbtn = (nm, tx, acc, more) => `<label class="dbn fpk">${tx}<input type="file" name="${nm}" accept="${acc}" ${more || ""}></label>`;
+  const fbtn = (nm, tx, acc, more) => `<label class="dbn fpkb">${tx}<input type="file" name="${nm}" accept="${acc}" ${more || ""}></label>`;
   const DRV = `<details class="hlp"><summary>How to get a Google Drive link</summary><ol><li>Open the file in Google Drive and tap <b>Share</b>.</li><li>Under General access choose <b>Anyone with the link</b>.</li><li>Tap <b>Copy link</b> and paste it here.</li></ol></details>`;
   function filmForm(e, opts) {
     const v = (x) => esc(x == null ? "" : x), stv = e.in_production ? "making" : e.status === "draft" || e.status === "soon" ? e.status : "published", AG = ["All ages", "7+", "12+", "16+", "18+"];
@@ -360,7 +360,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
         const k = z.dataset.k, d = SLOTS.find((x) => x[0] === k), fl = el[d ? d[5] : "title_file"].files[0], u = el[d ? d[4] : "title_img"].value.trim(), has = !!(fl || u);
         z.classList.toggle("has", has);
         z.classList.toggle("newp", !!fl);
-        z.querySelector(".fpk").firstChild.textContent = has ? k === "title" ? "Change PNG" : "Change picture" : k === "title" ? "Choose PNG" : "Choose picture";
+        z.querySelector(".fpkb").firstChild.textContent = has ? k === "title" ? "Change PNG" : "Change picture" : k === "title" ? "Choose PNG" : "Choose picture";
         if (k === "title") {
           const key = fl ? fl.name + fl.size : u;
           if (z.__k !== key) {
@@ -462,9 +462,9 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       }));
     });
     root.querySelectorAll("input[type=file]").forEach((i) => {
-      if (i.classList.contains("crf") || i.closest(".fpk")) return;
+      if (i.classList.contains("crf") || i.closest(".fpkb")) return;
       const w = document.createElement("span"), n = document.createElement("small");
-      w.className = "dbn fpk";
+      w.className = "dbn fpkb";
       w.textContent = "Choose file";
       n.className = "fnm";
       i.before(w);
@@ -476,9 +476,9 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     root.addEventListener("change", (e) => {
       const i = e.target;
       if (i.type !== "file") return;
-      const n = i.closest(".fpk") && i.closest(".fpk").parentNode.querySelector(".fnm");
+      const n = i.closest(".fpkb") && i.closest(".fpkb").parentNode.querySelector(".fnm");
       if (n) n.textContent = i.files[0] ? i.files[0].name : "";
-      else if (i.closest(".fpk") && i.files[0] && !i.closest(".pz")) i.closest(".fpk").firstChild.textContent = i.files[0].name;
+      else if (i.closest(".fpkb") && i.files[0] && !i.closest(".pz")) i.closest(".fpkb").firstChild.textContent = i.files[0].name;
     });
     root.querySelectorAll("#lf,#sf").forEach((f) => {
       const kids = [...f.children], heads = kids.filter((k) => k.tagName === "H3");
@@ -1136,7 +1136,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     const tops = grp(v, (x) => em(x.user_id), () => 1).slice(0, 5).map((r) => [r[0], r[1]]), opt = grp(p, (x) => x.option_label || x.days + " days", (x) => +x.amount).map((r) => [r[0], r[1], r[2] + " sold"]), ch = grp(p, (x) => CH[x.channel] || x.channel || "Other", (x) => +x.amount).map((r) => [r[0], r[1], r[2] + (r[2] === 1 ? " payment" : " payments")]), byF = S.T.map((x) => [x.title, inn(dViews(x.id), from).length, GHs(sum(inn(dPays(x.id), from)))]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const unit = bs.unit === "each day" ? "Day" : bs.unit === "each week" ? "Week" : "Month", pl2 = (n, a, b) => nf(n) + " " + (n === 1 ? a : b), none = no("No views " + per + "."), nop = no("No payments " + per + ".");
     const trs = bv.map((b, i) => b.v || br[i].v ? `<tr><td>${b.t}</td><td>${b.v}</td><td>${GHs(br[i].v)}</td></tr>` : "").reverse().join("") || `<tr><td colspan="3">Nothing ${per}.</td></tr>`;
-    const heat = `<div class="hm" role="table" aria-label="Views by day and time"><span></span>${HL.map((x) => `<em>${x}</em>`).join("")}${hm.map((r, i) => `<em>${DN[i]}</em>` + r.map((n, k) => `<i tabindex="0" class="${n ? "v" : ""}" style="--o:${n ? (0.3 + 0.7 * n / hx).toFixed(2) : 0}" data-h="${DN[i]}, ${HL[k]} to ${HL[(k + 1) % 6]}|${pl2(n, "view", "views")}">${n || ""}</i>`).join("")).join("")}</div>`;
+    const heat = `<div class="dhm" role="table" aria-label="Views by day and time"><span></span>${HL.map((x) => `<em>${x}</em>`).join("")}${hm.map((r, i) => `<em>${DN[i]}</em>` + r.map((n, k) => `<i tabindex="0" class="${n ? "v" : ""}" style="--o:${n ? (0.3 + 0.7 * n / hx).toFixed(2) : 0}" data-h="${DN[i]}, ${HL[k]} to ${HL[(k + 1) % 6]}|${pl2(n, "view", "views")}">${n || ""}</i>`).join("")).join("")}</div>`;
     const rowsP = p.slice(0, 100).map((x) => {
       const live = new Date(x.expires_at) > now;
       return `<tr><td>${esc(x.email || "")}<small>${esc(x.option_label || x.days + " days")}, ${esc(CH[x.channel] || x.channel || "")}<span class="ph">, ${dFmt(new Date(x.created_at))}</span></small></td>${id ? "" : `<td>${esc((S.T.find((f) => f.id == x.title_id) || {}).title || "")}</td>`}<td>${GHs(+x.amount)}</td><td class="lg">${dFmt(new Date(x.created_at))}</td><td><span class="dst${live ? " ok" : ""}">${live ? "Until " : "Ended "}${dFmt(new Date(x.expires_at))}</span></td></tr>`;
