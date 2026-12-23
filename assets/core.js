@@ -485,7 +485,7 @@ async function picker() {
   $("#out").onclick = out;
 }
 async function browse() {
-  const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook";
+  const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills";
   let [r, t, m, h, ra, co] = await Promise.all([sb.from("rows").select("*").order("position"), sb.from("titles").select(g ? C : "*").order("id"), g ? E : sb.from("my_list").select("title_id").eq("sub_id", S.sub.id), g ? E : sb.from("watch_history").select("*").eq("sub_id", S.sub.id), sb.from("ratings").select("title_id,user_id,stars"), sb.from("comments").select("*").order("created_at", { ascending: false })]);
   let tt = t;
   if (t.error) {
@@ -2272,6 +2272,57 @@ function rc(t) {
   const mine = S.user && (S.RT || []).find((x) => x.title_id == t.id && x.user_id == S.user.id), NR = S.set.noRate || t.allow_rate === false, NC = S.set.noCom || t.allow_comment === false;
   return "<hr><p><b>".concat(avg(t.id), "</b></p>").concat(NR ? "" : "<div>".concat([1, 2, 3, 4, 5].map((n) => '<button class="sb" data-s="'.concat(n, '" aria-label="').concat(n, ' stars">').concat(mine && mine.stars >= n ? "\u2605" : "\u2606", "</button>")).join(""), "</div>")).concat(NC ? "" : '<form class="cf"><input name="b" maxlength="500" placeholder="'.concat(S.user ? "Write a comment" : "Sign in to comment", '" style="flex:1;padding:.5rem"><button class="btn">Post</button></form>'), '<p style="font-size:.78rem;opacity:.65;margin:.5rem 0">Only people who have bought or watched this film can rate it or comment.</p><div class="cl">').concat((S.CM || []).filter((c) => c.title_id == t.id).slice(0, 20).map((c) => "<p><b>".concat(esc(c.name), "</b> ").concat(esc(c.body)).concat(S.isAdmin || S.user && c.user_id == S.user.id ? ' <button class="sb" data-dc="'.concat(c.id, '" aria-label="Delete comment">\u2715</button>') : "", "</p>")).join(""), "</div>");
 }
+const stillsH = (t) => {
+  const a = Array.isArray(t.stills) ? t.stills : [];
+  return a.length ? '<section class="stg"><h4>Stills</h4><div>'.concat(a.map((u, i) => '<button type="button" data-stl="'.concat(i, '" aria-label="Still ').concat(i + 1, ' of ').concat(a.length, '"><img src="').concat(esc(dimg(u)), '" alt="" loading="lazy" decoding="async"></button>')).join(""), "</div></section>") : "";
+};
+function stillsWire(m, t) {
+  m.querySelectorAll("[data-stl]").forEach((b) => b.onclick = () => {
+    const a = t.stills, d = document.createElement("div"), v = (p) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
+    let i = +b.dataset.stl;
+    d.className = "mod stv";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", "Stills from " + t.title);
+    d.innerHTML = "<img alt=''>" + (a.length > 1 ? '<button type="button" class="sl" aria-label="Previous">' + v("M15 5l-7 7 7 7") + '</button><button type="button" class="sr" aria-label="Next">' + v("M9 5l7 7-7 7") + "</button>" : "") + '<button type="button" class="x" aria-label="Close">' + v("M6 6l12 12M18 6L6 18") + "</button><p></p>";
+    const im = d.querySelector("img"), show = (n) => {
+      i = (n + a.length) % a.length;
+      im.src = dimg(a[i]);
+      im.alt = "Still " + (i + 1) + " from " + t.title;
+      d.querySelector("p").textContent = i + 1 + " of " + a.length;
+    }, shut = () => {
+      document.removeEventListener("keydown", kd, true);
+      d.remove();
+      b.focus({ preventScroll: true });
+    }, kd = (e) => {
+      if (!d.isConnected) return document.removeEventListener("keydown", kd, true);
+      const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (n) show(i + n);
+      else if (e.key === "Escape") shut();
+      else return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    document.addEventListener("keydown", kd, true);
+    d.querySelector(".x").onclick = shut;
+    d.onclick = (e) => {
+      if (e.target === d) shut();
+    };
+    if (a.length > 1) {
+      d.querySelector(".sl").onclick = () => show(i - 1);
+      d.querySelector(".sr").onclick = () => show(i + 1);
+      let x0 = null;
+      d.addEventListener("touchstart", (e) => x0 = e.touches[0].clientX, { passive: true });
+      d.addEventListener("touchend", (e) => {
+        const k = e.changedTouches[0].clientX - x0;
+        if (Math.abs(k) > 50) show(i + (k < 0 ? 1 : -1));
+      });
+    }
+    show(i);
+    document.body.appendChild(d);
+    d.querySelector(".sr,.x").focus();
+  });
+}
 const isPY = () => S.set.fpage !== "classic";
 function pyHTML(t, has, id) {
   const rt = t.runtime ? Math.floor(t.runtime / 3600) + "h " + Math.round(t.runtime % 3600 / 60) + "m" : "", dir = creds(t).find((x) => /director/i.test(x.r || "")), g = genreSet(t), hs = housesOf(t), df = dir && dir.id ? S.T.filter((x) => x.id != t.id && x.status !== "soon" && creds(x).some((c) => c.id == dir.id && /director/i.test(c.r || ""))).slice(0, 12) : [], hf = hs.length ? S.T.filter((x) => x.id != t.id && x.status !== "soon" && !df.some((y) => y.id == x.id) && housesOf(x).some((h) => hs.some((k) => k.id == h.id))).slice(0, 12) : [], sim = S.T.filter((x) => x.id != t.id && x.status !== "soon" && !hf.some((y) => y.id == x.id) && !df.some((y) => y.id == x.id) && (x.row_id && x.row_id == t.row_id || genreSet(x).some((y) => g.indexOf(y) > -1))).slice(0, 12), lite = S.set.fpage === "lite", pimg = (x) => {
@@ -2281,17 +2332,18 @@ function pyHTML(t, has, id) {
     a = lite ? a.slice(0, 6) : a;
     return a.length || cur ? '<div class="pyr"><div class="pyrt">'.concat(ttl, '</div><div class="pyrs">').concat(cur ? '<span class="pyp on"'.concat(pst(t), ' title="').concat(esc(t.title), '">').concat(pimg(t), "</span>") : "").concat(a.map((x) => '<button class="pyp" data-py="'.concat(x.id, '" aria-label="').concat(esc(x.title), '" title="').concat(esc(x.title), '"').concat(pst(x), ">").concat(pimg(x), "</button>")).join(""), "</div></div>") : "";
   }, dk = pick(t, "pc"), ph2 = pick(t, "phone"), bg = (u) => u.src ? "url('".concat(esc(u.src.replace(/'/g, "%27")), "')") : artf(t, "pc"), meta = [making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre].filter(Boolean).map(esc).join(" &nbsp;\u2022&nbsp; ");
-  return '<div class="mbox pyb"><div class="pyh" style="--bd:'.concat(bg(dk), ";--bp:").concat(bg(ph2), ";--pd:").concat(dk.pos, ";--pp:").concat(ph2.pos, '"><button class="x" aria-label="Close">\u2715</button><div class="pyc">').concat(meta ? '<div class="pym">'.concat(meta, "</div>") : "", '<h3 class="pyt'.concat(t.title_img ? " tp" : "", '">')).concat(titleH(t), '</h3><div class="pys">').concat([dir ? "Directed by " + esc(dir.n) : "", rt].filter(Boolean).join(" &nbsp;\u2022&nbsp; "), "</div>").concat(lite ? cdOn(t) ? '<div class="pys">Releases '.concat(esc(new Date(t.publish_at).toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" })), "</div>") : "" : cdHTML(t, 1), '<div class="pya"><button class="pyw" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && !access(t.id) && t.status !== "soon" ? "Pay to watch" : "\u25B6 Watch now", "</button>").concat(t.trailer_url ? '<button class="pyg" id="tr">Trailer</button>' : "", '<button class="pyg" id="ls">').concat(has ? "\u2713 In my list" : "+ My list", '</button><button class="pyg" id="fsh">Share</button></div>').concat(t.description ? '<p class="pyd0">'.concat(esc(t.description), "</p>") : "", "</div>").concat(df.length ? strip("More from " + esc(dir.n), df, 1) : "").concat(hf.length ? strip("More from " + esc(hs[0].name) + (hs.length > 1 ? " and partners" : ""), hf, !df.length) : "").concat(strip("More like this", sim, !df.length && !hf.length && sim.length), '</div><div class="mbody pyl">').concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.95rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t)).concat(t.in_production ? "" : '<div class="acts">'.concat(donBtn(t), "</div>")).concat(rc(t), "</div></div>");
+  return '<div class="mbox pyb"><div class="pyh" style="--bd:'.concat(bg(dk), ";--bp:").concat(bg(ph2), ";--pd:").concat(dk.pos, ";--pp:").concat(ph2.pos, '"><button class="x" aria-label="Close">\u2715</button><div class="pyc">').concat(meta ? '<div class="pym">'.concat(meta, "</div>") : "", '<h3 class="pyt'.concat(t.title_img ? " tp" : "", '">')).concat(titleH(t), '</h3><div class="pys">').concat([dir ? "Directed by " + esc(dir.n) : "", rt].filter(Boolean).join(" &nbsp;\u2022&nbsp; "), "</div>").concat(lite ? cdOn(t) ? '<div class="pys">Releases '.concat(esc(new Date(t.publish_at).toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" })), "</div>") : "" : cdHTML(t, 1), '<div class="pya"><button class="pyw" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && !access(t.id) && t.status !== "soon" ? "Pay to watch" : "\u25B6 Watch now", "</button>").concat(t.trailer_url ? '<button class="pyg" id="tr">Trailer</button>' : "", '<button class="pyg" id="ls">').concat(has ? "\u2713 In my list" : "+ My list", '</button><button class="pyg" id="fsh">Share</button></div>').concat(t.description ? '<p class="pyd0">'.concat(esc(t.description), "</p>") : "", "</div>").concat(df.length ? strip("More from " + esc(dir.n), df, 1) : "").concat(hf.length ? strip("More from " + esc(hs[0].name) + (hs.length > 1 ? " and partners" : ""), hf, !df.length) : "").concat(strip("More like this", sim, !df.length && !hf.length && sim.length), '</div><div class="mbody pyl">').concat(stillsH(t)).concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.95rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t)).concat(t.in_production ? "" : '<div class="acts">'.concat(donBtn(t), "</div>")).concat(rc(t), "</div></div>");
 }
 function detail(id) {
   const t = S.T.find((x) => x.id == id), has = S.L.includes(id), m = document.createElement("div"), py = isPY();
   m.className = "mod sheetp" + (py ? " py" + (S.set.fpage === "lite" ? " lite" : "") : "");
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
-  m.innerHTML = py ? pyHTML(t, has, id) : '<div class="mbox"><div class="mart" style="background-image:'.concat(artf(t, "head"), ";background-position:").concat(pick(t, "head").pos, '"><button class="x" aria-label="Close">\u2715</button><h3>').concat(titleH(t), '</h3></div><div class="mbody"><div class="mchips" style="margin:.1rem 0 .9rem">').concat([making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre, t.runtime ? Math.floor(t.runtime / 3600) + "h " + Math.round(t.runtime % 3600 / 60) + "m" : ""].filter(Boolean).map((x) => "<em>".concat(esc(x), "</em>")).join(""), "</div>").concat(cdHTML(t, 1), "<p>").concat(esc(t.description), "</p>").concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t), '<div class="acts"><button class="btn" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && t.status !== "soon" ? access(t.id) ? "Watch now" : "Pay to watch" : "Play", '</button><button class="btn ghost" id="ls">').concat(has ? "Remove from list" : "Add to list", '</button><button class="btn ghost" id="fsh">Share</button>').concat(t.trailer_url ? '<button class="btn ghost" id="tr">Watch trailer</button>' : "").concat(t.in_production ? "" : donBtn(t), "</div>").concat(rc(t), "</div></div>");
+  m.innerHTML = py ? pyHTML(t, has, id) : '<div class="mbox"><div class="mart" style="background-image:'.concat(artf(t, "head"), ";background-position:").concat(pick(t, "head").pos, '"><button class="x" aria-label="Close">\u2715</button><h3>').concat(titleH(t), '</h3></div><div class="mbody"><div class="mchips" style="margin:.1rem 0 .9rem">').concat([making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre, t.runtime ? Math.floor(t.runtime / 3600) + "h " + Math.round(t.runtime % 3600 / 60) + "m" : ""].filter(Boolean).map((x) => "<em>".concat(esc(x), "</em>")).join(""), "</div>").concat(cdHTML(t, 1), "<p>").concat(esc(t.description), "</p>").concat(stillsH(t)).concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t), '<div class="acts"><button class="btn" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && t.status !== "soon" ? access(t.id) ? "Watch now" : "Pay to watch" : "Play", '</button><button class="btn ghost" id="ls">').concat(has ? "Remove from list" : "Add to list", '</button><button class="btn ghost" id="fsh">Share</button>').concat(t.trailer_url ? '<button class="btn ghost" id="tr">Watch trailer</button>' : "").concat(t.in_production ? "" : donBtn(t), "</div>").concat(rc(t), "</div></div>");
   document.body.appendChild(m);
   const close = () => m.remove();
   fundLoad(t);
+  stillsWire(m, t);
   m.onclick = (e) => {
     if (e.target === m) close();
   };

@@ -466,6 +466,7 @@
   var splashOverlay = null;
   function shouldSplash() {
     if (!CFG.splash || reduceMotion) return false;
+    if (/^\/admin\b/.test(location.pathname)) return false;   // work pages open straight away
     if (CFG.splashEveryLoad) return true;
     try {
       if (sessionStorage.getItem('atmax_intro_seen')) return false;

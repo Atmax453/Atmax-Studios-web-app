@@ -50,6 +50,15 @@ const ADMIN = (() => {
       S.VS = q.data || {};
     } catch (e) {
     }
+    S.PL = [];
+    try {
+      for (let i = 0; i < 40; i++) {
+        const q = await sb.from("play_log").select("title_id,user_id,created_at").order("created_at", { ascending: false }).range(i * 1e3, i * 1e3 + 999);
+        S.PL = S.PL.concat(q.data || []);
+        if (!q.data || q.data.length < 1e3) break;
+      }
+    } catch (e) {
+    }
     S.FIN = {};
     (fi.data || []).forEach((x) => S.FIN[x.title_id] = x);
     S.POUT = pa.data || [];
@@ -78,26 +87,17 @@ const ADMIN = (() => {
     });
     shell();
   }
-  const T9 = [["films", "Films", "Add, edit and hide films"], ["rows", "Home layout", "Rows and their order"], ["look", "Look & feel", "Name, logo and colors"], ["users", "Users", "Roles and blocking"], ["site", "Site rules", "Maintenance, profiles, previews"], ["ann", "Announcements", "Banner message for viewers"], ["stats", "Analytics", "Most watched titles"], ["team", "Admin team", "Who can open this panel"], ["backup", "Backup", "Download films and users"], ["pay", "Payments", "Revenue, buyers, payouts"], ["house", "House dashboard", "What the site earns"], ["people", "People", "Cast & crew directory: edit, merge duplicates"], ["houses", "Production houses", "Logos and info for production houses"], ["creators", "Creator Program", "Check roles, release film money"], ["profit", "Film profit", "Budget vs money made, per film (private)"], ["pics", "Picture check", "Tests every saved film picture"]];
-  function home() {
-    const day = 864e5, now = Date.now(), n = (a, f) => a.filter(f).length;
-    const st = [["Films", S.T.length], ["Accounts", S.U.length], ["New this week", n(S.U, (u) => now - new Date(u.created_at) < 7 * day)], ["Active today", n(S.U, (u) => u.last_seen && now - new Date(u.last_seen) < day)], ["Revenue GH\u20B5", Math.round(okP().reduce((s, p) => s + Number(p.amount), 0))]];
-    return '<div class="sts">'.concat(st.map((s) => '<div class="st"><b>'.concat(s[1], "</b>").concat(s[0], "</div>")).join(""), '</div><div class="hub">').concat(T9.map((t) => '<button class="ht" data-t="'.concat(t[0], '"><h3>').concat(t[1], "</h3><span>").concat(t[2], "</span></button>")).join(""), "</div>");
-  }
+
   function site() {
     const d = S.set;
     return '<form id="sf" class="panel"><h3>Site rules</h3><label class="chk"><input type="checkbox" name="herotr" '.concat(d.heroTr !== false ? "checked" : "", '> Play trailers without sound in the home banner</label><label class="chk"><input type="checkbox" name="maint" ').concat(d.maint ? "checked" : "", '> Maintenance mode (viewers see a "back soon" page, admins still get in)</label><label class="chk"><input type="checkbox" name="norate" ').concat(d.noRate ? "checked" : "", '> Turn off ratings everywhere</label><label class="chk"><input type="checkbox" name="nocr" ').concat(d.noCr ? "checked" : "", '> Turn off rating of cast performances</label><label class="chk"><input type="checkbox" name="nolb" ').concat(d.noLb ? "checked" : "", '> Hide the "Top Performances" board on Home</label><label class="chk"><input type="checkbox" name="nocom" ').concat(d.noCom ? "checked" : "", '> Turn off comments everywhere</label><label class="chk"><input type="checkbox" name="donate" ').concat(d.donate !== false ? "checked" : "", '> Show the green Donate button (turns donations on or off everywhere)</label><label>Smallest donation (GH\u20B5)<input type="number" name="donmin" min="1" max="1000" value="').concat(d.donMin || 5, '"></label><label>Production houses can upload films after they have this many films on the site<input type="number" name="housemin" min="1" max="100" value="').concat(d.houseMin || 3, '"></label><label>Verified badge: films a person must work on<input type="number" name="verfilms" min="1" max="100" value="').concat(d.verFilms || 5, '"></label><label>Verified badge: different production houses they must work with<input type="number" name="verhouses" min="1" max="100" value="').concat(d.verHouses || 5, '"></label><label>Profiles allowed per account<input type="number" name="maxp" min="1" max="10" value="').concat(d.maxp || 5, '"></label><h3 style="margin-top:1.2rem">Emails sent to members</h3><p style="color:var(--mute);font-size:.85rem;margin:0 0 .4rem">Sent from your Gmail. Switch any of them off to stop that email.</p><label class="chk"><input type="checkbox" name="em_purchase" ').concat(d.em_purchase !== false ? "checked" : "", '> Receipt when someone buys a film, donates or becomes an Executive Producer</label><label class="chk"><input type="checkbox" name="em_verified" ').concat(d.em_verified !== false ? "checked" : "", '> "You are verified" card when a person gets the gold badge</label><label class="chk"><input type="checkbox" name="em_credit" ').concat(d.em_credit !== false ? "checked" : "", '> "You have been added to a film" with the poster</label><label class="chk"><input type="checkbox" name="em_profile" ').concat(d.em_profile !== false ? "checked" : "", '> "Your profile was updated" when someone saves their profile</label>\n <div class="acts"><button class="btn">Save site rules</button></div>').concat(note(), '</form><div class="panel" id="elog"><h3>Recent emails</h3><p style="color:var(--mute)">Loading\u2026</p></div>');
   }
   function ann() {
     const d = S.set;
-    return '<form id="af" class="panel"><h3>Announcement banner</h3><label>Message shown at the top of the viewer site<input name="announce" maxlength="160" value="'.concat(esc(d.announce), '"></label><label class="chk"><input type="checkbox" name="on" ').concat(d.announceOn ? "checked" : "", '> Show the banner</label><div class="acts"><button class="btn">Save announcement</button></div>').concat(note(), "</form>");
-  }
-  function stats() {
-    const top = [...S.T].sort((a, b) => (S.V[b.id] || 0) - (S.V[a.id] || 0)).slice(0, 10), mx = Math.max(1, ...top.map((t) => S.V[t.id] || 0));
-    return '<div class="panel"><h3>Most watched titles</h3>'.concat(top.length ? top.map((t) => '<div class="bw"><span>'.concat(esc(t.title), '</span><i style="width:').concat((S.V[t.id] || 0) / mx * 100, '%"></i><b>').concat(S.V[t.id] || 0, "</b></div>")).join("") : "<p>No films yet.</p>", '<p style="color:var(--mute)">Counts are plays logged by viewers.</p></div>');
+    return '<form id="af" class="panel"><label>Message shown at the top of the viewer site<input name="announce" maxlength="160" value="'.concat(esc(d.announce), '"></label><label class="chk"><input type="checkbox" name="on" ').concat(d.announceOn ? "checked" : "", '> Show the banner</label><div class="acts"><button class="btn">Save announcement</button></div>').concat(note(), "</form>");
   }
   function backup() {
-    return '<div class="panel"><h3>Backup</h3><p style="color:var(--mute)">Download your data as spreadsheet files.</p><div class="acts"><button class="btn" data-exp="films">Download films</button><button class="btn ghost" data-exp="users">Download users</button></div></div>';
+    return '<div class="panel"><p style="color:var(--mute)">Download your data as spreadsheet files.</p><div class="acts"><button class="btn" data-exp="films">Download films</button><button class="btn ghost" data-exp="users">Download users</button></div></div>';
   }
   async function loadPriv() {
     window.PRIV = {};
@@ -145,7 +145,7 @@ const ADMIN = (() => {
     };
     const form = e ? '<div class="fov"><form id="pf" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit person" : "Add person", '</h3><button type="button" class="fclose" id="pcx" aria-label="Close">\xD7</button></div>\n <div style="display:flex;align-items:center;margin:.6rem 0"><div class="crp" style="width:90px;height:90px;margin-right:1rem;background-image:').concat(e.photo_url ? "url('".concat(esc(e.photo_url), "')") : "none", '">').concat(e.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/*"></div><small style="color:var(--mute)">Tap the circle to ').concat(e.photo_url ? "replace" : "add", ' the photo. It updates everywhere this person appears.</small></div><div class="fpk" id="fpk"></div>\n <label>Name<input name="name" required value="').concat(esc(e.name), '"></label><label>Label to tell people with the same name apart (optional)<input name="label" value="').concat(esc(e.label), '"></label><label>Creator login email (optional). When this person signs up or signs in with this email they get a creator account<input name="lemail" type="email" value="').concat(esc(e.id && window.PRIV[e.id] ? window.PRIV[e.id].link_email : ""), '"></label><label>About (public bio, optional)<textarea name="bio" rows="4" maxlength="1200">').concat(esc(e.bio || ""), '</textarea></label><div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" id="pcx2">Cancel</button></div>').concat(note(), "</form></div>") : "";
     const mgf = mg ? '<div class="fov"><div class="panel fwin"><div class="fhd"><h3>Merge \u201C'.concat(esc(mg.name), '\u201D</h3><button type="button" class="fclose" id="pmx" aria-label="Close">\xD7</button></div><p>Pick the person to keep. All of \u201C').concat(esc(mg.name), "\u201D's films and ratings move to them, then \u201C").concat(esc(mg.name), '\u201D is removed. This cannot be undone.</p><label>Keep this person<select id="pmk"><option value="">Choose\u2026</option>').concat(all.filter((p) => p.id != mg.id).map((p) => '<option value="'.concat(p.id, '">').concat(esc(p.name)).concat(p.label ? " (" + esc(p.label) + ")" : "", " \xB7 ").concat(filmsOf(p.id), " films</option>")).join(""), '</select></label><div class="acts"><button class="btn del" id="pmgo">Merge</button><button class="btn ghost" id="pmx2">Cancel</button></div>').concat(note(), "</div></div>") : "";
-    return form + mgf + claimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">People ('.concat(all.length, ')</h3><button class="btn" id="padd">+ Add person</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">A person gets the blue verified badge automatically after working on ').concat(S.set.verFilms || 5, " films with ").concat(S.set.verHouses || 5, ' different production houses (change these numbers in Site rules), or you can verify or remove it by hand. Everyone listed in Cast &amp; crew. Each person exists once, so their photo and ratings follow them across all films.</p><input id="pq" type="search" placeholder="Search people\u2026" autocomplete="off"><table id="pt"><tr><th></th><th>Name</th><th>Roles</th><th>Films</th><th></th></tr>').concat(all.map((p) => '<tr data-q="'.concat(esc(pnorm(p.name + " " + (p.label || ""))), '"><td><span class="crp" style="width:38px;height:38px;margin:0;display:inline-flex;font-size:1rem;background-image:').concat(p.photo_url ? "url('".concat(esc(p.photo_url), "')") : "none", '">').concat(p.photo_url ? "" : esc(p.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(p.name)).concat(vb(p.id)).concat(p.label ? '<br><small style="color:var(--mute)">'.concat(esc(p.label), "</small>") : "", "</td><td>").concat(esc(rolesOf(p.id)), '<br><small style="color:var(--mute)">').concat(window.VER[p.id] ? window.VER[p.id] == "admin" ? "Verified by admin" : "Verified automatically" : p.unverified ? "Badge removed by admin" : "Not verified", " \xB7 ").concat((window.PROG[p.id] || {}).films || 0, "/").concat(S.set.verFilms || 5, " films \xB7 ").concat((window.PROG[p.id] || {}).houses || 0, "/").concat(S.set.verHouses || 5, " houses</small>").concat(window.PRIV[p.id] && window.PRIV[p.id].user_id ? '<br><small style="color:var(--mute)">Creator \u2713 '.concat(esc(window.PRIV[p.id].user_email || ""), "</small>") : window.PRIV[p.id] && window.PRIV[p.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.PRIV[p.id].link_email), "</small>") : "", "</td><td>").concat(filmsOf(p.id), '</td><td><button class="btn ghost" data-pv="').concat(p.id, '">').concat(window.VER[p.id] ? "Remove badge" : "Verify", '</button> <button class="btn ghost" data-pe="').concat(p.id, '">Edit</button> <button class="btn ghost" data-pm="').concat(p.id, '">Merge\u2026</button> <button class="btn del" data-pd="').concat(p.id, '">Delete</button></td></tr>')).join(""), "</table></div>");
+    return form + mgf + claimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">People ('.concat(all.length, ')</h3><button class="btn" id="padd">Add person</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">A person gets the gold tick by themselves after working on ').concat(S.set.verFilms || 5, " films with ").concat(S.set.verHouses || 5, ' different production houses (change these numbers in Site rules), or you can verify or remove it by hand. Everyone listed in Cast &amp; crew. Each person exists once, so their photo and ratings follow them across all films.</p><input id="pq" type="search" placeholder="Search people\u2026" autocomplete="off"><table id="pt"><tr><th></th><th>Name</th><th>Roles</th><th>Films</th><th></th></tr>').concat(all.map((p) => '<tr data-q="'.concat(esc(pnorm(p.name + " " + (p.label || ""))), '"><td><span class="crp" style="width:38px;height:38px;margin:0;display:inline-flex;font-size:1rem;background-image:').concat(p.photo_url ? "url('".concat(esc(p.photo_url), "')") : "none", '">').concat(p.photo_url ? "" : esc(p.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(p.name)).concat(vb(p.id)).concat(p.label ? '<br><small style="color:var(--mute)">'.concat(esc(p.label), "</small>") : "", "</td><td>").concat(esc(rolesOf(p.id)), '<br><small style="color:var(--mute)">').concat(window.VER[p.id] ? window.VER[p.id] == "admin" ? "Verified by admin" : "Verified automatically" : p.unverified ? "Badge removed by admin" : "Not verified", " \xB7 ").concat((window.PROG[p.id] || {}).films || 0, "/").concat(S.set.verFilms || 5, " films \xB7 ").concat((window.PROG[p.id] || {}).houses || 0, "/").concat(S.set.verHouses || 5, " houses</small>").concat(window.PRIV[p.id] && window.PRIV[p.id].user_id ? '<br><small style="color:var(--mute)">Creator \u2713 '.concat(esc(window.PRIV[p.id].user_email || ""), "</small>") : window.PRIV[p.id] && window.PRIV[p.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.PRIV[p.id].link_email), "</small>") : "", "</td><td>").concat(filmsOf(p.id), '</td><td><button class="btn ghost" data-pv="').concat(p.id, '">').concat(window.VER[p.id] ? "Remove badge" : "Verify", '</button> <button class="btn ghost" data-pe="').concat(p.id, '">Edit</button> <button class="btn ghost" data-pm="').concat(p.id, '">Merge\u2026</button> <button class="btn del" data-pd="').concat(p.id, '">Delete</button></td></tr>')).join(""), "</table></div>");
   }
   function peopleBind() {
     const go = () => shell();
@@ -251,14 +251,285 @@ const ADMIN = (() => {
       done(r.error ? r.error.message : "Merged.");
     };
   }
+  /* ---------- plain-language admin: menu, overview, film form ---------- */
+  const NI = { home: '<path d="M4 11l8-7 8 7v8.200a.8.8 0 01-.8.8H15v-5.500H9V20H4.800a.8.8 0 01-.8-.8z"/>', films: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>', rows: '<path d="M4 6h16M4 12h16M4 18h10"/>', pics: '<rect x="3" y="4.500" width="18" height="15" rx="2"/><circle cx="8.500" cy="10" r="1.700"/><path d="M4 18l5.500-5 3.500 3 3-2.500 4.500 4"/>', stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', pay: '<rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/>', house: '<path d="M12 3v18M16.500 7.500c-.8-1.400-2.500-2-4.500-2-2.500 0-4.300 1.100-4.300 3 0 4.200 9 2.200 9 6.700 0 2-2 3.300-4.700 3.300-2.300 0-4.200-.9-5-2.500"/>', profit: '<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>', people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>', houses: '<path d="M4 20V8l8-4 8 4v12zM9 20v-5h6v5"/>', creators: '<path d="M12 3l2.600 5.600 6 .8-4.400 4.200 1.100 6L12 16.700 6.700 19.600l1.100-6L3.400 9.400l6-.8z"/>', users: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/>', team: '<path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/>', look: '<path d="M12 3.500a8.500 8.500 0 100 17c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800h2.200c1.700 0 2.800-1.300 2.800-3.300 0-4.800-3.800-8.700-8.500-8.700z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="11" r="1"/>', ann: '<path d="M4 10v4h3l7 4V6l-7 4zM17.500 9a4 4 0 010 6"/>', site: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', backup: '<path d="M12 4v11M7 10.500l5 5 5-5M4.500 20h15"/>', out: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>', eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
+  const ic = (k) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + NI[k] + "</svg>";
+  const MENU = [["", ["home", "Overview", "How the site is doing, and what needs you"]], ["Films", ["films", "All films", "Add a film, change its details, pictures and price"], ["rows", "Home page rows", "The rows of films on the home page and their order"], ["pics", "Picture check", "Finds pictures that do not load"]], ["Money", ["stats", "Views and money", "Views and payments across all films"], ["pay", "Payments", "Who paid, and sending money to film owners"], ["house", "What you earn", "The share ATMAX STUDIOS keeps"], ["profit", "Film profit", "What each film cost against what it made"]], ["People", ["people", "Cast and crew", "Photos, names and verified ticks"], ["houses", "Production houses", "Companies behind the films"], ["creators", "Creator Program", "Approve roles and release film money"], ["users", "Viewers", "Accounts on your site"], ["team", "Admin team", "Who can open this admin"]], ["Your site", ["look", "Look and feel", "Logo, colours and animations"], ["ann", "Announcement", "A message at the top of the site"], ["site", "Site rules", "Ratings, comments, donations and emails"], ["backup", "Backup", "Download your films and viewers"]]];
+  const tabOf = (k) => MENU.reduce((a, g) => a || g.slice(1).find((x) => x[0] === k), null);
+  const adTheme = () => {
+    const l = dkey("t", "dark") === "light";
+    document.documentElement.classList.toggle("adl", l);
+    document.documentElement.classList.add("adon");
+    document.querySelectorAll("[data-adl]").forEach((b) => {
+      b.setAttribute("aria-label", l ? "Switch to dark" : "Switch to light");
+      const s = b.querySelector("span");
+      if (s) s.textContent = l ? "Dark screen" : "Light screen";
+      b.onclick = () => {
+        dset("t", l ? "dark" : "light");
+        adTheme();
+      };
+    });
+  };
+  const toast = (m, bad) => {
+    document.querySelectorAll(".adt").forEach((x) => x.remove());
+    const d = document.createElement("div");
+    d.className = "adt" + (bad ? " bad" : "");
+    d.setAttribute("role", "status");
+    d.textContent = m;
+    ($("#adm") || document.body).appendChild(d);
+    setTimeout(() => d.remove(), bad ? 7e3 : 4e3);
+  };
+  const missing = (t) => [[!pick(t, "poster").src, "a poster", "pics"], [!t.video_url && !making(t), "the film video", "video"], [!t.trailer_url, "a trailer", "video"], [!(t.credits || []).length, "cast and crew", "cast"], [!t.age_rating, "an age rating", "about"], [!t.hook, "a short line for the banner", "about"], [!(t.stills || []).length, "stills", "pics"]].filter((x) => x[0]);
+  const openFilm = (id, tab) => {
+    try {
+      sessionStorage.setItem("atmax_edit", id + ":" + (tab || "about"));
+    } catch (e) {
+    }
+    navTo("/admin/films/");
+  };
+  function home() {
+    const C = S.CR || {}, L = [], n = (a) => (a || []).filter((x) => x.status === "pending").length, add = (tx, bt, at) => L.push(`<li><span>${tx}</span><button type="button" class="dbn" ${at}>${bt}</button></li>`), many = (k, a, b) => k + " " + (k === 1 ? a : b);
+    const r = n(C.roles), cl = n(window.CLAIMS), hc = n(window.HCLAIMS), hs = n(window.HSUB);
+    if (r) add(`<b>${many(r, "new role", "new roles")}</b> waiting for your yes`, "Check", 'data-t="creators"');
+    if (cl) add(`<b>${many(cl, "person says", "people say")}</b> a cast profile is theirs`, "Check", 'data-t="people"');
+    if (hc) add(`<b>${many(hc, "production house", "production houses")}</b> asking for access`, "Check", 'data-t="houses"');
+    if (hs) add(`<b>${many(hs, "film", "films")}</b> sent by production houses`, "Check", 'data-t="houses"');
+    S.T.filter((t) => t.status !== "draft").map((t) => [t, missing(t)]).filter((x) => x[1].length).slice(0, 6).forEach(([t, m]) => add(`<b>${esc(t.title)}</b> still needs ${esc(m.map((x) => x[1]).join(", ").replace(/, ([^,]*)$/, " and $1"))}`, "Add", `data-ef="${t.id}:${m[0][2]}"`));
+    const off = S.R.filter((x) => x.active === false).map((x) => x.name);
+    if (off.length) add(`<b>${esc(off.join(", "))}</b> ${off.length === 1 ? "row is" : "rows are"} hidden from viewers`, "Rows", 'data-t="rows"');
+    const go = [["new", "films", "Add a film"], ["films", "films", "Change a film"], ["pay", "pay", "See payments"], ["ann", "ann", "Write an announcement"], ["look", "look", "Change logo or colours"], ["people", "people", "Update cast photos"]];
+    return `<div class="dgo">${go.map((g) => `<button type="button" ${g[0] === "new" ? "data-nf" : `data-t="${g[0]}"`}>${ic(g[1])}<span>${g[2]}</span></button>`).join("")}</div>${L.length ? `<section class="dcd dtodo"><h4>Needs you</h4><ul>${L.join("")}</ul></section>` : ""}<div data-dall></div>`;
+  }
+  /* ---------- film form: one short page at a time ---------- */
+  const FT = [["about", "About"], ["video", "Video"], ["pics", "Pictures"], ["cast", "Cast"], ["price", "Price"], ["owner", "Owner"], ["more", "More"]], GEN = ["Horror", "Drama", "Comedy", "Action", "Romance", "Thriller", "Documentary", "Family"];
+  const SW = { poster: ["Poster", "The tall picture on the film cards.", "1000 \xD7 1500"], pc: ["Wide banner", "The big picture on laptops and TVs.", "1920 \xD7 1080"], phone: ["Phone banner", "The big picture on phones. If empty, the wide banner is used.", "1080 \xD7 1350"], head: ["Film page picture", "Only if you want a different picture on the film page.", "1280 \xD7 720"] };
+  const sw = (nm, on, l, h) => `<label class="swl"><input type="checkbox" name="${nm}" ${on ? "checked" : ""}><span><b>${l}</b>${h ? `<small>${h}</small>` : ""}</span></label>`;
+  const fld = (l, inp, h) => `<label class="fl"><b>${l}</b>${h ? `<small>${h}</small>` : ""}${inp}</label>`;
+  const fbtn = (nm, tx, acc, more) => `<label class="dbn fpk">${tx}<input type="file" name="${nm}" accept="${acc}" ${more || ""}></label>`;
+  const DRV = `<details class="hlp"><summary>How to get a Google Drive link</summary><ol><li>Open the file in Google Drive and tap <b>Share</b>.</li><li>Under General access choose <b>Anyone with the link</b>.</li><li>Tap <b>Copy link</b> and paste it here.</li></ol></details>`;
+  function filmForm(e, opts) {
+    const v = (x) => esc(x == null ? "" : x), stv = e.in_production ? "making" : e.status === "draft" || e.status === "soon" ? e.status : "published", AG = ["All ages", "7+", "12+", "16+", "18+"];
+    const pz = ([k, , ar, , un, fn]) => `<section class="pz" data-k="${k}"><h4>${SW[k][0]}</h4><p>${SW[k][1]} Best size ${SW[k][2]}.</p><div class="fp" data-slot="${k}" style="aspect-ratio:${ar.replace(":", "/")};max-width:${k === "phone" ? 200 : k === "poster" ? 170 : 360}px"><i></i><span class="pze">${ic("pics")}Add a picture</span></div><small class="pzf">Tap the most important spot, like a face. It will never be cut off.</small><div class="pza">${fbtn(fn, "Choose picture", "image/*")}<button type="button" class="dbn" data-lk>Use a link</button><button type="button" class="dbn quiet" data-rm>Remove</button></div><div class="pzl" hidden><input name="${un}" value="${v(e[un])}" placeholder="Paste the picture link" aria-label="${SW[k][0]} link" inputmode="url"></div><input type="hidden" name="fx_${k}" value="${v(((e.focus || {})[k] || [50, 50]).join(" "))}"></section>`;
+    const P = {
+      about: `${fld("Film title", `<input name="title" value="${v(e.title)}" autocomplete="off">`)}<div class="f2">${fld("Year", `<input name="year" type="number" inputmode="numeric" value="${v(e.year)}">`)}${fld("Age", `<select name="age_rating"><option value="">Not shown</option>${AG.map((x) => `<option ${e.age_rating === x ? "selected" : ""}>${x}</option>`).join("")}</select>`)}</div>
+${fld("Genre", `<input name="genre" value="${v(e.genre)}" placeholder="Tap below or type">`)}<div class="gch">${GEN.map((g) => `<button type="button" data-g="${g}">${g}</button>`).join("")}</div>
+${fld("What is it about?", `<textarea name="description" rows="4">${v(e.description)}</textarea>`, "Two or three sentences. People see this first.")}
+${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v(e.hook)}" placeholder="They should have stayed home">`, "Optional, up to 60 letters.")}
+<fieldset class="rds"><legend>Who can see it?</legend>${[["published", "Everyone", "People can watch it now."], ["soon", "Coming soon", "Finished, waiting for its date."], ["making", "In the making", "Still being funded or filmed."], ["draft", "Only you", "Hidden until you are ready."]].map((o) => `<label><input type="radio" name="status" value="${o[0]}" ${stv === o[0] ? "checked" : ""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")}</fieldset>
+<div data-if="published soon">${fld("Release date and time", `<input type="datetime-local" name="publish_at" value="${e.publish_at ? v(String(e.publish_at).slice(0, 16)) : ""}">`, "Optional, Ghana time. The film opens by itself at that time.")}</div>`,
+      video: `<section class="fs"><h4>The film</h4><div class="seg"><label><input type="radio" name="source" value="link" checked><span>Use a link</span></label><label><input type="radio" name="source" value="upload"><span>Upload a file</span></label></div><div id="vl">${fld("Film link", `<input name="video_url" value="${v(e.video_url)}" placeholder="Paste the link here" inputmode="url">`, "From Google Drive, YouTube or Vimeo. Best for full films.")}${DRV}</div><div id="vf" style="display:none"><p class="dh0">Good for short films. Very big files may be refused, so use a link for those.</p>${fbtn("video_file", "Choose the film", "video/*")}</div></section>
+<section class="fs"><h4>The trailer</h4><p class="dh0">Upload it as a file and it also plays in the banner on the home page. A link only plays when people tap Trailer.</p><div class="pza">${fbtn("trailer_file", "Upload a trailer", "video/*")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.trailer_url ? "" : "hidden"}><input name="trailer_url" value="${v(e.trailer_url)}" placeholder="Paste the trailer link" aria-label="Trailer link" inputmode="url"></div></section>
+<section class="fs"><h4>Subtitles</h4><p class="dh0">Optional. They work with uploaded films, not YouTube or Drive links.</p><div class="pza">${fbtn("subtitles_file", "Choose subtitles file", ".vtt,.srt,text/vtt")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.subtitles_url ? "" : "hidden"}><input name="subtitles_url" value="${v(e.subtitles_url)}" placeholder="Paste the subtitles link" aria-label="Subtitles link" inputmode="url"></div></section>`,
+      pics: `<section class="pz wide" id="stz"><h4>Stills</h4><p>Photos from the film. They show on the film page, where people can tap to see them big. Choose as many as you like.</p><div class="stl" id="stl"></div><input type="hidden" name="stills_json" value="${v(JSON.stringify(e.stills || []))}"><div class="pza">${fbtn("stills_file", "Add stills", "image/*", "multiple")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" hidden><div class="lka"><input id="stu" placeholder="Paste the picture link" aria-label="Still picture link" inputmode="url"><button type="button" class="dbn" id="stadd">Add</button></div></div></section>
+<div class="pzg">${SLOTS.map(pz).join("")}<section class="pz" data-k="title"><h4>Title picture</h4><p>Your film's name as artwork. Use a PNG with a see-through background. It replaces the plain letters.</p><div class="tpv" id="tpv"></div><div class="pza">${fbtn("title_file", "Choose PNG", "image/png,image/webp")}<button type="button" class="dbn" data-lk>Use a link</button><button type="button" class="dbn quiet" data-rm>Remove</button></div><div class="pzl" hidden><input name="title_img" value="${v(e.title_img)}" placeholder="Paste the picture link" aria-label="Title picture link" inputmode="url"></div></section></div>
+<section class="fs"><h4>How the banner will look</h4><div class="seg"><label><input type="radio" name="_pw" value="pc" checked><span>Laptop</span></label><label><input type="radio" name="_pw" value="ph"><span>Phone</span></label></div><div id="pv"></div></section>`,
+      cast: crewEditor(e) + houseEditor(e),
+      price: `${poEditor(e)}<section class="fs"><h4>Donations</h4>${sw("donate_on", e.donate_on !== false, "Show the Donate button on this film")}</section><section class="fs" data-if="making"><h4>Raising money for this film</h4>${fld("Goal in GH\u20B5", `<input type="number" name="fund_goal" min="0" step="1" inputmode="numeric" value="${v(e.fund_goal || "")}">`, "Viewers see a bar filling up.")}<div class="f2">${fld("Executive Producer places", `<input type="number" name="ep_slots" min="0" max="100" inputmode="numeric" value="${v(e.ep_slots || 0)}">`)}${fld("Price of one place (GH\u20B5)", `<input type="number" name="ep_price" min="1" step="1" inputmode="numeric" value="${v(e.ep_price || "")}">`)}</div></section>`,
+      owner: finEditor(e),
+      more: `${fld("Row on the home page", `<select name="row_id"><option value="">None</option>${opts}</select>`)}${sw("featured", e.featured, "Show in the big banner at the top of the home page")}${sw("allow_rate", e.allow_rate !== false, "Let people rate it")}${sw("allow_comment", e.allow_comment !== false, "Let people comment")}
+<section class="fs"><h4>Help Google find it</h4>${fld("The longer story", `<textarea name="synopsis" rows="5" maxlength="4000">${v(e.synopsis)}</textarea>`, "Optional. No need to give away the ending.")}${fld("Behind the film", `<textarea name="behind" rows="4" maxlength="4000">${v(e.behind)}</textarea>`, "Optional. Where it was filmed, languages spoken, awards.")}</section>
+<section class="fs"><h4>Part of a series?</h4><div class="f2">${fld("Series name", `<input name="series_name" value="${v(e.series_name)}">`, "Spell it the same way on every episode.")}${fld("Episode number", `<input name="episode_no" type="number" min="1" inputmode="numeric" value="${v(e.episode_no)}">`)}</div></section>`
+    };
+    return `<div class="fov"><form id="f" class="fwin2" novalidate><div class="ffh"><button type="button" class="dib" id="cancel" aria-label="Close without saving">${dIC.back}</button><h3>${e.id ? esc(e.title) : "New film"}</h3></div><div class="fft" role="tablist">${FT.map((t) => `<button type="button" role="tab" id="ft-${t[0]}" data-ft="${t[0]}" aria-controls="fp-${t[0]}">${t[1]}</button>`).join("")}</div><div class="ffb">${FT.map((t) => `<div class="ffp" role="tabpanel" id="fp-${t[0]}" aria-labelledby="ft-${t[0]}" hidden>${P[t[0]]}</div>`).join("")}</div><div class="ffs"><div class="ok" role="status"></div><button type="button" class="dbn" id="fnext">Next</button><button class="dbn pri">${e.id ? "Save" : "Save film"}</button></div></form></div>`;
+  }
+  function formUI(f, pv) {
+    const q = (s) => f.querySelector(s), el = f.elements, fire = () => f.dispatchEvent(new Event("input", { bubbles: true }));
+    const tab = f.__tab = (k) => {
+      S.ftab = k;
+      f.querySelectorAll(".ffp").forEach((p) => p.hidden = p.id !== "fp-" + k);
+      f.querySelectorAll("[data-ft]").forEach((b) => {
+        b.setAttribute("aria-selected", b.dataset.ft === k);
+        if (b.dataset.ft === k) b.parentNode.scrollLeft = b.offsetLeft - 60;
+      });
+      f.parentNode.scrollTop = 0;
+      q("#fnext").hidden = k === FT[FT.length - 1][0];
+    };
+    f.querySelectorAll("[data-ft]").forEach((b) => b.onclick = () => tab(b.dataset.ft));
+    q("#fnext").onclick = () => tab(FT[FT.findIndex((x) => x[0] === S.ftab) + 1][0]);
+    tab(FT.some((x) => x[0] === S.ftab) ? S.ftab : "about");
+    /* fields that only matter for some choices */
+    const show = () => {
+      f.querySelectorAll("[data-if]").forEach((x) => x.hidden = !x.dataset.if.split(" ").includes(el.status.value));
+      const g = el.genre.value.toLowerCase().split(/[,/|]/).map((x) => x.trim());
+      f.querySelectorAll("[data-g]").forEach((b) => b.setAttribute("aria-pressed", g.includes(b.dataset.g.toLowerCase())));
+      if (el.fin_type) ["fin_net", "fin_bank"].forEach((n, i) => {
+        const l = el[n] && el[n].closest("label");
+        if (l) l.style.display = (el.fin_type.value === "bank") === !!i ? "" : "none";
+      });
+      f.querySelectorAll(".pz[data-k]").forEach((z) => {
+        const k = z.dataset.k, d = SLOTS.find((x) => x[0] === k), fl = el[d ? d[5] : "title_file"].files[0], u = el[d ? d[4] : "title_img"].value.trim(), has = !!(fl || u);
+        z.classList.toggle("has", has);
+        z.classList.toggle("newp", !!fl);
+        z.querySelector(".fpk").firstChild.textContent = has ? k === "title" ? "Change PNG" : "Change picture" : k === "title" ? "Choose PNG" : "Choose picture";
+        if (k === "title") {
+          const key = fl ? fl.name + fl.size : u;
+          if (z.__k !== key) {
+            z.__k = key;
+            q("#tpv").innerHTML = has ? "<img alt=''>" : "";
+            if (has) q("#tpv img").src = fl ? URL.createObjectURL(fl) : dimg(u);
+          }
+        }
+      });
+    };
+    f.addEventListener("input", show);
+    f.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => {
+      const a = el.genre.value.split(/[,/|]/).map((x) => x.trim()).filter(Boolean), i = a.findIndex((x) => x.toLowerCase() === b.dataset.g.toLowerCase());
+      i > -1 ? a.splice(i, 1) : a.push(b.dataset.g);
+      el.genre.value = a.join(", ");
+      fire();
+    });
+    f.querySelectorAll("[data-lk]").forEach((b) => b.onclick = () => {
+      const l = b.closest("section").querySelector(".pzl");
+      l.hidden = !l.hidden;
+      if (!l.hidden) l.querySelector("input").focus();
+    });
+    f.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => {
+      const k = b.closest(".pz").dataset.k, d = SLOTS.find((x) => x[0] === k);
+      el[d ? d[5] : "title_file"].value = "";
+      el[d ? d[4] : "title_img"].value = "";
+      fire();
+    });
+    f.querySelectorAll(".fp").forEach((p) => p.addEventListener("click", (ev) => {
+      if (!p.closest(".pz").classList.contains("has")) {
+        ev.stopImmediatePropagation();
+        p.closest(".pz").querySelector("input[type=file]").click();
+      }
+    }, true));
+    /* stills go up as soon as they are chosen, and are kept when Save is pressed */
+    let st = JSON.parse(el.stills_json.value || "[]"), busy = 0;
+    const box = q("#stl"), draws = () => {
+      el.stills_json.value = JSON.stringify(st);
+      box.innerHTML = st.map((u, i) => `<figure><img src="${esc(dimg(u))}" alt="Still ${i + 1}" loading="lazy"><div>${i ? `<button type="button" data-sf="${i}">Make first</button>` : "<span>First</span>"}<button type="button" data-sb="${i}">Use as banner</button><button type="button" class="q" data-sx="${i}">Remove</button></div></figure>`).join("") + (busy ? `<figure class="up"><span>Adding ${busy}\u2026</span></figure>` : "");
+    };
+    box.onclick = (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      const d = b.dataset;
+      if (d.sx) st.splice(+d.sx, 1);
+      else if (d.sf) st.unshift(st.splice(+d.sf, 1)[0]);
+      else if (d.sb) {
+        el.banner_pc.value = st[+d.sb];
+        el.banner_pc_file.value = "";
+        el.fx_pc.value = "50 50";
+        toast("This still is now the wide banner. Press Save to keep it.");
+      }
+      draws();
+      fire();
+    };
+    el.stills_file.onchange = async () => {
+      const L = [...el.stills_file.files];
+      el.stills_file.value = "";
+      busy += L.length;
+      draws();
+      let bad = 0;
+      for (const x of L) {
+        try {
+          st.push(await upload(x, "stills"));
+        } catch (err) {
+          bad++;
+        }
+        busy--;
+        draws();
+      }
+      fire();
+      toast(bad ? bad + (bad === 1 ? " picture" : " pictures") + " could not be added. Check your internet and try again." : (L.length === 1 ? "Still added." : L.length + " stills added.") + " Press Save to keep " + (L.length === 1 ? "it." : "them."), bad);
+    };
+    q("#stadd").onclick = () => {
+      const u = q("#stu").value.trim();
+      if (!/^https?:\/\//i.test(u)) return toast("That is not a web link. It should start with https://", 1);
+      st.push(dimg(u));
+      q("#stu").value = "";
+      draws();
+      fire();
+    };
+    f.__busy = () => busy;
+    draws();
+    show();
+    f.dirty = 0;
+    f.addEventListener("input", (ev) => {
+      if (ev.isTrusted || ev.target === f) f.dirty = 1;
+    });
+  }
+  /* older screens: tables become cards on a phone, file boxes become buttons, long forms fold */
+  function nice(root) {
+    root.querySelectorAll("table").forEach((t) => {
+      if (t.closest(".dsh,.dcd")) return;
+      const h = [...t.querySelectorAll("tr:first-child th")].map((x) => x.textContent.trim());
+      if (h.length < 3) return;
+      t.classList.add("tcd");
+      t.querySelectorAll("tr").forEach((r) => [...r.children].forEach((c, i) => {
+        if (c.tagName === "TD" && h[i]) c.dataset.l = h[i];
+      }));
+    });
+    root.querySelectorAll("input[type=file]").forEach((i) => {
+      if (i.classList.contains("crf") || i.closest(".fpk")) return;
+      const w = document.createElement("span"), n = document.createElement("small");
+      w.className = "dbn fpk";
+      w.textContent = "Choose file";
+      n.className = "fnm";
+      i.before(w);
+      w.appendChild(i);
+      w.after(n);
+      const l = w.closest("label");
+      if (l && l.firstChild.nodeType === 3) l.firstChild.textContent = l.firstChild.textContent.replace(/^\u2026or upload/, "Or upload");
+    });
+    root.addEventListener("change", (e) => {
+      const i = e.target;
+      if (i.type !== "file") return;
+      const n = i.closest(".fpk") && i.closest(".fpk").parentNode.querySelector(".fnm");
+      if (n) n.textContent = i.files[0] ? i.files[0].name : "";
+      else if (i.closest(".fpk") && i.files[0] && !i.closest(".pz")) i.closest(".fpk").firstChild.textContent = i.files[0].name;
+    });
+    root.querySelectorAll("#lf,#sf").forEach((f) => {
+      const kids = [...f.children], heads = kids.filter((k) => k.tagName === "H3");
+      if (heads.length < 2) return;
+      let cur = null;
+      kids.forEach((k, i) => {
+        if (k.tagName === "H3") {
+          cur = document.createElement("details");
+          cur.className = "fold";
+          if (k === heads[0]) cur.open = true;
+          k.before(cur);
+          const s = document.createElement("summary");
+          s.textContent = k === heads[0] ? f.id === "lf" ? "Ready-made themes" : "Viewing and ratings" : k.textContent;
+          cur.appendChild(s);
+          k.remove();
+        } else if (k.classList.contains("lpwrap") || k.querySelector("button:not([type=button])") || k.classList.contains("ok") || k.id === "elog") {
+          cur = null;
+        } else if (cur) cur.appendChild(k);
+      });
+    });
+  }
   function shell() {
-    const cur = T9.find((t) => t[0] == S.tab);
-    app.innerHTML = '<div id="adm"><header><b>'.concat(esc(S.set.brand || "Admin"), " admin").concat(cur ? ": " + cur[1] : "", '<small style="font-weight:400;opacity:.6;margin-left:.5rem">v').concat(window.ATMAX_V || "?", "</small></b>").concat(cur ? '<button class="btn ghost" data-t="home">Dashboard</button>' : "", '<button class="btn ghost" id="vs">View site</button><button class="btn ghost" id="out">Sign out</button></header><main id="pane"></main></div>');
+    let de = null;
+    if (S.tab === "films" || !tabOf(S.tab)) try {
+      de = sessionStorage.getItem("atmax_edit");
+      if (de && S.tab === "films") sessionStorage.removeItem("atmax_edit");
+    } catch (e) {
+    }
+    if (de && S.tab === "films") {
+      const [i, k] = de.split(":");
+      S.edit = S.T.find((t) => t.id == i) || null;
+      S.fopen = true;
+      S.ftab = k;
+    }
+    const k0 = tabOf(S.tab) ? S.tab : "home", cur = tabOf(k0), im = S.set.logo ? `<img src="${esc(dimg(S.set.logo))}" alt="">` : "";
+    app.innerHTML = `<div id="adm" class="ax"><aside class="axs"><div class="axb">${im}<b>${esc(S.set.brand || "Admin")}<small>Admin</small></b></div><nav aria-label="Admin menu">${MENU.map((g) => (g[0] ? `<h6>${g[0]}</h6>` : "") + g.slice(1).map((x) => `<button type="button" data-t="${x[0]}" ${x[0] === k0 ? 'aria-current="page"' : ""}>${ic(x[0])}${x[1]}</button>`).join("")).join("")}</nav><div class="axf"><button type="button" id="vs">${ic("eye")}See the site</button><button type="button" data-adl>${dIC.sun}<span></span></button><button type="button" id="out">${ic("out")}Sign out</button></div></aside><div class="axv"></div><div class="axm"><div class="axh"><button type="button" class="dib axo" aria-label="Open the menu" aria-expanded="false">${ic("menu")}</button><div><h1>${cur[1]}</h1><p>${cur[2]}</p></div></div><main id="pane" class="p-${k0}"></main></div></div>`;
     const U = users().split('<div class="panel scroll">'), P = { home, films, rows, pay: payTab, house: houseTab, people: peopleTab, profit: profitTab, creators: creatorsTab, houses: housesTab, look, users: () => '<div class="panel scroll">' + U[1], team: () => U[0], site, ann, stats, backup, pics };
-    $("#pane").innerHTML = (P[S.tab] || home)();
+    $("#pane").innerHTML = (P[k0] || home)();
+    const A = $("#adm"), menu = (on) => {
+      A.classList.toggle("mo", on);
+      A.querySelector(".axo").setAttribute("aria-expanded", on);
+    };
+    A.querySelector(".axo").onclick = () => menu(!A.classList.contains("mo"));
+    A.querySelector(".axv").onclick = () => menu(false);
+    A.onkeydown = (e) => {
+      if (e.key === "Escape") menu(false);
+    };
+    nice($("#pane"));
     document.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
       const k = b.dataset.t;
-      if (k === S.tab) {
+      if (k === k0) {
         S.edit = null;
         S.fopen = false;
         S.pedit = null;
@@ -268,6 +539,8 @@ const ADMIN = (() => {
       }
       navTo(k === "home" ? "/admin/" : "/admin/" + (TABDIR[k] || k) + "/");
     });
+    document.querySelectorAll("[data-ef]").forEach((b) => b.onclick = () => openFilm(...b.dataset.ef.split(":")));
+    document.querySelectorAll("[data-nf]").forEach((b) => b.onclick = () => openFilm("new"));
     $("#out").onclick = out;
     $("#vs").onclick = () => {
       try {
@@ -277,12 +550,16 @@ const ADMIN = (() => {
       }
       navTo("/profiles/");
     };
+    adTheme();
+    const da = document.querySelector("[data-dall]");
+    if (da) dashMount(da, 0);
     bind();
+    if (S.msg) toast(S.msg);
   }
   const note = () => '<div class="ok" role="status">'.concat(esc(S.msg), "</div>");
   const PSL = [["title_img", "Title picture"], ["poster_url", "Tile poster"], ["banner_pc", "PC banner"], ["banner_phone", "Phone banner"], ["header_img", "Details header"]];
   function pics() {
-    return '<div class="panel"><h3>Picture check</h3><p style="color:var(--mute);margin:0 0 .6rem">Loads every picture saved on your films, exactly as viewers\' browsers do, and tells you which ones fail and why.</p><div class="acts"><button class="btn" id="pcheck">Check all pictures</button></div><div id="pcres" style="margin-top:1rem"></div></div>';
+    return '<div class="panel"><p style="color:var(--mute);margin:0 0 .6rem">Loads every picture saved on your films, exactly as viewers\' browsers do, and tells you which ones fail and why.</p><div class="acts"><button class="btn" id="pcheck">Check all pictures</button></div><div id="pcres" style="margin-top:1rem"></div></div>';
   }
   function whyFail(u) {
     if (!/^https?:\/\//i.test(u)) return "Not a web link. It must start with https://";
@@ -371,7 +648,7 @@ const ADMIN = (() => {
   const NETS = [["MTN", "MTN MoMo"], ["VOD", "Telecel Cash"], ["ATL", "AirtelTigo Money"]];
   const finEditor = (e) => {
     const f = (S.FIN || {})[e.id] || {}, ty = f.payee_type || "mobile_money";
-    return '<fieldset class="slot"><legend>Money: house cut and payout details</legend><p style="color:var(--mute);margin:0 0 .5rem;font-size:.85rem">The house cut is the percentage of every payment that ATMAX STUDIOS keeps. The rest is owed to the film owner and is sent from the Payments tab. These details are private to admins.'.concat(S.FINOK ? "" : " (Run 3_payouts_setup.sql first.)", '</p><label>House cut % of each payment<input name="fin_pct" type="number" min="0" max="100" step="0.5" value="').concat(f.house_pct != null ? f.house_pct : 20, '"></label><label>Owner\'s name (as registered on the account)<input name="fin_name" value="').concat(esc(f.payee_name), '"></label><label>Pay the owner by<select name="fin_type"><option value="mobile_money" ').concat(ty == "mobile_money" ? "selected" : "", '>Mobile Money</option><option value="bank" ').concat(ty == "bank" ? "selected" : "", '>Bank account</option></select></label><label>Mobile Money network (if Mobile Money)<select name="fin_net"><option value="">Choose\u2026</option>').concat(NETS.map(([c, l]) => '<option value="'.concat(c, '" ').concat(f.payee_network == c ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label><label>Mobile Money number or bank account number<input name="fin_acct" inputmode="numeric" value="').concat(esc(f.payee_account), '"></label><label>Paystack bank code (bank accounts only)<input name="fin_bank" value="').concat(esc(f.payee_bank_code), '" placeholder="e.g. 030100"></label></fieldset>');
+    return '<fieldset class="slot"><legend>Paying the film owner</legend><p style="color:var(--mute);margin:0 0 .5rem;font-size:.85rem">ATMAX STUDIOS keeps a share of every payment. The rest goes to the film owner, sent from Payments. Only admins see this.'.concat(S.FINOK ? "" : " (Payouts are not set up yet.)", '</p><label>Your share (%)<input name="fin_pct" type="number" min="0" max="100" step="0.5" value="').concat(f.house_pct != null ? f.house_pct : 20, '"></label><label>Owner\'s name, as on the account<input name="fin_name" value="').concat(esc(f.payee_name), '"></label><label>Pay the owner by<select name="fin_type"><option value="mobile_money" ').concat(ty == "mobile_money" ? "selected" : "", '>Mobile Money</option><option value="bank" ').concat(ty == "bank" ? "selected" : "", '>Bank account</option></select></label><label>Mobile Money network<select name="fin_net"><option value="">Choose\u2026</option>').concat(NETS.map(([c, l]) => '<option value="'.concat(c, '" ').concat(f.payee_network == c ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label><label>Mobile Money number or bank account number<input name="fin_acct" inputmode="numeric" value="').concat(esc(f.payee_account), '"></label><label>Paystack bank code<input name="fin_bank" value="').concat(esc(f.payee_bank_code), '" placeholder="e.g. 030100"></label></fieldset>');
   };
   const crewRow = (c) => '<div class="crw" data-pid="'.concat(c.pid || "", '"><div class="crp" style="background-image:').concat(c.p ? "url('".concat(esc(c.p), "')") : "none", '">').concat(c.p ? "" : "+", '<input type="file" accept="image/*" class="crf" title="Photo"></div><div class="crb"><input class="crn" placeholder="Start typing a name\u2026" autocomplete="off" value="').concat(esc(c.n), '"').concat(c.pid ? " readonly" : "", '><div class="sug" style="display:none"></div><div class="crm"></div><input class="crl" placeholder="Short label to tell them apart (e.g. born 1990, from Kumasi)" style="display:none" value="').concat(esc(c.l), '"><select class="crr"><option value="">Choose a role\u2026</option>').concat(ROLE_OPTS, '<option value="__other">Other (type your own)\u2026</option></select><input class="cro" placeholder="Type the role" style="display:none" value=""><input type="hidden" class="crph" value="').concat(esc(c.p), '"><input type="hidden" class="crrv" value="').concat(esc(c.r), '"></div><button type="button" class="btn del crx" title="Remove">\xD7</button></div>');
   const houseEditor = (e) => {
@@ -391,10 +668,10 @@ const ADMIN = (() => {
     window.TH[tid] = ids;
     return null;
   }
-  const crewEditor = (e) => '<fieldset class="slot"><legend>Cast &amp; crew</legend><div class="hint">Type a name. If the person already exists you can pick them, so they keep one photo and one rating across all films. A new person gets a photo (optional), a name and a role.</div><div id="crew">'.concat((Array.isArray(e.credits) ? e.credits : []).map((x) => {
+  const crewEditor = (e) => '<fieldset class="slot"><legend>Cast &amp; crew</legend><div class="hint">Type a name. If they are already on the site, tap them in the list so their photo and tick come along.</div><div id="crew">'.concat((Array.isArray(e.credits) ? e.credits : []).map((x) => {
     const p = x && x.pid ? pOf(x.pid) : null;
     return p ? crewRow({ pid: p.id, n: p.name, l: p.label || "", p: p.photo_url || "", r: x.r || "" }) : x && x.n ? crewRow({ n: x.n, p: x.p || "", r: x.r || "" }) : "";
-  }).join(""), '</div><div class="acts"><button type="button" class="btn ghost" id="cradd">+ Add person</button></div></fieldset>');
+  }).join(""), '</div><div class="acts"><button type="button" class="btn ghost" id="cradd">Add a person</button></div></fieldset>');
   const filmsOf = (pid) => S.T.filter((t) => Array.isArray(t.credits) && t.credits.some((x) => x && +x.pid === +pid)).length;
   function crewBind(f) {
     const box = f.querySelector("#crew");
@@ -547,7 +824,7 @@ const ADMIN = (() => {
     }
     return out2;
   }
-  const poEditor = (e) => '<fieldset class="slot"><legend>Price options (pay per view)</legend><p style="color:var(--mute);margin:0 0 .5rem;font-size:.85rem">Leave empty for a free film (viewers only need to sign in). Add one or more options, for example 1 week GH\u20B55 and 1 month GH\u20B510. Viewers choose one when they pay.</p><div id="po">'.concat((S.PO[e.id] || []).map(porow).join(""), '</div><div class="acts" style="margin-top:.4rem"><button type="button" class="btn ghost" id="poadd">+ Add price option</button></div></fieldset>');
+  const poEditor = (e) => '<fieldset class="slot"><legend>Price</legend><p style="color:var(--mute);margin:0 0 .5rem;font-size:.85rem">For example: 1 week for GH\u20B53, 1 month for GH\u20B55. Viewers pick one. No price means the film is free.</p><div id="po">'.concat((S.PO[e.id] || []).map(porow).join(""), '</div><div class="acts" style="margin-top:.4rem"><button type="button" class="btn ghost" id="poadd">Add a price</button></div></fieldset>');
   const priceSum = (id) => {
     const o = (S.PO[id] || []).filter((x) => +x.price > 0);
     return o.length ? "from " + gh2(Math.min.apply(null, o.map((x) => +x.price))) + " \xB7 " + o.length + (o.length > 1 ? " options" : " option") : "Free";
@@ -567,14 +844,15 @@ const ADMIN = (() => {
   }
   function films() {
     const e = S.edit || {}, opts = S.R.map((r) => '<option value="'.concat(r.id, '" ').concat(e.row_id == r.id ? "selected" : "", ">").concat(esc(r.name), "</option>")).join("");
-    const AG = ["All ages", "7+", "12+", "16+", "18+"], form = '<div class="fov"><form id="f" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit film" : "Add film", '</h3><button type="button" class="fclose" id="cancel" aria-label="Close">\xD7</button></div>\n <label>Title<input name="title" required value="').concat(esc(e.title), '"></label><label>Year<input name="year" type="number" value="').concat(esc(e.year), '"></label><label>Genre<input name="genre" value="').concat(esc(e.genre), '"></label><label>Age (shown next to the year)<select name="age_rating"><option value="">Not shown</option>').concat(AG.map((x) => '<option '.concat(e.age_rating === x ? "selected" : "", ">").concat(x, "</option>")).join(""), '</select></label><label>Short line for the banner (optional, up to 60 letters, for example: They should have stayed home)<input name="hook" maxlength="60" value="').concat(esc(e.hook || ""), '"></label><label>Series name (optional, same spelling on every episode)<input name="series_name" value="').concat(esc(e.series_name), '"></label><label>Episode number (optional)<input name="episode_no" type="number" min="1" value="').concat(esc(e.episode_no), '"></label><label>Subtitles link (.vtt or .srt, optional; uploaded films only)<input name="subtitles_url" value="').concat(esc(e.subtitles_url), '"></label><label>\u2026or upload a subtitles file<input type="file" name="subtitles_file" accept=".vtt,.srt,text/vtt"></label>\n <fieldset class="slot"><legend>Donations</legend><label class="chk"><input type="checkbox" name="donate_on" ').concat(e.donate_on !== false ? "checked" : "", '> Show the Donate button for this film</label><p style="color:var(--mute);margin:.6rem 0;font-size:.85rem">The next three are for films with the status <b>In the making</b>.</p><label>Funding goal in GH\u20B5 (shows a progress bar)<input type="number" name="fund_goal" min="0" step="1" value="').concat(e.fund_goal || "", '"></label><label>Executive Producer spots people can buy (0 = none)<input type="number" name="ep_slots" min="0" max="100" value="').concat(e.ep_slots || 0, '"></label><label>Price of one Executive Producer spot (GH\u20B5)<input type="number" name="ep_price" min="1" step="1" value="').concat(e.ep_price || "", '"></label></fieldset>\n <label>Description (short, shown on the film card)<textarea name="description" rows="3">').concat(esc(e.description), '</textarea></label><label>Synopsis (longer story summary, helps Google; no spoilers needed)<textarea name="synopsis" rows="5" maxlength="4000">').concat(esc(e.synopsis || ""), '</textarea></label><label>Behind the film (how it was made, locations, languages spoken, awards; helps Google)<textarea name="behind" rows="4" maxlength="4000">').concat(esc(e.behind || ""), "</textarea></label>\n ").concat('<fieldset class="slot"><legend>Title picture (optional)</legend><p style="color:var(--mute);margin:0 0 .6rem;font-size:.85rem">A PNG of the film\'s title with a see-through background, light letters, about 1200 pixels wide. It replaces the written title on the banner and the film page. Leave it empty to use normal letters.</p><label>Upload a PNG<input type="file" name="title_file" accept="image/png,image/webp"></label><label>\u2026or paste a picture link (clear this to go back to normal letters)<input name="title_img" value="'.concat(esc(e.title_img || ""), '"></label></fieldset>\n ')).concat(SLOTS.map(([k, l, ar, sz, un, fn]) => '<fieldset class="slot"><legend>'.concat(l, " \xB7 ").concat(ar, " (").concat(sz, ')</legend><label>Paste a picture link<input name="').concat(un, '" value="').concat(esc(e[un]), '"></label><label>\u2026or upload a picture file (saved inside your Supabase storage)<input type="file" name="').concat(fn, '" accept="image/*"></label>').concat(/\/object\/public\/films\//.test(e[un] || "") ? '<div class="stored">\u2713 Stored in your Supabase storage. The link above is just this picture\'s address and is kept automatically.</div>' : "", '<input type="hidden" name="fx_').concat(k, '" value="').concat(esc(((e.focus || {})[k] || [50, 50]).join(" ")), '"><div class="fp" data-slot="').concat(k, '" style="aspect-ratio:').concat(ar.replace(":", "/"), ";max-width:").concat(k == "phone" ? "200px" : k == "poster" ? "150px" : "320px", '" title="Click to set the focus point"><i></i></div><small style="color:var(--mute)">Click the picture to choose which part stays in view when it is cropped.</small></fieldset>')).join(""), '<div class="hint">Empty slots fall back to the PC banner, then the tile poster. Google Drive picture links are converted automatically. Links must be open: no password, no sign-in.</div>\n <label class="chk"><input type="radio" name="source" value="link" checked> Video: paste a link</label><label class="chk"><input type="radio" name="source" value="upload"> Video: upload a file</label>\n <label id="vl">Video link (Google Drive, YouTube, Vimeo or .mp4)<input name="video_url" value="').concat(esc(e.video_url), '"></label><label id="vf" style="display:none">Video file<input type="file" name="video_file" accept="video/*"></label>\n <div style="font-size:.82rem;color:var(--mute)">Google Drive: open the file, click Share, set General access to "Anyone with the link", then paste the link. Uploads are limited by your Supabase plan\'s per-file size; use a link for full-length films.</div>\n').concat(houseEditor(e)).concat(crewEditor(e)).concat(poEditor(e)).concat(finEditor(e), '\n <label>Trailer link (open link, no password)<input name="trailer_url" value="').concat(esc(e.trailer_url), '"></label><label>\u2026or upload a trailer (an uploaded MP4 also plays in the home banner; YouTube and Drive links do not)<input type="file" name="trailer_file" accept="video/*"></label><label class="chk"><input type="checkbox" name="allow_rate" ').concat(e.allow_rate !== false ? "checked" : "", '> Allow ratings</label><label class="chk"><input type="checkbox" name="allow_comment" ').concat(e.allow_comment !== false ? "checked" : "", '> Allow comments</label><label>Status<select name="status"><option value="published" ').concat(e.status !== "draft" ? "selected" : "", '>Published (people can watch it)</option><option value="soon" ').concat(e.status === "soon" && !e.in_production ? "selected" : "", '>Coming soon (finished and signed, waiting for its date)</option><option value="making" ').concat(e.in_production ? "selected" : "", '>In the making (still being funded or filmed)</option><option value="draft" ').concat(e.status === "draft" ? "selected" : "", '>Draft (hidden from viewers)</option></select></label><label>Release date and time (Ghana time, optional). For a "Coming soon" film this shows a live countdown and it opens by itself at that time. For a Published film it stays hidden until then<input type="datetime-local" name="publish_at" value="').concat(e.publish_at ? esc(String(e.publish_at).slice(0, 16)) : "", '"></label><label>Row<select name="row_id"><option value="">None</option>').concat(opts, '</select></label>\n <label class="chk"><input type="checkbox" name="featured" ').concat(e.featured ? "checked" : "", '> Feature in the rotating banner on Home</label>\n <h3>Preview</h3><div class="acts" style="margin-top:0"><button type="button" class="btn ghost" data-pv="pc">PC</button><button type="button" class="btn ghost" data-pv="ph">Phone</button></div><div id="pv"></div><div class="acts"><button class="btn">').concat(e.id ? "Save changes" : "Add film", '</button><button type="button" class="btn ghost" id="cancel2">Cancel</button></div>').concat(note(), "</form></div>");
-    return (S.fopen ? form : "") + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">All films ('.concat(S.T.length, ')</h3><button class="btn" id="fadd">+ Add film</button></div><input id="fq" type="search" placeholder="Search films by title, genre, year or row\u2026" autocomplete="off"><table id="ft"><tr><th>Title</th><th>Row</th><th>Price</th><th>Plays</th><th></th></tr>').concat(S.T.map((t) => {
-      var _a;
-      return '<tr data-q="'.concat(esc([t.title, t.genre, t.year, t.director, t.series_name, (S.R.find((r) => r.id == t.row_id) || {}).name].join(" ").toLowerCase()), '"><td>').concat(esc(t.title)).concat(t.featured ? " \u2605" : "").concat(t.status === "draft" ? " (draft)" : t.in_production ? " (in the making)" : t.status === "soon" ? " (coming soon)" : "", "</td><td>").concat(esc(((_a = S.R.find((r) => r.id == t.row_id)) == null ? void 0 : _a.name) || "\u2014"), "</td><td>").concat(priceSum(t.id), "</td><td>").concat(t.plays || 0, '</td><td><button class="btn ghost" data-rev="').concat(t.id, '">\u{1F4CA} Dashboard</button> <button class="btn ghost" data-edit="').concat(t.id, '">Edit</button> <button class="btn del" data-del="').concat(t.id, '">Delete</button></td></tr>');
-    }).join(""), "</table></div>");
+    const form = filmForm(e, opts);
+    const now = Date.now(), wk = (a) => a.filter((x) => now - new Date(x.created_at) < 30 * 864e5), sm = (a) => a.reduce((x, y) => x + +y.amount, 0), ST = (t) => t.status === "draft" ? ["Only you", 0] : t.in_production ? ["In the making", 0] : t.status === "soon" ? ["Coming soon", 0] : ["Live", 1];
+    return (S.fopen ? form : "") + `<div class="dsh" id="flist"><div class="dfh"><input id="fq" type="search" placeholder="Search your films" aria-label="Search films" autocomplete="off"><button type="button" class="dbn pri" id="fadd">Add film</button></div><div class="dfl" id="ft">${S.T.map((t) => {
+      const im = pick(t, "poster"), rw = (S.R.find((r) => r.id == t.row_id) || {}).name, st = ST(t), pr = priceSum(t.id);
+      return `<article class="dfi" data-q="${esc([t.title, t.genre, t.year, t.director, t.series_name, rw].join(" ").toLowerCase())}"><i class="dps" style="background-image:${im.src ? "url('" + esc(im.src.replace(/'/g, "%27")) + "')" : "none"}"></i><div class="dfn"><b>${esc(t.title)}</b><small>${esc([t.year, t.genre && cap1(t.genre), t.age_rating].filter(Boolean).join(", "))}</small><span class="dst${st[1] ? " ok" : ""}">${st[0]}</span>${t.featured ? ' <span class="dst">In the banner</span>' : ""}</div><div class="dfm"><div><b>${(t.plays || 0).toLocaleString("en-GB")}</b>Views</div><div><b>${GHs(sm(dPays(t.id)))}</b>Revenue</div><div><b>${esc(pr.replace(/ \xB7 .*/, "").replace(/\.00$/, "").replace(/^from /, ""))}</b>${pr.includes("options") ? "Price from" : "Price"}</div></div><div class="dfa"><button type="button" class="dbn" data-edit="${t.id}">Edit</button><button type="button" class="dbn" data-rev="${t.id}">Dashboard</button><button type="button" class="dbn quiet" data-del="${t.id}">Delete</button></div></article>`;
+    }).join("")}</div>${S.T.length ? "" : '<p class="dno">No films yet. Add your first one.</p>'}</div>`;
   }
   function rows() {
-    return '<div class="panel scroll"><h3>Rows on Home</h3><p style="color:var(--mute);margin:0 0 .6rem">Lower numbers appear higher on the page. Untick Active to hide a row and its films from viewers (nothing is deleted).</p><table><tr><th>Name</th><th>Order</th><th>Active</th><th></th></tr>\n '.concat(S.R.map((r) => '<tr><td><input data-rn="'.concat(r.id, '" value="').concat(esc(r.name), '" aria-label="Row name"></td><td><input data-rp="').concat(r.id, '" type="number" value="').concat(r.position, '" aria-label="Order" style="width:80px"></td><td><input type="checkbox" data-ra="').concat(r.id, '" ').concat(r.active !== false ? "checked" : "", ' aria-label="Row active"></td><td><button class="btn" data-saverow="').concat(r.id, '">Save</button> <button class="btn del" data-delrow="').concat(r.id, '">Delete</button></td></tr>')).join(""), '</table>\n <div class="acts"><input id="newrow" placeholder="New row name" style="max-width:260px"><button class="btn" id="addrow">Add row</button></div>').concat(note(), "</div>");
+    return '<div class="panel scroll"><h3>Rows on Home</h3><p style="color:var(--mute);margin:0 0 .6rem">Lower numbers appear higher on the page. Switch Active off to hide a row and its films. Nothing is deleted.</p><table><tr><th>Name</th><th>Order</th><th>Active</th><th></th></tr>\n '.concat(S.R.map((r) => '<tr><td><input data-rn="'.concat(r.id, '" value="').concat(esc(r.name), '" aria-label="Row name"></td><td><input data-rp="').concat(r.id, '" type="number" value="').concat(r.position, '" aria-label="Order" style="width:80px"></td><td><input type="checkbox" data-ra="').concat(r.id, '" ').concat(r.active !== false ? "checked" : "", ' aria-label="Row active"></td><td><button class="btn" data-saverow="').concat(r.id, '">Save</button> <button class="btn del" data-delrow="').concat(r.id, '">Delete</button></td></tr>')).join(""), '</table>\n <div class="acts"><input id="newrow" placeholder="New row name" style="max-width:260px"><button class="btn" id="addrow">Add row</button></div>').concat(note(), "</div>");
   }
   const TH = window.TH = { mid: ["Midnight", { accent: "#9b2c4b", dark: "#0e0b0c", pg: "#0a0809", tx: "#f4ecef" }], crim: ["Crimson", { accent: "#c0182f", dark: "#14070a", pg: "#0d0507", tx: "#f7ecee" }], ocean: ["Ocean", { accent: "#1f8fd1", dark: "#07131d", pg: "#050d14", tx: "#e9f3fa" }], gold: ["Gold", { accent: "#c8932b", dark: "#14100a", pg: "#0b0905", tx: "#f6efe2" }], light: ["Light", { accent: "#9b2c4b", dark: "#0e0b0c", pg: "#f6f1f2", tx: "#141012", mu: "#6f6368" }] };
   Object.assign(TH, THX);
@@ -672,7 +950,7 @@ const ADMIN = (() => {
     }).join(""), "</div>\n ").concat(sel("pgd", "Page background style", [["none", "Solid color"], ["down", "Gradient, top to bottom"], ["diag", "Gradient, diagonal"], ["radial", "Soft glow from the top"]]), '\n <label>Banner darkness on the left: <span data-o="ho"></span>%<input type="range" name="ho" min="0" max="100" value="').concat((_a = d.ho) != null ? _a : 100, '"></label><label>Glow around tiles on hover: <span data-o="glw"></span>%<input type="range" name="glw" min="0" max="100" value="').concat((_b = d.glw) != null ? _b : 55, '"></label>\n ').concat(up("bgImage", "Page background image (optional, overrides the page color and gradient)"), '\n <h3 style="margin-top:1rem">Fonts</h3>').concat(sel("ft", "Titles and banner font", fo)).concat(sel("fb", "Body font", fo)).concat(sel("fs", "Text size", [["m", "Medium"], ["s", "Small"], ["l", "Large"]]), '\n <h3 style="margin-top:1rem">Tiles</h3>').concat(sel("tsh", "Shape", [["port", "Portrait poster (2:3)"], ["wide", "Wide card (16:9)"], ["sq", "Square"]])).concat(sel("ts", "Size", [["m", "Medium"], ["s", "Small"], ["l", "Large"]])).concat(sel("tr", "Corners", [["12", "Rounded"], ["0", "Square"], ["6", "Slightly rounded"], ["24", "Very round"]])).concat(sel("th", "Hover effect", [["zoom", "Zoom up"], ["glow", "Glow only"], ["none", "None"]])).concat(sel("dn", "Spacing between tiles", [["m", "Normal"], ["c", "Compact"], ["r", "Roomy"]])).concat(sel("br", "Button shape", [["m", "Rounded"], ["sq", "Square"], ["pill", "Pill"]]), '\n <h3 style="margin-top:1rem">Banner</h3>').concat(sel("hh", "Height", [["m", "Medium"], ["s", "Short"], ["l", "Almost full screen"]])).concat(t("heroT", "Coming soon banner: title")).concat(t("heroD", "Coming soon banner: description")).concat(up("heroImg", "Coming soon banner picture (16:9, 1920\xD71080, keep faces and text near the middle)"), '\n <h3 style="margin-top:1rem">Studio name under the logo</h3>').concat(t("studio", "Text shown boldly under the logo (default ATMAX STUDIOS)")).concat(ck("nostudio", "Hide the studio name")).concat(ck("nohb", "Hide the logo block at the top of Home"), '\n <h3 style="margin-top:1rem">Top bar and motion</h3>').concat(sel("nb", "Top bar style", [["glass", "Frosted glass"], ["solid", "Solid"], ["clear", "See-through"]])).concat(sel("look", "Site look", [["classic", "Classic"], ["frosted", "Frosted (moving glass over your red)"]])).concat(sel("fpage", "Film page style", [["py", "PY (full-screen, big title)"], ["lite", "Lite (full-screen, fast, no effects)"], ["classic", "Classic (small sheet)"]])).concat(ck("noarr", "Hide the row arrow buttons")).concat(ck("noanim", "Turn off animations")).concat(ck("ltg", "Let viewers switch between dark and light"), '\n<h3 style="margin-top:1rem">Animations</h3><p class="mut" style="margin:.2rem 0 .6rem">Choose each animation\'s speed and sound. Sound on the opening animation only plays after a viewer has tapped once (browser rule). Changes reach viewers on their next visit.</p>\n ').concat([["as", "Opening the website"], ["af", "Before a film"], ["at", "Before a trailer"]].map(([k, l]) => '<div class="panel" style="padding:.7rem;margin:.4rem 0"><b>'.concat(l, "</b>").concat(ckd(k + "On", "Play this animation", 1)).concat(sel(k + "Sp", "Speed", [["1", "Normal"], ["0.7", "Slower (0.7\xD7)"], ["1.5", "Faster (1.5\xD7)"], ["2", "Very fast (2\xD7)"]])).concat(ckd(k + "Sn", "Play sound", k !== "as"), "</div>")).join(""), '\n <h3 style="margin-top:1rem">Pause screen</h3><p class="mut" style="margin:.2rem 0 .6rem">What slides up from the bottom when a viewer pauses a film.</p>').concat(ckd("ppd", "Show film details and \u201CMore like this\u201D", 1)).concat(ckd("ppx", "Show the director's other films and the next episodes of a series (needs director, series name and episode number on the film)", 1), '\n <h3 style="margin-top:1rem">Advanced</h3><label>Custom CSS (applies to the viewer site; leave empty if unsure)<textarea name="ccss" rows="5" spellcheck="false" style="font-family:monospace">').concat(esc(d.ccss), '</textarea></label>\n <div class="acts"><button class="btn">Save look & feel</button></div>').concat(note(), "</form>");
   }
   function users() {
-    return '<div class="panel"><h3>Admin emails</h3><p style="color:var(--mute);margin:0 0 .6rem">Anyone who signs in with one of these emails opens the admin panel.</p>'.concat(S.AE.map((a) => '<div style="display:flex;gap:.6rem;align-items:center;padding:.3rem 0">'.concat(esc(a.email)).concat(a.email.toLowerCase() == (S.me.email || "").toLowerCase() ? " (you)" : ' <button class="btn del" data-rmadm="'.concat(esc(a.email), '" style="padding:.25rem .6rem;font-size:.8rem">Remove</button>'), "</div>")).join(""), '<div class="acts"><input id="newadm" type="email" placeholder="email@example.com" aria-label="New admin email" style="max-width:280px"><button class="btn" id="addadm">Add admin</button></div></div><div class="panel scroll"><h3>Accounts (').concat(S.U.length, ")</h3><table><tr><th>Email</th><th>Role</th><th>Blocked</th><th>Last active</th><th>Titles watched</th><th>Device</th></tr>").concat(S.U.map((u) => {
+    return '<div class="panel"><h3>Admin emails</h3><p style="color:var(--mute);margin:0 0 .6rem">Anyone who signs in with one of these emails opens the admin panel.</p>'.concat(S.AE.map((a) => '<div style="display:flex;gap:.6rem;align-items:center;padding:.3rem 0">'.concat(esc(a.email)).concat(a.email.toLowerCase() == (S.me.email || "").toLowerCase() ? " (you)" : ' <button class="btn del" data-rmadm="'.concat(esc(a.email), '" style="padding:.25rem .6rem;font-size:.8rem">Remove</button>'), "</div>")).join(""), '<div class="acts"><input id="newadm" type="email" placeholder="email@example.com" aria-label="New admin email" style="max-width:280px"><button class="btn" id="addadm">Add admin</button></div></div><div class="panel scroll"><h3>Accounts (').concat(S.U.length, ")</h3><table><tr><th>Email</th><th>Role</th><th>Blocked</th><th>Last active</th><th>Films watched</th><th>Signed-in phone</th></tr>").concat(S.U.map((u) => {
       const me = u.id == S.me.id;
       return "<tr><td>".concat(esc(u.email)).concat(me ? " (you)" : "", '</td><td><select data-role="').concat(u.id, '" ').concat(me ? "disabled" : "", ' aria-label="Role"><option value="viewer" ').concat(u.role == "viewer" ? "selected" : "", '>Viewer</option><option value="admin" ').concat(u.role == "admin" ? "selected" : "", '>Admin</option></select></td><td><input type="checkbox" data-block="').concat(u.id, '" ').concat(u.blocked ? "checked" : "", " ").concat(me ? "disabled" : "", ' aria-label="Blocked"></td><td>').concat(u.last_seen ? new Date(u.last_seen).toLocaleDateString() : "\u2014", "</td><td>").concat(S.W[u.id] || 0, '</td><td><button class="btn ghost" data-rd="').concat(u.id, '">Reset</button></td></tr>');
     }).join(""), "</table>").concat(note(), "</div>");
@@ -749,33 +1027,234 @@ const ADMIN = (() => {
     a.remove();
   }
   const okP = () => (S.PUR || []).filter((p) => p.status === "success");
+  /* ---------- tracking dashboard: one film, or the whole site (id = 0) ---------- */
+  const DC = { 7: "7 days", 30: "30 days", 90: "90 days", all: "All time" }, DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], GHs = (n) => "GH\u20B5" + (n % 1 ? n.toFixed(2) : n.toLocaleString("en-GB"));
+  const dkey = (k, d) => {
+    try {
+      return localStorage.getItem("atmax_d_" + k) || d;
+    } catch (e) {
+      return d;
+    }
+  }, dset = (k, v) => {
+    try {
+      localStorage.setItem("atmax_d_" + k, v);
+    } catch (e) {
+    }
+  };
+  const dDay = (x) => {
+    const d = new Date(x);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, dFmt = (d, y) => d.toLocaleDateString("en-GB", y ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
+  const dI = (p) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>", dIC = {
+    eye: dI('<path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>'),
+    cash: dI('<rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/>'),
+    ppl: dI('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2 .7 3.200 2.500 3.500 5"/>'),
+    key: dI('<circle cx="8" cy="14.500" r="4.500"/><path d="M11.300 11.300L20 3M16.500 6.300l3 3"/>'),
+    back: dI('<path d="M20 12H4M10 6l-6 6 6 6"/>'), sun: dI('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>'),
+    down: dI('<path d="M12 4v11M7 10.500l5 5 5-5M4.500 20h15"/>')
+  };
+  const dViews = (id) => (S.PL || []).filter((x) => !id || x.title_id == id), dPays = (id) => okP().filter((x) => !id || x.title_id == id);
+  /* days up to a month, weeks up to half a year, then months: always enough points to read, never too many */
+  function dBuckets(from, to) {
+    const n = Math.round((dDay(to) - dDay(from)) / 864e5) + 1, step = n <= 45 ? 1 : n <= 200 ? 7 : 0, out = [];
+    let d = dDay(from);
+    if (step === 7) d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    if (!step) d.setDate(1);
+    while (d <= to) {
+      const e = new Date(d);
+      step ? e.setDate(e.getDate() + step) : e.setMonth(e.getMonth() + 1);
+      out.push({ a: +d, b: +e, l: step ? dFmt(d) : d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" }), t: step === 7 ? "Week of " + dFmt(d) : step ? dFmt(d, 1) : d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }), v: 0 });
+      d = e;
+    }
+    out.unit = step === 1 ? "each day" : step === 7 ? "each week" : "each month";
+    return out;
+  }
+  const dNice = (m) => {
+    if (m <= 4) return [4, 1];
+    const p = Math.pow(10, Math.floor(Math.log10(m / 4))), s = [1, 2, 2.5, 5, 10].map((x) => x * p).filter((x) => x >= 1 && (p > 1 || x % 1 === 0)).find((x) => x * 5 >= m) || 10 * p;
+    return [Math.ceil(m / s) * s, s];
+  };
+  function dArea(bs, w, money) {
+    const h = w < 560 ? 220 : 270, R2 = 14, T2 = 14, B = 28, mx = Math.max(...bs.map((b) => b.v)), [top, st] = dNice(mx), L = 22 + 8 * (top.toLocaleString("en-GB").length + (money ? 1 : 0)), x = (i) => bs.length < 2 ? L + (w - L - R2) / 2 : L + i * (w - L - R2) / (bs.length - 1), y = (v) => T2 + (h - T2 - B) * (1 - v / top);
+    let g = "";
+    for (let v = 0; v <= top + 1e-9; v += st) g += '<line class="g" x1="'.concat(L, '" x2="').concat(w - R2, '" y1="').concat(y(v), '" y2="').concat(y(v), '"/><text x="').concat(L - 9, '" y="').concat(y(v) + 4, '" text-anchor="end">').concat(money ? "\u20B5" + v.toLocaleString("en-GB") : v.toLocaleString("en-GB"), "</text>");
+    const every = Math.ceil(bs.length / Math.max(2, Math.floor((w - L) / 74)));
+    bs.forEach((b, i) => {
+      if (i % every === 0 && x(i) < w - 24) g += '<text x="'.concat(x(i), '" y="').concat(h - 8, '" text-anchor="').concat(i ? "middle" : "start", '">').concat(b.l, "</text>");
+    });
+    const pts = bs.map((b, i) => x(i).toFixed(1) + " " + y(b.v).toFixed(1)), ln = "M" + pts.join("L"), pk = mx ? bs.findIndex((b) => b.v === mx) : -1;
+    return { h, x, y, L, R: R2, svg: '<svg class="dar" width="'.concat(w, '" height="').concat(h, '" viewBox="0 0 ').concat(w, " ").concat(h, '" role="img" aria-label="Line chart. The same numbers are in the table under the chart.">').concat(g, '<path class="fl" d="').concat(ln, "L").concat(x(bs.length - 1).toFixed(1), " ").concat(y(0), "L").concat(x(0).toFixed(1), " ").concat(y(0), 'z"/><path class="ln" d="').concat(ln, '"/>').concat(pk > -1 ? '<circle class="pk" cx="'.concat(x(pk), '" cy="').concat(y(mx), '" r="4.500"/>') : "", '<g class="cx" style="display:none"><line y1="').concat(T2, '" y2="').concat(y(0), '"/><circle r="5.500"/></g></svg>') };
+  }
+  const dSpark = (a) => {
+    const m = Math.max(1, ...a), n = a.length - 1 || 1, p = a.map((v, i) => (i * 100 / n).toFixed(1) + " " + (26 - v / m * 23).toFixed(1)).join("L");
+    return '<svg class="spk" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="M'.concat(p, 'L100 28L0 28z"/><path class="ln" d="M').concat(p, '"/></svg>');
+  };
+  function dashHTML(id, st) {
+    const now = Date.now(), V = dViews(id), P = dPays(id), t = id ? S.T.find((x) => x.id == id) : null, first = Math.min(now, ...V.concat(P).map((x) => +new Date(x.created_at))), days = st.p === "all" ? 0 : +st.p, from = days ? +dDay(now) - (days - 1) * 864e5 : +dDay(first), inn = (a, f, to) => a.filter((x) => {
+      const c = +new Date(x.created_at);
+      return c >= f && c < (to || Infinity);
+    }), v = inn(V, from), p = inn(P, from), pv = days ? inn(V, from - days * 864e5, from) : null, pp = days ? inn(P, from - days * 864e5, from) : null, sum = (a) => a.reduce((s, x) => s + +x.amount, 0), uq = (a) => new Set(a.map((x) => x.user_id)).size, bs = dBuckets(from, now), fill2 = (rows2, val) => {
+      const o = bs.map((b) => __spreadProps(__spreadValues({}, b), { v: 0 }));
+      o.unit = bs.unit;
+      rows2.forEach((r) => {
+        const c = +new Date(r.created_at), b = o.find((k) => c >= k.a && c < k.b);
+        if (b) b.v += val(r);
+      });
+      return o;
+    }, bv = fill2(v, () => 1), br = fill2(p, (x) => +x.amount), old = Math.max(0, (id ? t.plays || 0 : S.T.reduce((s, x) => s + (x.plays || 0), 0)) - V.length), active = new Set(P.filter((x) => new Date(x.expires_at) > now).map((x) => x.user_id + ":" + x.title_id)).size;
+    const chg = (a, b, f) => b == null ? "" : a === b ? '<small>Same as the '.concat(days, " days before</small>") : '<small class="'.concat(a > b ? "up" : "dn", '"><i>').concat(a > b ? "\u25B2" : "\u25BC", "</i> ").concat(f(Math.abs(a - b)), a > b ? " more" : " less", " than the ").concat(days, " days before</small>");
+    const nf = (n) => n.toLocaleString("en-GB"), tile = (k, ic, lab, val, sub, sp) => "<".concat(sp ? 'button type="button" data-m="' + k + '" aria-pressed="' + (st.m === k) + '"' : "div", ' class="dt1').concat(st.m === k ? " on" : "", '"><span class="tl">').concat(ic).concat(lab, "</span><b>").concat(val, "</b>").concat(sub).concat(sp || "", "</").concat(sp ? "button" : "div", ">");
+    /* when people watch */
+    const H = [0, 4, 8, 12, 16, 20], HL = ["12am", "4am", "8am", "12pm", "4pm", "8pm"], hm = DN.map(() => H.map(() => 0));
+    v.forEach((x) => {
+      const d = new Date(x.created_at);
+      hm[(d.getDay() + 6) % 7][Math.floor(d.getHours() / 4)]++;
+    });
+    const hx = Math.max(1, ...hm.map((r) => Math.max(...r))), firsts = new Set(), seen = new Set();
+    V.slice().sort((a, b) => a.created_at < b.created_at ? -1 : 1).forEach((x) => {
+      const k = x.user_id + ":" + x.title_id;
+      if (!seen.has(k)) {
+        seen.add(k);
+        firsts.add(x);
+      }
+    });
+    const nw = v.filter((x) => firsts.has(x)).length, re = v.length - nw, bar = (rows2, f) => {
+      const m = Math.max(1, ...rows2.map((r) => r[1]));
+      return '<div class="dbs">'.concat(rows2.map((r) => '<div class="db1"><span>'.concat(esc(r[0]), "</span><b>").concat(f(r[1])).concat(r[2] ? "<small> ".concat(r[2], "</small>") : "", '</b><i><u style="width:').concat(Math.max(r[1] ? 2 : 0, r[1] / m * 100), '%"></u></i></div>')).join(""), "</div>");
+    }, grp = (a, k, val) => {
+      const o = {};
+      a.forEach((x) => {
+        const n = k(x);
+        o[n] = o[n] || [n, 0, 0];
+        o[n][1] += val(x);
+        o[n][2]++;
+      });
+      return Object.values(o).sort((x, y) => y[1] - x[1]);
+    }, em = (u) => (S.U.find((x) => x.id === u) || {}).email || "Unknown account", CH = { mobile_money: "Mobile Money", card: "Card", bank: "Bank", bank_transfer: "Bank transfer", ussd: "USSD" }, no = (x) => '<p class="dno">' + x + "</p>", per = days ? "in the last " + days + " days" : "yet";
+    const cur = st.m === "rev" ? br : bv, card = (ti, inner, cl, hint) => '<section class="dcd '.concat(cl || "", '"><h4>').concat(ti, "</h4>").concat(hint ? '<p class="dh">' + hint + "</p>" : "").concat(inner, "</section>");
+    const tops = grp(v, (x) => em(x.user_id), () => 1).slice(0, 5).map((r) => [r[0], r[1]]), opt = grp(p, (x) => x.option_label || x.days + " days", (x) => +x.amount).map((r) => [r[0], r[1], r[2] + " sold"]), ch = grp(p, (x) => CH[x.channel] || x.channel || "Other", (x) => +x.amount).map((r) => [r[0], r[1], r[2] + (r[2] === 1 ? " payment" : " payments")]), byF = S.T.map((x) => [x.title, inn(dViews(x.id), from).length, GHs(sum(inn(dPays(x.id), from)))]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const unit = bs.unit === "each day" ? "Day" : bs.unit === "each week" ? "Week" : "Month", pl2 = (n, a, b) => nf(n) + " " + (n === 1 ? a : b), none = no("No views " + per + "."), nop = no("No payments " + per + ".");
+    const trs = bv.map((b, i) => b.v || br[i].v ? `<tr><td>${b.t}</td><td>${b.v}</td><td>${GHs(br[i].v)}</td></tr>` : "").reverse().join("") || `<tr><td colspan="3">Nothing ${per}.</td></tr>`;
+    const heat = `<div class="hm" role="table" aria-label="Views by day and time"><span></span>${HL.map((x) => `<em>${x}</em>`).join("")}${hm.map((r, i) => `<em>${DN[i]}</em>` + r.map((n, k) => `<i tabindex="0" class="${n ? "v" : ""}" style="--o:${n ? (0.3 + 0.7 * n / hx).toFixed(2) : 0}" data-h="${DN[i]}, ${HL[k]} to ${HL[(k + 1) % 6]}|${pl2(n, "view", "views")}">${n || ""}</i>`).join("")).join("")}</div>`;
+    const rowsP = p.slice(0, 100).map((x) => {
+      const live = new Date(x.expires_at) > now;
+      return `<tr><td>${esc(x.email || "")}<small>${esc(x.option_label || x.days + " days")}, ${esc(CH[x.channel] || x.channel || "")}<span class="ph">, ${dFmt(new Date(x.created_at))}</span></small></td>${id ? "" : `<td>${esc((S.T.find((f) => f.id == x.title_id) || {}).title || "")}</td>`}<td>${GHs(+x.amount)}</td><td class="lg">${dFmt(new Date(x.created_at))}</td><td><span class="dst${live ? " ok" : ""}">${live ? "Until " : "Ended "}${dFmt(new Date(x.expires_at))}</span></td></tr>`;
+    }).join("");
+    return `<div class="dbar"><div class="dper" role="group" aria-label="Period">${["7", "30", "90", "all"].map((k) => `<button type="button" data-p="${k}" aria-pressed="${st.p === k}">${DC[k]}</button>`).join("")}</div><span class="drg">${dFmt(new Date(from), 1)} to today</span></div>
+<div class="dtop"><div class="dts">${tile("views", dIC.eye, "Views", nf(v.length + (days ? 0 : old)), chg(v.length, pv && pv.length, nf) || (old ? `<small>${pl2(old, "older view has", "older views have")} no date</small>` : ""), dSpark(bv.map((b) => b.v)))}${tile("rev", dIC.cash, "Revenue", GHs(sum(p)), chg(sum(p), pp && sum(pp), GHs) || `<small>${pl2(p.length, "payment", "payments")}</small>`, dSpark(br.map((b) => b.v)))}${tile("buy", dIC.ppl, "Paying viewers", nf(uq(p)), chg(uq(p), pp && uq(pp), nf) || `<small>${pl2(uq(v), "account", "accounts")} watched</small>`)}${tile("act", dIC.key, "Can watch now", nf(active), `<small>${active ? "Paid access still running" : "No paid access is running"}</small>`)}</div>
+${card((st.m === "rev" ? "Revenue " : "Views ") + bs.unit, `<div class="dch" data-c></div><div class="dtip" hidden></div><details class="dtb"><summary>Show as a table</summary><div class="scroll"><table><tr><th>${unit}</th><th>Views</th><th>Revenue</th></tr>${trs}</table></div></details>`, "big" + (st.m === "rev" ? " rv" : ""))}</div>
+<div class="dgr">${id ? "" : card("Most watched films", byF.length ? bar(byF, nf) : none)}${card("When people watch", v.length ? heat : none, "", v.length ? "Stronger colour means more views." : "")}${card("First time or watching again", v.length ? `<div class="dsp"><i style="flex:${nw || 0.001}"></i><i class="b" style="flex:${re || 0.001}"></i></div><div class="dlg"><span><i></i><b>${nf(nw)}</b> first watch</span><span><i class="b"></i><b>${nf(re)}</b> watched again</span></div>` : none)}${card("Top viewers", tops.length ? bar(tops, (n) => pl2(n, "view", "views")) : none)}${card("What people bought", opt.length ? bar(opt, GHs) : nop)}${card("How they paid", ch.length ? bar(ch, GHs) : nop)}</div>
+${card("Payments", p.length ? `<div class="scroll"><table class="dpt"><tr><th>Viewer</th>${id ? "" : "<th>Film</th>"}<th>Paid</th><th class="lg">On</th><th>Access</th></tr>${rowsP}</table></div>${p.length > 100 ? '<p class="dh">Showing the newest 100. Download the list for all of them.</p>' : ""}<div class="acts"><button type="button" class="dbn" data-csv>${dIC.down}Download list</button></div>` : nop, "wide")}
+<p class="dft">A view counts after 30 seconds of watching. Admin views count too.${old ? ` ${pl2(old, "older view was", "older views were")} counted before dates were saved, so ${old === 1 ? "it is" : "they are"} only in the All time total.` : ""}</p>`;
+  }
+  function dashMount(box, id) {
+    const st = { p: dkey("p", "all"), m: "views" };
+    if (!DC[st.p]) st.p = "all";
+    const V = dViews(id), P = dPays(id);
+    const draw2 = () => {
+      const y = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
+      box.innerHTML = dashHTML(id, st);
+      box.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
+        st.p = b.dataset.p;
+        dset("p", st.p);
+        draw2();
+      });
+      box.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => {
+        st.m = b.dataset.m;
+        draw2();
+      });
+      if (y && (y.p || y.m)) {
+        const b = box.querySelector(y.p ? '[data-p="' + y.p + '"]' : '[data-m="' + y.m + '"]');
+        b && b.focus({ preventScroll: true });
+      }
+      const cs = box.querySelector("[data-csv]");
+      if (cs) cs.onclick = () => csvDown("payments" + (id ? "-" + S.T.find((x) => x.id == id).title.replace(/\W+/g, "-") : "") + ".csv", [["email", "film", "option", "amount_ghs", "paid_on", "access_ends", "channel", "reference"]].concat(P.map((p) => [p.email, (S.T.find((x) => x.id == p.title_id) || {}).title, p.option_label, p.amount, p.created_at, p.expires_at, p.channel, p.reference])));
+      chart();
+      const tip = box.querySelector(".dtip");
+      box.querySelectorAll("[data-h]").forEach((c) => {
+        const on = () => {
+          const [a, b] = c.dataset.h.split("|"), r = c.getBoundingClientRect(), cr = c.closest(".dcd").getBoundingClientRect();
+          c.closest(".dcd").appendChild(tip);
+          tipOn(tip, b, a, r.left - cr.left + r.width / 2, r.top - cr.top - 6, cr.width);
+        };
+        c.onpointerenter = c.onfocus = on;
+        c.onpointerleave = c.onblur = () => tip.hidden = true;
+      });
+    };
+    const tipOn = (tip, v, l, x, y, w) => {
+      tip.innerHTML = "";
+      const b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = v;
+      s.textContent = l;
+      tip.append(b, s);
+      tip.hidden = false;
+      tip.style.left = Math.max(70, Math.min(w - 70, x)) + "px";
+      tip.style.top = y + "px";
+    };
+    let W = 0;
+    const chart = () => {
+      const c = box.querySelector("[data-c]");
+      if (!c) return;
+      W = c.clientWidth;
+      if (!W) return;
+      const now = Date.now(), all = V.concat(P).map((x) => +new Date(x.created_at)), days = st.p === "all" ? 0 : +st.p, from = days ? +dDay(now) - (days - 1) * 864e5 : +dDay(Math.min(now, ...all)), bs = dBuckets(from, now), rev = st.m === "rev";
+      (rev ? P : V).forEach((r) => {
+        const k = +new Date(r.created_at), b = bs.find((q) => k >= q.a && k < q.b);
+        if (b) b.v += rev ? +r.amount : 1;
+      });
+      const a = dArea(bs, W, rev), tip = box.querySelector(".dtip");
+      c.innerHTML = a.svg + (bs.some((b) => b.v) ? "" : '<p class="dno mid">'.concat(rev ? "No payments" : "No views", " in this period.</p>"));
+      c.closest(".dcd").appendChild(tip);
+      const svg = c.firstChild, cx = svg.querySelector(".cx");
+      c.onpointermove = c.onpointerdown = (e) => {
+        const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(bs.length - 1, Math.round((e.clientX - r.left - a.L) / ((W - a.L - a.R) / Math.max(1, bs.length - 1))))), X = a.x(i), Y = a.y(bs[i].v), cr = c.closest(".dcd").getBoundingClientRect();
+        cx.style.display = "";
+        cx.firstChild.setAttribute("x1", X);
+        cx.firstChild.setAttribute("x2", X);
+        cx.lastChild.setAttribute("cx", X);
+        cx.lastChild.setAttribute("cy", Y);
+        tipOn(tip, rev ? GHs(bs[i].v) : bs[i].v + (bs[i].v === 1 ? " view" : " views"), bs[i].t, r.left - cr.left + X, r.top - cr.top + Y - 12, cr.width);
+      };
+      c.onpointerleave = () => {
+        cx.style.display = "none";
+        tip.hidden = true;
+      };
+    };
+    draw2();
+    const rz = () => {
+      if (!box.isConnected) return removeEventListener("resize", rz);
+      const c = box.querySelector("[data-c]");
+      if (c && c.clientWidth !== W) chart();
+    };
+    addEventListener("resize", rz);
+  }
   function revDash(id) {
-    const t = S.T.find((x) => x.id == id), m = document.createElement("div");
-    m.className = "mod revm";
+    const t = S.T.find((x) => x.id == id), m = document.createElement("div"), im = pick(t, "poster"), was = document.activeElement;
+    m.className = "mod dsh";
     m.setAttribute("role", "dialog");
     m.setAttribute("aria-modal", "true");
-    const paint = () => {
-      const f = m.querySelector("#rf") ? m.querySelector("#rf").value : "all", now = Date.now(), mo = /* @__PURE__ */ new Date();
-      mo.setDate(1);
-      mo.setHours(0, 0, 0, 0);
-      const from = f == "7" ? now - 7 * 864e5 : f == "30" ? now - 30 * 864e5 : f == "m" ? mo.getTime() : 0, ps = okP().filter((p) => p.title_id == id && new Date(p.created_at).getTime() >= from), tot = ps.reduce((s, p) => s + Number(p.amount), 0), buyers = new Set(ps.map((p) => p.user_id)).size, act = okP().filter((p) => p.title_id == id && new Date(p.expires_at) > now), actU = new Set(act.map((p) => p.user_id)).size, by = {};
-      ps.forEach((p) => {
-        const k = p.option_label || p.days + " days";
-        by[k] = by[k] || { n: 0, r: 0 };
-        by[k].n++;
-        by[k].r += Number(p.amount);
-      });
-      const vf = ((S.VS || {}).films || []).find((x) => x.title_id == id) || { logged: 0, unique: 0 }, vs = { u: vf.unique, re: Math.max(0, vf.logged - vf.unique), un: Math.max(0, (t.plays || 0) - vf.logged) }, top = ((S.VS || {}).top || []).filter((x) => x.title_id == id);
-      m.innerHTML = '<div class="mbox"><div class="mbody"><h3>\u{1F4CA} '.concat(esc(t.title), '</h3><label>Period<select id="rf"><option value="all" ').concat(f == "all" ? "selected" : "", '>All time</option><option value="7" ').concat(f == "7" ? "selected" : "", '>Last 7 days</option><option value="30" ').concat(f == "30" ? "selected" : "", '>Last 30 days</option><option value="m" ').concat(f == "m" ? "selected" : "", '>This month</option></select></label>\n  <div class="revg"><div class="st"><b>').concat(gh2(tot), '</b>Revenue</div><div class="st"><b>').concat(ps.length, '</b>Payments</div><div class="st"><b>').concat(buyers, '</b>Paying viewers</div><div class="st"><b>').concat(actU, '</b>Active access now</div><div class="st"><b>').concat(t.plays || 0, '</b>Total views</div><div class="st"><b>').concat(vs.u, '</b>Unique viewers</div><div class="st"><b>').concat(vs.re, '</b>Rewatches</div></div>\n  <p style="color:var(--mute)">A view counts after 30 seconds of watching. Total views include rewatches; unique viewers count each account once.').concat(vs.un ? " " + vs.un + " earlier view" + (vs.un > 1 ? "s" : "") + " cannot be tied to an account, so they are in the total only." : "", "</p>\n  ").concat(top.length ? "<h4>Top rewatchers</h4><table><tr><th>Account</th><th>Views</th></tr>".concat(top.map((x) => "<tr><td>".concat(esc(x.email || "unknown"), "</td><td>").concat(x.n, "</td></tr>")).join(""), "</table>") : "", '\n  <p style="color:var(--mute)">Price: ').concat(esc(priceSum(id))).concat(Object.keys(by).length ? "" : " \xB7 No payments in this period yet.", "</p>\n  ").concat(Object.keys(by).length ? "<table><tr><th>Option</th><th>Sold</th><th>Revenue</th></tr>".concat(Object.keys(by).map((k) => "<tr><td>".concat(esc(k), "</td><td>").concat(by[k].n, "</td><td>").concat(gh2(by[k].r), "</td></tr>")).join(""), "</table>") : "", "\n  ").concat(ps.length ? '<div class="scroll"><table><tr><th>Viewer</th><th>Option</th><th>Paid</th><th>On</th><th>Access ends</th><th>Via</th></tr>'.concat(ps.slice(0, 100).map((p) => "<tr><td>".concat(esc(p.email || ""), "</td><td>").concat(esc(p.option_label || p.days + " days"), "</td><td>").concat(gh2(p.amount), "</td><td>").concat(esc(new Date(p.created_at).toLocaleDateString()), "</td><td>").concat(esc(new Date(p.expires_at).toLocaleDateString())).concat(new Date(p.expires_at) < now ? " (ended)" : "", "</td><td>").concat(esc(p.channel || "")).concat(p.auto_renew ? " \u21BB" : "", "</td></tr>")).join(""), "</table></div>") : "", '\n  <div class="acts"><button class="btn ghost" id="rcsv">Download CSV</button><button class="btn ghost" id="rx">Close</button></div></div></div>');
-      m.querySelector("#rf").onchange = paint;
-      m.querySelector("#rx").onclick = () => m.remove();
-      m.querySelector("#rcsv").onclick = () => csvDown("revenue-" + t.title.replace(/\W+/g, "-") + ".csv", [["email", "option", "amount_ghs", "paid_on", "access_ends", "channel", "reference"]].concat(ps.map((p) => [p.email, p.option_label, p.amount, p.created_at, p.expires_at, p.channel, p.reference])));
-    };
-    m.onclick = (e) => {
-      if (e.target === m) m.remove();
-    };
+    m.setAttribute("aria-label", t.title + " dashboard");
+    m.innerHTML = '<div class="dwrap"><div class="dhd"><button type="button" class="dib x" aria-label="Back to films">'.concat(dIC.back, '</button><i class="dps" style="background-image:').concat(im.src ? "url('" + esc(im.src.replace(/'/g, "%27")) + "')" : "none", '"></i><div><h3>').concat(esc(t.title), "</h3><p>").concat(esc([t.year, t.genre, priceSum(id)].filter(Boolean).join(", ").replace(" \xB7 1 option", "").replace(" \xB7 ", ", ")), '</p></div><button type="button" class="dib" data-adl>').concat(dIC.sun, '</button></div><div data-d></div></div>');
     document.body.appendChild(m);
-    paint();
+    const y = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const shut = () => {
+      document.documentElement.style.overflow = y;
+      removeEventListener("keydown", esc2);
+      m.remove();
+      was && was.focus && was.focus({ preventScroll: true });
+    }, esc2 = (e) => {
+      if (e.key === "Escape") shut();
+    };
+    addEventListener("keydown", esc2);
+    m.querySelector(".x").onclick = shut;
+    adTheme();
+    dashMount(m.querySelector("[data-d]"), id);
+    m.querySelector(".x").focus();
+  }
+  function stats() {
+    return "<div data-dall></div>";
   }
   const finOf = (id) => (S.FIN || {})[id] || { house_pct: 20 };
   const ownOf = (p) => p.owner_amount != null ? +p.owner_amount : +p.amount * (1 - +finOf(p.title_id).house_pct / 100);
@@ -835,7 +1314,7 @@ const ADMIN = (() => {
   function housesTab() {
     const all = Object.values(window.HS || {}).sort((a, b) => a.name.localeCompare(b.name)), e = S.hedit, nf = (id) => Object.keys(window.TH).filter((t) => window.TH[t].includes(+id)).length;
     const form = e ? '<div class="fov"><form id="hf" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit production house" : "Add production house", '</h3><button type="button" class="fclose" id="hcx" aria-label="Close">\xD7</button></div>\n <div style="display:flex;align-items:center;margin:.6rem 0"><div class="crp" style="width:90px;height:90px;border-radius:18px;margin-right:1rem;background-image:').concat(e.logo_url ? "url('".concat(esc(e.logo_url), "')") : "none", '">').concat(e.logo_url ? "" : "+", '<input type="file" name="logo" accept="image/*"></div><small style="color:var(--mute)">Tap the square to ').concat(e.logo_url ? "replace" : "add", ' the logo. It shows on every film this house worked on.</small></div>\n <label>Name<input name="name" required maxlength="120" value="').concat(esc(e.name), '"></label>\n <label>About (optional)<textarea name="about" rows="4" maxlength="1500">').concat(esc(e.about || ""), '</textarea></label>\n <label>Links, one per line (website, Instagram\u2026)<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(e).join("\n")), '</textarea></label>\n <label class="chk"><input type="checkbox" name="unlocked" ').concat(e.id && window.HPRIV[e.id] && window.HPRIV[e.id].unlocked ? "checked" : "", '> Allow this house to upload films now (skips the film count)</label><label>House login email (optional, used when the house claims its profile)<input name="lemail" type="email" value="').concat(esc(e.id && window.HPRIV[e.id] ? window.HPRIV[e.id].link_email || "" : ""), '"></label>\n <div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" id="hcx2">Cancel</button></div>').concat(note(), "</form></div>") : "";
-    return form + hsubHTML() + hclaimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">Production houses ('.concat(all.length, ')</h3><button class="btn" id="hadd">+ Add production house</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">Companies that made or co-produced films. A film can have more than one. Tick them inside each film\'s form.</p>').concat(all.length ? "<table><tr><th></th><th>Name</th><th>Films</th><th></th></tr>".concat(all.map((h) => '<tr><td><span class="crp" style="width:38px;height:38px;margin:0;border-radius:8px;display:inline-flex;font-size:1rem;background-image:'.concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : esc(h.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(h.name)).concat(window.HPRIV[h.id] && window.HPRIV[h.id].user_id ? '<br><small style="color:var(--mute)">Account linked \u2713 '.concat(esc(window.HPRIV[h.id].user_email || ""), "</small>") : window.HPRIV[h.id] && window.HPRIV[h.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.HPRIV[h.id].link_email), "</small>") : "", "</td><td>").concat(nf(h.id), '</td><td><button class="btn ghost" data-he="').concat(h.id, '">Edit</button> <button class="btn del" data-hd="').concat(h.id, '">Delete</button></td></tr>')).join(""), "</table>") : '<p class="empty">No production houses yet. Tap \u201C+ Add production house\u201D.</p>', "</div>");
+    return form + hsubHTML() + hclaimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">Production houses ('.concat(all.length, ')</h3><button class="btn" id="hadd">Add production house</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">Companies that made or co-produced films. A film can have more than one. Tick them inside each film\'s form.</p>').concat(all.length ? "<table><tr><th></th><th>Name</th><th>Films</th><th></th></tr>".concat(all.map((h) => '<tr><td><span class="crp" style="width:38px;height:38px;margin:0;border-radius:8px;display:inline-flex;font-size:1rem;background-image:'.concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : esc(h.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(h.name)).concat(window.HPRIV[h.id] && window.HPRIV[h.id].user_id ? '<br><small style="color:var(--mute)">Account linked \u2713 '.concat(esc(window.HPRIV[h.id].user_email || ""), "</small>") : window.HPRIV[h.id] && window.HPRIV[h.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.HPRIV[h.id].link_email), "</small>") : "", "</td><td>").concat(nf(h.id), '</td><td><button class="btn ghost" data-he="').concat(h.id, '">Edit</button> <button class="btn del" data-hd="').concat(h.id, '">Delete</button></td></tr>')).join(""), "</table>") : '<p class="empty">No production houses yet. Tap \u201CAdd production house\u201D.</p>', "</div>");
   }
   function housesBind() {
     const go = () => shell();
@@ -914,7 +1393,7 @@ const ADMIN = (() => {
       const g = okP().filter((p) => p.title_id == t.id).reduce((a, p) => a + +p.amount, 0), b = bud[t.id] || 0;
       return { t, g, b, n: g - b };
     }), tg = rows2.reduce((a, r) => a + r.g, 0), tb = rows2.reduce((a, r) => a + r.b, 0);
-    return '<div class="panel scroll"><h3 style="margin:0 0 .3rem">Film profit</h3><p style="color:var(--mute);font-size:.85rem;margin:.2rem 0 .8rem">Private to admins. Money made is the total paid by viewers for each film (before the house cut and payment fees). Enter each film\'s budget to see profit or loss.</p>\n <table><tr><th>Film</th><th>Budget (GH\u20B5)</th><th>Money made</th><th>Profit / loss</th><th>Budget recovered</th><th></th></tr>'.concat(rows2.map(({ t, g, b, n }) => "<tr><td>".concat(esc(t.title), '</td><td><input type="number" min="0" step="0.01" value="').concat(b || "", '" placeholder="0" data-bud="').concat(t.id, '" style="width:110px"></td><td>').concat(GH(g), '</td><td style="font-weight:700;color:').concat(!b ? "inherit" : n >= 0 ? "#2e9e5b" : "#d64545", '">').concat(b ? (n >= 0 ? "+" : "\u2212") + GH(Math.abs(n)) : "\u2013", "</td><td>").concat(b ? Math.round(g / b * 100) + "%" : "\u2013", "</td><td>").concat(b ? n >= 0 ? "In profit" : "Not recovered yet" : "No budget set", "</td></tr>")).join(""), "<tr><td><b>All films</b></td><td><b>").concat(GH(tb), "</b></td><td><b>").concat(GH(tg), "</b></td><td><b>").concat(tb ? (tg - tb >= 0 ? "+" : "\u2212") + GH(Math.abs(tg - tb)) : "\u2013", "</b></td><td>").concat(tb ? Math.round(tg / tb * 100) + "%" : "\u2013", '</td><td></td></tr></table><div class="acts"><button class="btn" id="budsave">Save budgets</button></div>').concat(note(), "</div>");
+    return '<div class="panel scroll"><p style="color:var(--mute);font-size:.85rem;margin:.2rem 0 .8rem">Private to admins. Money made is the total paid by viewers for each film (before the house cut and payment fees). Enter each film\'s budget to see profit or loss.</p>\n <table><tr><th>Film</th><th>Budget (GH\u20B5)</th><th>Money made</th><th>Profit / loss</th><th>Budget recovered</th><th></th></tr>'.concat(rows2.map(({ t, g, b, n }) => "<tr><td>".concat(esc(t.title), '</td><td><input type="number" min="0" step="0.01" value="').concat(b || "", '" placeholder="0" data-bud="').concat(t.id, '" style="width:110px"></td><td>').concat(GH(g), '</td><td style="font-weight:700;color:').concat(!b ? "inherit" : n >= 0 ? "#2e9e5b" : "#d64545", '">').concat(b ? (n >= 0 ? "+" : "\u2212") + GH(Math.abs(n)) : "\u2013", "</td><td>").concat(b ? Math.round(g / b * 100) + "%" : "\u2013", "</td><td>").concat(b ? n >= 0 ? "In profit" : "Not recovered yet" : "No budget set", "</td></tr>")).join(""), "<tr><td><b>All films</b></td><td><b>").concat(GH(tb), "</b></td><td><b>").concat(GH(tg), "</b></td><td><b>").concat(tb ? (tg - tb >= 0 ? "+" : "\u2212") + GH(Math.abs(tg - tb)) : "\u2013", "</b></td><td>").concat(tb ? Math.round(tg / tb * 100) + "%" : "\u2013", '</td><td></td></tr></table><div class="acts"><button class="btn" id="budsave">Save budgets</button></div>').concat(note(), "</div>");
   }
   const FPART = [["The film is ready to start", 20], ["Filming starts", 30], ["Filming is finished", 20], ["The first full cut is ready", 20], ["The finished film is delivered", 10]];
   function creatorsTab() {
@@ -969,7 +1448,7 @@ const ADMIN = (() => {
       const k = String(p.created_at).slice(0, 7);
       mm[k] = (mm[k] || 0) + houseOf(p);
     });
-    return '<div class="panel"><h3>House dashboard</h3><div class="revg"><div class="st"><b>'.concat(gh2(all), '</b>House earnings (all time)</div><div class="st"><b>').concat(gh2(mon), '</b>This month</div><div class="st"><b>').concat(gh2(gross), '</b>Total paid by viewers</div><div class="st"><b>').concat(gh2(paid), '</b>Paid out to owners</div><div class="st"><b>').concat(gh2(owe), '</b>Still owed to owners</div></div><p style="color:var(--mute)">House earnings are the house cut of every payment. Paystack\'s own fees are taken from your Paystack balance separately.</p><div class="acts"><button class="btn ghost" id="hcsv">Download CSV</button></div></div>\n <div class="panel scroll"><h3>By film</h3>').concat(per.length ? "<table><tr><th>Film</th><th>Viewers paid</th><th>House %</th><th>House earns</th></tr>".concat(per.map((x) => "<tr><td>".concat(esc(x.t.title), "</td><td>").concat(gh2(x.g), "</td><td>").concat(x.pct, "%</td><td>").concat(gh2(x.h), "</td></tr>")).join(""), "</table>") : "<p>No payments yet.</p>", '</div>\n <div class="panel scroll"><h3>By month</h3>').concat(Object.keys(mm).length ? "<table><tr><th>Month</th><th>House earns</th></tr>".concat(Object.keys(mm).sort().reverse().map((k) => "<tr><td>".concat(esc(k), "</td><td>").concat(gh2(mm[k]), "</td></tr>")).join(""), "</table>") : "<p>No payments yet.</p>", "</div>");
+    return '<div class="panel"><div class="revg"><div class="st"><b>'.concat(gh2(all), '</b>House earnings (all time)</div><div class="st"><b>').concat(gh2(mon), '</b>This month</div><div class="st"><b>').concat(gh2(gross), '</b>Total paid by viewers</div><div class="st"><b>').concat(gh2(paid), '</b>Paid out to owners</div><div class="st"><b>').concat(gh2(owe), '</b>Still owed to owners</div></div><p style="color:var(--mute)">House earnings are the house cut of every payment. Paystack\'s own fees are taken from your Paystack balance separately.</p><div class="acts"><button class="btn ghost" id="hcsv">Download CSV</button></div></div>\n <div class="panel scroll"><h3>By film</h3>').concat(per.length ? "<table><tr><th>Film</th><th>Viewers paid</th><th>House %</th><th>House earns</th></tr>".concat(per.map((x) => "<tr><td>".concat(esc(x.t.title), "</td><td>").concat(gh2(x.g), "</td><td>").concat(x.pct, "%</td><td>").concat(gh2(x.h), "</td></tr>")).join(""), "</table>") : "<p>No payments yet.</p>", '</div>\n <div class="panel scroll"><h3>By month</h3>').concat(Object.keys(mm).length ? "<table><tr><th>Month</th><th>House earns</th></tr>".concat(Object.keys(mm).sort().reverse().map((k) => "<tr><td>".concat(esc(k), "</td><td>").concat(gh2(mm[k]), "</td></tr>")).join(""), "</table>") : "<p>No payments yet.</p>", "</div>");
   }
   function payTab() {
     const ok = okP(), now = Date.now(), mo = /* @__PURE__ */ new Date();
@@ -980,7 +1459,7 @@ const ADMIN = (() => {
       const ps = ok.filter((p) => p.title_id == t.id);
       return { t, n: ps.length, r: ps.reduce((s, p) => s + Number(p.amount), 0) };
     }).sort((a, b) => b.r - a.r);
-    return '<div class="panel"><h3>Payments</h3><div class="revg"><div class="st"><b>'.concat(gh2(tot), '</b>Total revenue</div><div class="st"><b>').concat(gh2(mtot), '</b>This month</div><div class="st"><b>').concat(ok.length, '</b>Payments</div><div class="st"><b>').concat(act, '</b>Viewers with active access</div></div>\n <div class="acts"><button class="btn" id="pping">Check Paystack connection</button><button class="btn ghost" data-pexp="1">Download all payments (CSV)</button></div><p id="pout" style="color:var(--mute)">').concat(S.FF ? "" : "The video protection step has not been run yet (run 1_pay_setup.sql). ", "Set the price of each film in Films \u2192 Edit.</p></div>\n ").concat(donPanel(), '\n <div class="panel scroll"><h3>Revenue by film</h3><table><tr><th>Film</th><th>Price</th><th>Plays</th><th>Payments</th><th>Revenue</th><th>Owner owed</th><th></th></tr>').concat(per.map((x) => "<tr><td>".concat(esc(x.t.title), "</td><td>").concat(esc(priceSum(x.t.id)), "</td><td>").concat(x.t.plays || 0, "</td><td>").concat(x.n, "</td><td>").concat(gh2(x.r), "</td><td>").concat(gh2(Math.max(0, owedOf(x.t.id))), '</td><td><button class="btn ghost" data-rev="').concat(x.t.id, '">\u{1F4CA}</button> <button class="btn" data-pay="').concat(x.t.id, '" ').concat(owedOf(x.t.id) >= 1 && payeeOk(x.t.id) && !openOf(x.t.id) ? "" : "disabled", ' title="').concat(payeeOk(x.t.id) ? "" : "Add payee details in Films \u2192 Edit", '">Payout</button></td></tr>')).join(""), '</table><div class="acts" style="margin-top:.6rem"><button class="btn" id="payall">Pay out all films</button><button class="btn ghost" id="pbal">Check Paystack balance</button></div><p id="pbo" style="color:var(--mute)">Payouts go from your Paystack balance to the payee saved on each film. You will be asked to confirm before any money is sent.</p></div>\n <div class="panel scroll"><h3>Payout history</h3>').concat((S.POUT || []).length ? "<table><tr><th>When</th><th>Film</th><th>To</th><th>Amount</th><th>Status</th></tr>".concat(S.POUT.slice(0, 30).map((x) => "<tr><td>".concat(esc(new Date(x.created_at).toLocaleString()), "</td><td>").concat(esc(x.title_name || ""), "</td><td>").concat(esc(x.payee_name || ""), " ").concat(esc(x.payee_hint || ""), "</td><td>").concat(gh2(x.amount), "</td><td>").concat(esc(stLabel[x.status] || x.status)).concat(x.failure ? " \xB7 " + esc(x.failure) : "", "</td></tr>")).join(""), "</table>") : "<p>No payouts yet.</p>", '</div>\n <div class="panel scroll"><h3>Latest payments</h3>').concat(ok.length ? "<table><tr><th>When</th><th>Viewer</th><th>Film</th><th>Option</th><th>Paid</th></tr>".concat(ok.slice(0, 20).map((p) => "<tr><td>".concat(esc(new Date(p.created_at).toLocaleString()), "</td><td>").concat(esc(p.email || ""), "</td><td>").concat(esc((S.T.find((t) => t.id == p.title_id) || {}).title || ""), "</td><td>").concat(esc(p.option_label || p.days + " days"), "</td><td>").concat(gh2(p.amount), "</td></tr>")).join(""), "</table>") : "<p>No payments yet.</p>", "</div>");
+    return '<div class="panel"><div class="revg"><div class="st"><b>'.concat(gh2(tot), '</b>Total revenue</div><div class="st"><b>').concat(gh2(mtot), '</b>This month</div><div class="st"><b>').concat(ok.length, '</b>Payments</div><div class="st"><b>').concat(act, '</b>Viewers with active access</div></div>\n <div class="acts"><button class="btn" id="pping">Check Paystack connection</button><button class="btn ghost" data-pexp="1">Download all payments (CSV)</button></div><p id="pout" style="color:var(--mute)">').concat(S.FF ? "" : "The video protection step has not been run yet (run 1_pay_setup.sql). ", "Set the price of each film in Films \u2192 Edit.</p></div>\n ").concat(donPanel(), '\n <div class="panel scroll"><h3>Revenue by film</h3><table><tr><th>Film</th><th>Price</th><th>Plays</th><th>Payments</th><th>Revenue</th><th>Owner owed</th><th></th></tr>').concat(per.map((x) => "<tr><td>".concat(esc(x.t.title), "</td><td>").concat(esc(priceSum(x.t.id)), "</td><td>").concat(x.t.plays || 0, "</td><td>").concat(x.n, "</td><td>").concat(gh2(x.r), "</td><td>").concat(gh2(Math.max(0, owedOf(x.t.id))), '</td><td><button class="btn ghost" data-rev="').concat(x.t.id, '">Dashboard</button> <button class="btn" data-pay="').concat(x.t.id, '" ').concat(owedOf(x.t.id) >= 1 && payeeOk(x.t.id) && !openOf(x.t.id) ? "" : "disabled", ' title="').concat(payeeOk(x.t.id) ? "" : "Add payee details in Films \u2192 Edit", '">Payout</button></td></tr>')).join(""), '</table><div class="acts" style="margin-top:.6rem"><button class="btn" id="payall">Pay out all films</button><button class="btn ghost" id="pbal">Check Paystack balance</button></div><p id="pbo" style="color:var(--mute)">Payouts go from your Paystack balance to the payee saved on each film. You will be asked to confirm before any money is sent.</p></div>\n <div class="panel scroll"><h3>Payout history</h3>').concat((S.POUT || []).length ? "<table><tr><th>When</th><th>Film</th><th>To</th><th>Amount</th><th>Status</th></tr>".concat(S.POUT.slice(0, 30).map((x) => "<tr><td>".concat(esc(new Date(x.created_at).toLocaleString()), "</td><td>").concat(esc(x.title_name || ""), "</td><td>").concat(esc(x.payee_name || ""), " ").concat(esc(x.payee_hint || ""), "</td><td>").concat(gh2(x.amount), "</td><td>").concat(esc(stLabel[x.status] || x.status)).concat(x.failure ? " \xB7 " + esc(x.failure) : "", "</td></tr>")).join(""), "</table>") : "<p>No payouts yet.</p>", '</div>\n <div class="panel scroll"><h3>Latest payments</h3>').concat(ok.length ? "<table><tr><th>When</th><th>Viewer</th><th>Film</th><th>Option</th><th>Paid</th></tr>".concat(ok.slice(0, 20).map((p) => "<tr><td>".concat(esc(new Date(p.created_at).toLocaleString()), "</td><td>").concat(esc(p.email || ""), "</td><td>").concat(esc((S.T.find((t) => t.id == p.title_id) || {}).title || ""), "</td><td>").concat(esc(p.option_label || p.days + " days"), "</td><td>").concat(gh2(p.amount), "</td></tr>")).join(""), "</table>") : "<p>No payments yet.</p>", "</div>");
   }
   function bindPay() {
     bindCreators();
@@ -1023,7 +1502,14 @@ const ADMIN = (() => {
     const f = $("#f");
     if (f) f.onsubmit = async (e) => {
       e.preventDefault();
-      const btn = f.querySelector("button:not([type=button])"), ok = $(".ok"), v = Object.fromEntries(new FormData(f));
+      const btn = f.querySelector("button:not([type=button])"), ok = f.querySelector(".ok"), v = Object.fromEntries(new FormData(f));
+      if (!v.title.trim()) {
+        f.__tab("about");
+        f.elements.title.focus();
+        return toast("Give the film a title first.", 1);
+      }
+      if (f.__busy()) return toast("Your stills are still being added. Try again in a moment.", 1);
+      ok.textContent = "Saving\u2026";
       btn.disabled = true;
       let r;
       try {
@@ -1068,7 +1554,7 @@ const ADMIN = (() => {
         const had = S.edit && Array.isArray(S.edit.credits) ? S.edit.credits.length : 0;
         if (had && !cr.length && !confirm("This will remove all " + had + " cast and crew from the film. Is that what you want?")) throw new Error("Nothing was saved. The cast and crew are still there.");
         const dp = cr.find((x) => /^director$/i.test(x.r || ""));
-        const row = { donate_on: !!v.donate_on, in_production: v.status === "making", fund_goal: v.fund_goal ? +v.fund_goal : null, ep_slots: Math.max(0, Math.min(100, +v.ep_slots || 0)), ep_price: v.ep_price ? +v.ep_price : null, trailer_url: trailer || null, allow_rate: !!v.allow_rate, allow_comment: !!v.allow_comment, runtime: rt, title: v.title.trim(), year: v.year ? +v.year : null, genre: v.genre || null, director: dp && window.PPL[dp.pid] ? window.PPL[dp.pid].name : null, series_name: (v.series_name || "").trim() || null, episode_no: v.episode_no ? +v.episode_no : null, subtitles_url: subs || null, credits: cr, description: v.description || null, synopsis: (v.synopsis || "").trim() || null, behind: (v.behind || "").trim() || null, poster_url: poster || null, video_url: S.FF ? null : video || null, row_id: v.row_id ? +v.row_id : null, featured: !!v.featured, status: v.status === "making" ? "soon" : v.status || "published", title_img: tpic || null, age_rating: v.age_rating || null, hook: (v.hook || "").trim() || null, banner_pc: imgs.pc, banner_phone: imgs.phone, header_img: imgs.head, focus, publish_at: v.publish_at && v.status !== "making" ? (/* @__PURE__ */ new Date(v.publish_at + ":00Z")).toISOString() : null };
+        const row = { donate_on: !!v.donate_on, in_production: v.status === "making", fund_goal: v.fund_goal ? +v.fund_goal : null, ep_slots: Math.max(0, Math.min(100, +v.ep_slots || 0)), ep_price: v.ep_price ? +v.ep_price : null, trailer_url: trailer || null, allow_rate: !!v.allow_rate, allow_comment: !!v.allow_comment, runtime: rt, title: v.title.trim(), year: v.year ? +v.year : null, genre: v.genre || null, director: dp && window.PPL[dp.pid] ? window.PPL[dp.pid].name : null, series_name: (v.series_name || "").trim() || null, episode_no: v.episode_no ? +v.episode_no : null, subtitles_url: subs || null, credits: cr, stills: JSON.parse(v.stills_json || "[]"), description: v.description || null, synopsis: (v.synopsis || "").trim() || null, behind: (v.behind || "").trim() || null, poster_url: poster || null, video_url: S.FF ? null : video || null, row_id: v.row_id ? +v.row_id : null, featured: !!v.featured, status: v.status === "making" ? "soon" : v.status || "published", title_img: tpic || null, age_rating: v.age_rating || null, hook: (v.hook || "").trim() || null, banner_pc: imgs.pc, banner_phone: imgs.phone, header_img: imgs.head, focus, publish_at: v.publish_at && v.status !== "making" ? (/* @__PURE__ */ new Date(v.publish_at + ":00Z")).toISOString() : null };
         let tid;
         if (S.edit) {
           r = await sb.from("titles").update(row).eq("id", S.edit.id);
@@ -1119,11 +1605,12 @@ const ADMIN = (() => {
       };
       f.addEventListener("input", pv);
       initSlots(f, pv);
-      f.querySelectorAll("[data-pv]").forEach((b) => b.onclick = () => {
-        mode = b.dataset.pv;
+      f.querySelectorAll("[name=_pw]").forEach((b) => b.onchange = () => {
+        mode = b.value;
         pv();
       });
       pv();
+      formUI(f, pv);
     }
     if (f) f.querySelectorAll("[name=source]").forEach((r) => r.onchange = () => {
       const up = f.elements.source.value === "upload";
@@ -1140,16 +1627,18 @@ const ADMIN = (() => {
       };
     }
     const shut = () => {
+      if (f && f.dirty && !confirm("Close without saving? Your changes will be lost.")) return;
       S.edit = null;
       S.fopen = false;
       shell();
     };
-    ["#cancel", "#cancel2"].forEach((i) => {
+    ["#cancel"].forEach((i) => {
       const c = $(i);
       if (c) c.onclick = shut;
     });
     const fa = $("#fadd");
     if (fa) fa.onclick = () => {
+      S.ftab = "about";
       S.edit = null;
       S.fopen = true;
       shell();
@@ -1161,7 +1650,7 @@ const ADMIN = (() => {
       const ft = () => {
         S.fq = fq.value;
         const q = fq.value.trim().toLowerCase();
-        document.querySelectorAll("#ft tr[data-q]").forEach((r) => r.style.display = !q || r.dataset.q.includes(q) ? "" : "none");
+        document.querySelectorAll("#ft [data-q]").forEach((r) => r.style.display = !q || r.dataset.q.includes(q) ? "" : "none");
       };
       fq.oninput = ft;
       ft();
@@ -1170,6 +1659,7 @@ const ADMIN = (() => {
     peopleBind();
     document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => {
       S.edit = S.T.find((t) => t.id == b.dataset.edit);
+      S.ftab = "about";
       S.fopen = true;
       shell();
       scrollTo(0, 0);
