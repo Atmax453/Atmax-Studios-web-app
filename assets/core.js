@@ -61,7 +61,7 @@ const toLogin = (msg, mode) => {
   }
   navTo("/login/" + (mode === "up" ? "?m=up" : ""));
 };
-const LEGAL = '<div class="legal"><a href="/book/">Book a shoot</a>\xB7<a href="/films/">Films</a>\xB7<a href="/people/">Cast &amp; crew</a>\xB7<a href="/filmmakers/">For filmmakers</a>\xB7<a href="/about.html" target="_blank" rel="noopener">About</a>\xB7<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>\xB7<a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></div>';
+const LEGAL = '<div class="legal"><a href="/book/">Book a shoot</a>\xB7<a href="/films/">Films</a>\xB7<a href="/people/">Cast &amp; crew</a>\xB7<a href="/filmmakers/">Creator Program</a>\xB7<a href="/filmmakers/roles/">Open Roles</a>\xB7<a href="/about.html" target="_blank" rel="noopener">About</a>\xB7<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>\xB7<a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></div>';
 const esc = (s) => String(s != null ? s : "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let S = { set: {}, user: null, sub: null, view: "home", q: "", mode: "in", T: [], R: [], L: [], H: [], isAdmin: false, preview: false };
 window.__ROOT = S;
@@ -283,6 +283,14 @@ async function go(msg) {
     app.innerHTML = '<div class="login"><div class="card"><h1>Back soon</h1><p>'.concat(esc(S.set.brand || "ATMAX"), ' is down for maintenance.</p><button class="btn" id="mo">Sign out</button></div></div>');
     $("#mo").onclick = out;
     return;
+  }
+  try {
+    const b = JSON.parse(localStorage.getItem("atmax_back") || "null");
+    if (b) {
+      localStorage.removeItem("atmax_back");
+      if (Date.now() - b.t < 18e5 && /^\/filmmakers\/[\w\/#-]*$/.test(b.u)) return navTo(b.u);
+    }
+  } catch (e) {
   }
   if (S.isAdmin && !S.preview) {
     if (PAGE === "admin") return ADMIN.start();
@@ -1632,7 +1640,22 @@ const crewRow = () => {
   const L = [...peopleIdx().values()].filter((e) => e.films.length).slice(0, 12);
   return L.length ? '<section class="rw cwr"><h3 class="rowt">Cast and crew</h3><div class="cws">'.concat(L.map((e) => '<button class="cw" data-pn="'.concat(esc(e.k), '"><i style="').concat(e.p ? "background-image:url('".concat(esc(e.p), "')") : "", '">').concat(e.p ? "" : esc(e.n.charAt(0).toUpperCase()), "</i><b>").concat(esc(e.n.toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()))).concat(vb(e.id), "</b><small>").concat(esc([...e.roles][0] || ""), "</small></button>")).join(""), "</div></section>") : "";
 };
-const doors = () => '<section class="dors"><a class="dor" href="/filmmakers/" style="background-image:url(/assets/welcome/b2.jpg);background-position:50% 25%"><span><b>Earn from your film</b>Put your film online and get a share each time someone pays to watch.</span></a><a class="dor" href="/book/" style="background-image:url(/assets/welcome/b4.jpg);background-position:50% 12%"><span><b>Book a shoot</b>Weddings, events, documentaries, portraits and tours.</span></a></section>';
+async function helpRow() {
+  if (!document.getElementById("hfr")) return;
+  try {
+    if (!S.HF) S.HF = (await sb.rpc("cr_films")).data || [];
+  } catch (e) {
+    return;
+  }
+  const el = document.getElementById("hfr"), l = Array.isArray(S.HF) ? S.HF.filter((f) => S.T.some((t) => t.id == f.id)) : [];
+  if (!el || !l.length) return;
+  el.className = "rw hfr";
+  el.innerHTML = '<h3 class="rowt">Films you can help make</h3><div class="hfs">'.concat(l.map((f) => {
+    const p = +f.goal > 0 ? Math.min(100, Math.floor(f.raised / f.goal * 100)) : 0;
+    return '<div class="hf"><i style="'.concat(f.poster ? "background-image:url('".concat(esc(f.poster), "')") : "", '"></i><div><b>').concat(esc(f.title), "</b>").concat(+f.goal > 0 ? '<div class="fprog"><i style="width:'.concat(p, '%"></i></div>') : "", "<small>").concat(GH(f.raised), " raised").concat(+f.goal > 0 ? " of ".concat(GH(f.goal)) : "", '</small><button class="don" data-don="').concat(f.id, '">Fund this film</button></div></div>');
+  }).join(""), "</div>");
+}
+const doors = () => '<section class="dors"><a class="dor" href="/filmmakers/" style="background-image:url(/assets/welcome/b2.jpg);background-position:50% 25%"><span><b>Creator Program</b>Earn from your film, raise funds for the next one, or find paid film work.</span></a><a class="dor" href="/book/" style="background-image:url(/assets/welcome/b4.jpg);background-position:50% 12%"><span><b>Book a shoot</b>Weddings, events, documentaries, portraits and tours.</span></a></section>';
 function frHome(f, hh, rest) {
   const dd = (t) => {
     try {
@@ -1674,7 +1697,7 @@ function body() {
     if (FEW()) {
       const all = [...S.T].filter((t) => t.status !== "soon").sort((a, b) => b.id - a.id);
       if (all.length > 1) h = rail("All films", all) + h;
-      h += crewRow() + doors();
+      h += '<div id="hfr"></div>' + crewRow() + doors();
     } else {
     h += S.R.map((r) => {
       let a = S.T.filter((t) => t.row_id == r.id);
@@ -1688,9 +1711,11 @@ function body() {
     const loose = S.T.filter((t) => !t.row_id);
     h += rail("More to watch", loose);
     }
+    if (!FEW()) h += '<div id="hfr"></div>';
     if (FR() && f) h = frHome(f, hh, h);
   }
   $("#body").innerHTML = "<main>" + h + "</main>" + LEGAL;
+  helpRow();
   document.querySelectorAll(".cw").forEach((b) => b.onclick = () => personSheet(b.dataset.pn));
   lbInit();
   if (q) searchBind();
@@ -1927,11 +1952,12 @@ async function donate(id) {
   const t = id ? S.T.find((x) => x.id == id) : null;
   if (S.set.donate === false || t && !donOn(t)) return ptoast("Donations are switched off right now.");
   const hasEp = !!(t && t.in_production && +t.ep_slots > 0 && +t.ep_price > 0);
-  let left = 0;
-  if (hasEp) {
+  let left = 0, fee = null;
+  if (t && t.in_production) {
     try {
       const r = await sb.rpc("film_funding", { p_title: t.id });
-      left = +t.ep_slots - (+(r.data || {}).eps || 0);
+      fee = (r.data || {}).fee;
+      left = hasEp ? +t.ep_slots - (+(r.data || {}).eps || 0) : 0;
     } catch (e) {
     }
   }
@@ -1940,7 +1966,7 @@ async function donate(id) {
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
   const q = [5, 10, 20, 50, 100].filter((x) => x >= min);
-  m.innerHTML = '<div class="mbox"><div class="mbody"><h3>'.concat(prod ? "Fund" : "Donate to", " ").concat(t ? esc(t.title) : esc(S.set.brand || "ATMAX STUDIOS"), "</h3><p>").concat(prod ? "This film is still being made. Your gift helps pay for the shoot and the people working on it." : t ? "Your donation supports this film and the people who made it." : "Your donation supports African film-makers on ATMAX STUDIOS.", " It is a gift, not a purchase, and it does not unlock any film. You choose the amount and pay safely with Mobile Money or card through Paystack.</p>").concat(left > 0 ? '<div class="fbox"><label class="chk"><input type="checkbox" id="dep"> <b>Become an Executive Producer</b> for '.concat(GH(t.ep_price), " or more (").concat(left, " of ").concat(t.ep_slots, " spot").concat(t.ep_slots == 1 ? "" : "s", ' left)</label><p>Your name goes in the film\'s credits as Executive Producer, and you get your own producer profile page on ATMAX STUDIOS.</p><input id="dnm" maxlength="60" placeholder="Name to show in the credits" value="').concat(esc(S.me && S.me.name || ""), '" style="display:none;width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit"></div>') : hasEp ? "<p><small>All the Executive Producer spots on this film are taken. You can still donate any amount.</small></p>" : "", '<div class="dq">').concat(q.map((x) => '<button type="button" data-q="'.concat(x, '">').concat(GH(x), "</button>")).join(""), '</div><label class="dam"><b>GH\u20B5</b><input id="damt" type="number" inputmode="decimal" min="').concat(min, '" step="1" placeholder="Other amount" aria-label="Donation amount in cedis"></label><small>Smallest donation: ').concat(GH(min), '</small><div class="err" id="derr" role="alert"></div><div class="acts"><button class="don" id="dgo">Donate</button><button class="btn ghost" id="dc">Cancel</button></div></div></div>');
+  m.innerHTML = '<div class="mbox"><div class="mbody"><h3>'.concat(prod ? "Fund" : "Donate to", " ").concat(t ? esc(t.title) : esc(S.set.brand || "ATMAX STUDIOS"), "</h3><p>").concat(prod ? "This film is still being made. Your gift helps pay for the shoot and the people working on it." : t ? "Your donation supports this film and the people who made it." : "Your donation supports African film-makers on ATMAX STUDIOS.", " It is a gift, not a purchase, and it does not unlock any film. You choose the amount and pay safely with Mobile Money or card through Paystack.</p>", prod ? "<p><small>It is not refundable. ".concat(fee != null ? "ATMAX STUDIOS keeps ".concat(+fee, "% for running the platform. ") : "", 'The rest is released to the filmmaker in five parts as the film is made. <a href="/filmmakers/#fund" target="_blank" rel="noopener">How funding works</a></small></p>') : "").concat(left > 0 ? '<div class="fbox"><label class="chk"><input type="checkbox" id="dep"> <b>Become an Executive Producer</b> for '.concat(GH(t.ep_price), " or more (").concat(left, " of ").concat(t.ep_slots, " spot").concat(t.ep_slots == 1 ? "" : "s", ' left)</label><p>Your name goes in the film\'s credits as Executive Producer, and you get your own producer profile page on ATMAX STUDIOS.</p><input id="dnm" maxlength="60" placeholder="Name to show in the credits" value="').concat(esc(S.me && S.me.name || ""), '" style="display:none;width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit"></div>') : hasEp ? "<p><small>All the Executive Producer spots on this film are taken. You can still donate any amount.</small></p>" : "", '<div class="dq">').concat(q.map((x) => '<button type="button" data-q="'.concat(x, '">').concat(GH(x), "</button>")).join(""), '</div><label class="dam"><b>GH\u20B5</b><input id="damt" type="number" inputmode="decimal" min="').concat(min, '" step="1" placeholder="Other amount" aria-label="Donation amount in cedis"></label><small>Smallest donation: ').concat(GH(min), '</small><div class="err" id="derr" role="alert"></div><div class="acts"><button class="don" id="dgo">Donate</button><button class="btn ghost" id="dc">Cancel</button></div></div></div>');
   document.body.appendChild(m);
   const close = () => m.remove();
   m.onclick = (e) => {

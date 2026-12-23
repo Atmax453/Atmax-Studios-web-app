@@ -79,6 +79,14 @@
     [
       "Film distribution for filmmakers",
       "/filmmakers/"
+    ],
+    [
+      "Film jobs and acting roles",
+      "/filmmakers/roles/"
+    ],
+    [
+      "Film funding",
+      "/filmmakers/fund/"
     ]
   ]
 }
