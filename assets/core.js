@@ -3129,14 +3129,14 @@ if (TV) {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";
   };
   document.addEventListener("keydown", (e) => {
-    const k = e.key, a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName), tops = [...document.querySelectorAll(".player,.mod")].pop();
+    const k = e.key, a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName), tops = [...document.querySelectorAll(".player,.mod,.fov")].pop();
     let top = tops;
     if (k === "Escape" || k === "Backspace" && !typing || e.keyCode === 10009 || e.keyCode === 461 || k === "GoBack" || k === "BrowserBack") {
       if (top) {
         e.preventDefault();
         S.bk = Date.now();
         if (top.__back && top.__back()) return;
-        const c = top.querySelector("#cl,.x,#g3");
+        const c = top.querySelector("#cl,.x,#g3,#cancel,.fclose");
         c ? c.click() : top.remove();
       }
       return;
@@ -3181,7 +3181,7 @@ if (TV) {
   TVO.sync = () => {
     clearTimeout(bt);
     bt = setTimeout(() => {
-      const open = document.querySelector(".mod,.player");
+      const open = document.querySelector(".mod,.player,.fov");
       if (open && !pushed) {
         pushed = 1;
         history.pushState({ ov: 1 }, "");
@@ -3194,9 +3194,9 @@ if (TV) {
   addEventListener("popstate", () => {
     if (!pushed) return;
     pushed = 0;
-    const top = [...document.querySelectorAll(".player,.mod")].pop();
+    const top = [...document.querySelectorAll(".player,.mod,.fov")].pop();
     if (top && Date.now() - (S.bk || 0) > 600 && !(top.__back && top.__back())) {
-      const c = top.querySelector("#cl,.x,#g3");
+      const c = top.querySelector("#cl,.x,#g3,#cancel,.fclose");
       c ? c.click() : top.remove();
     }
     TVO.sync();

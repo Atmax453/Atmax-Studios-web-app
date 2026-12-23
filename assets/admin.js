@@ -462,7 +462,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       }));
     });
     root.querySelectorAll("input[type=file]").forEach((i) => {
-      if (i.classList.contains("crf") || i.closest(".fpkb")) return;
+      if (i.closest(".crp,.fpkb")) return;
       const w = document.createElement("span"), n = document.createElement("small");
       w.className = "dbn fpkb";
       w.textContent = "Choose file";
@@ -514,7 +514,10 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       S.ftab = k;
     }
     const k0 = tabOf(S.tab) ? S.tab : "home", cur = tabOf(k0), im = S.set.logo ? `<img src="${esc(dimg(S.set.logo))}" alt="">` : "";
-    app.innerHTML = `<div id="adm" class="ax"><aside class="axs"><div class="axb">${im}<b>${esc(S.set.brand || "Admin")}<small>Admin</small></b></div><nav aria-label="Admin menu">${MENU.map((g) => (g[0] ? `<h6>${g[0]}</h6>` : "") + g.slice(1).map((x) => `<button type="button" data-t="${x[0]}" ${x[0] === k0 ? 'aria-current="page"' : ""}>${ic(x[0])}${x[1]}</button>`).join("")).join("")}</nav><div class="axf"><button type="button" id="vs">${ic("eye")}See the site</button><button type="button" data-adl>${dIC.sun}<span></span></button><button type="button" id="out">${ic("out")}Sign out</button></div></aside><div class="axv"></div><div class="axm"><div class="axh"><button type="button" class="dib axo" aria-label="Open the menu" aria-expanded="false">${ic("menu")}</button><div><h1>${cur[1]}</h1><p>${cur[2]}</p></div></div><main id="pane" class="p-${k0}"></main></div></div>`;
+    app.innerHTML = `<div id="adm" class="ax"><aside class="axs"><div class="axb">${im}<b>${esc(S.set.brand || "Admin")}<small>Admin</small></b></div><nav aria-label="Admin menu">${MENU.map((g) => {
+      const its = g.slice(1).map((x) => `<button type="button" data-t="${x[0]}" ${x[0] === k0 ? 'aria-current="page"' : ""}>${ic(x[0])}<span>${x[1]}</span></button>`).join(""), on = g.slice(1).some((x) => x[0] === k0);
+      return g[0] ? `<div class="axg"><button type="button" class="axt" aria-expanded="${on}">${g[0]}</button><div ${on ? "" : "hidden"}>${its}</div></div>` : its;
+    }).join("")}</nav><div class="axf"><button type="button" id="vs">${ic("eye")}<span>See the site</span></button><button type="button" data-adl>${dIC.sun}<span></span></button><button type="button" id="out">${ic("out")}<span>Sign out</span></button></div></aside><div class="axv"></div><div class="axm"><div class="axh"><button type="button" class="dib axo" aria-label="Open the menu" aria-expanded="false">${ic("menu")}</button><div><h1>${cur[1]}</h1><p>${cur[2]}</p></div></div><main id="pane" class="p-${k0}"></main></div></div>`;
     const U = users().split('<div class="panel scroll">'), P = { home, films, rows, pay: payTab, house: houseTab, people: peopleTab, profit: profitTab, creators: creatorsTab, houses: housesTab, look, users: () => '<div class="panel scroll">' + U[1], team: () => U[0], site, ann, stats, backup, pics };
     $("#pane").innerHTML = (P[k0] || home)();
     const A = $("#adm"), menu = (on) => {
@@ -523,6 +526,15 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     };
     A.querySelector(".axo").onclick = () => menu(!A.classList.contains("mo"));
     A.querySelector(".axv").onclick = () => menu(false);
+    /* one group open at a time keeps the menu short */
+    A.querySelectorAll(".axt").forEach((b) => b.onclick = () => {
+      const was = b.getAttribute("aria-expanded") === "true";
+      A.querySelectorAll(".axt").forEach((x) => {
+        const on = x === b && !was;
+        x.setAttribute("aria-expanded", on);
+        x.nextElementSibling.hidden = !on;
+      });
+    });
     A.onkeydown = (e) => {
       if (e.key === "Escape") menu(false);
     };
@@ -555,6 +567,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     if (da) dashMount(da, 0);
     bind();
     if (S.msg) toast(S.msg);
+    if (TVO.sync) TVO.sync();
   }
   const note = () => '<div class="ok" role="status">'.concat(esc(S.msg), "</div>");
   const PSL = [["title_img", "Title picture"], ["poster_url", "Tile poster"], ["banner_pc", "PC banner"], ["banner_phone", "Phone banner"], ["header_img", "Details header"]];
