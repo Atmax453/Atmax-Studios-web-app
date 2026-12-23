@@ -25,7 +25,12 @@ export async function client(p, src, now) {
   if (t === "due" && (c.paid > 0 || c.wait.length)) return null;
   if (t === "soon" && !acc) return null;
   switch (t) {
-    case "got": subject = `We have your booking request, ${ref}`; h = "We have your request"; sub = `${svc(T)}, ${W}`;
+    case "got": if (!c.priced && !tour) {
+        subject = `We have your quote request, ${ref}`; h = "We have your quote request"; sub = `${svc(T)}, ${W}`;
+        const ask = `https://wa.me/${A.intl(A.DB.set.agency)}?text=${encodeURIComponent(`Hello ATMAX STUDIOS, I asked for a quote, booking number ${ref}. Here is what I have in mind: `)}`;
+        body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will message you on WhatsApp to talk about what you need and agree on a price. <b>You pay nothing now.</b>`) + where + row(btn(ask, "Talk to us on WhatsApp", "#128c4a", "#ffffff"), "4px 28px 10px") + row(btn(link, "See your request", "#f3ecea", "#1a1416"), "0 28px 26px"); break;
+      }
+      subject = `We have your booking request, ${ref}`; h = "We have your request"; sub = `${svc(T)}, ${W}`;
       body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will check your date and answer you soon. <b>You pay nothing now.</b> When we accept, we email your invoice here.`) + where + see(); break;
     case "accepted": subject = `Your booking is accepted, invoice ${ref}`; h = secured ? "Your date is secured" : "Your booking is accepted"; sub = `${svc(T)}, ${W}`; pdf = true;
       body = pic + "@" + date + text(`${hi}Good news, we are free on your date. ${att}${secured || c.bal <= 0 ? "" : " Your date is secured once we receive the deposit."}`) + owe + sums + where + see(); break;
