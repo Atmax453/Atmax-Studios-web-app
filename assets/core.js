@@ -65,7 +65,7 @@ const toLogin = (msg, mode) => {
   navTo("/login/" + (mode === "up" ? "?m=up" : ""));
 };
 /* the wide Creator Program strip that sits above the footer on every streaming page */
-const CSTRIP = '<section class="cprog"><div class="cpw"><h3>Creator Program</h3><p>Earn from your film, raise funds for the next one, or find paid film work.</p><div class="cpb"><a class="btn" href="/filmmakers/">Join the program</a><a class="btn ghost" href="/filmmakers/roles/">See open roles</a></div></div></section>';
+const CSTRIP = '<section class="cprog"><div class="cpw"><h3>Creator Program</h3><p>Earn from your film, raise funds for the next one, or find paid film work. Love films? Fund one, or become an Executive Producer.</p><div class="cpb"><a class="btn" href="/filmmakers/">Join the program</a><a class="btn ghost" href="/filmmakers/roles/">See open roles</a><a class="btn ghost" href="/filmmakers/fund/">Fund a film</a></div></div></section>';
 const LEGAL = '<div class="legal"><a href="/films/">Films</a>\xB7<a href="/people/">Cast &amp; crew</a>\xB7<a href="/filmmakers/">Creator Program</a>\xB7<a href="/filmmakers/roles/">Open Roles</a>\xB7<a href="/about.html" target="_blank" rel="noopener">About</a>\xB7<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>\xB7<a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></div>';
 const esc = (s) => String(s != null ? s : "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let S = { set: {}, user: null, sub: null, view: "home", q: "", mode: "in", T: [], R: [], L: [], H: [], isAdmin: false, preview: false };
