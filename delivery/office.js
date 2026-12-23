@@ -202,7 +202,7 @@ function example(){
   plan.stops=[["Beebianyeha, Swedru (example)",5.5406,-0.6957],["Sankor, Winneba (example)",5.3539,-0.6102],["Ekwamkrom, Swedru (example)",5.5100,-0.6926],["UEW, Winneba (example)",5.3703,-0.6318],["Swedru centre (example)",5.5344,-0.6999]].map(([name,lat,lng])=>({id:uid(),name,phone:"",landmark:"",note:"",ghpost:"",by:"",cash:"",mins:"",conf:"placed",lat,lng}));
   result=null; save(); drawList(); drawMap(true);
 }
-function vehicleSwitch(){ const b=(v,t)=>el("button",{type:"button","aria-pressed":String(settings.vehicle===v),disabled:busy,onclick:()=>{ if(settings.vehicle===v) return; settings.vehicle=v; store.set("settings",settings); if(result) calculate(true); else drawList(); }},t);
+function vehicleSwitch(){ const b=(v,t)=>el("button",{type:"button","aria-pressed":String(settings.vehicle===v),disabled:busy,onclick:()=>{ if(settings.vehicle===v) return; settings.vehicle=v; store.set("settings",settings); if(result) calculate(true); else drawList(); }},vehicleIcon(v),t);
   return el("div",{class:"seg",role:"group","aria-label":"Vehicle"},b("bike","Motorbike"),b("car","Car or van")); }
 
 /* ---------- send a run: saves it in the shared database and makes the private links ---------- */
@@ -250,7 +250,7 @@ async function showRun(id){
     open.head.replaceChildren(el("div",{class:"row"},el("b",{style:"flex:1"},STATE[s.status]),el("button",{type:"button",onclick:e=>copy(record(s),e.target)},"Copy record")),
       s.dispute==="open"?el("button",{class:"primary",type:"button",onclick:()=>{ const t=el("textarea",{placeholder:"What was agreed"}), m=el("div"), x=openDialog("Settle this problem",el("div",{class:"db stack"},el("p",{},"The rider and the customer will both see what you write. It cannot be changed later."),t,m),el("div",{class:"foot"},el("button",{class:"primary",type:"button",onclick:async()=>{ try{ await rpc("dl_office_act",{stop:s.id,act:"settle",d:{body:t.value}},true); x.close(); runPoll.now(); }catch(e){ m.replaceChildren(el("p",{class:"msg bad"},e.message)); } }},"Mark as settled"))); }},"Settle the problem"):""); }
   function draw(){ const r=data.run, S=data.stops;
-    const m=S.map(s=>({lat:s.lat,lng:s.lng,label:s.seq,title:s.name,kind:s.status==="done"||s.status==="failed"?s.status:s.status==="waiting"?"":"start",click:()=>openStop(s)})); if(r.lat!=null) m.push({lat:r.lat,lng:r.lng,label:r.vehicle==="car"?"Car":"Bike",kind:"van"});
+    const m=S.map(s=>({lat:s.lat,lng:s.lng,label:s.seq,title:s.name,kind:s.status==="done"||s.status==="failed"?s.status:s.status==="waiting"?"":"start",click:()=>openStop(s)})); if(r.lat!=null) m.push({lat:r.lat,lng:r.lng,vehicle:r.vehicle,title:r.vehicle==="car"?"Car":"Motorbike",kind:"van"});
     map.marks(m); map.line(data.track.map(t=>({lat:t[0],lng:t[1]})),[]); if(first){ map.fit(m); first=false; }
     const k=JSON.stringify([S,r.pos_at&&ago(r.pos_at),r.opened_at,r.ended_at,box.of().length,seen]); if(k===sig) return; sig=k; const at=panel.scrollTop, open_=S.filter(s=>s.dispute==="open").length;
     panel.replaceChildren(el("div",{class:"top"},el("h1",{},r.rider_name?r.rider_name+"'s run":"Run"),el("button",{class:"quiet",type:"button",onclick:back},"Back to planning")),

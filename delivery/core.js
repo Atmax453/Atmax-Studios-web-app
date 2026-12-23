@@ -200,7 +200,11 @@ function leafletMap(host,c,z,sat){
     destroy(){ savedAttach.delete(under); setTimeout(()=>map.remove(),500); }
   };
 }
-const pinNode=m=>el("div",{class:"pin "+(m.kind||""),title:m.title||""},String(m.label??""));
+const pinNode=m=>el("div",{class:"pin "+(m.kind||""),title:m.title||""},m.vehicle?vehicleIcon(m.vehicle):String(m.label??""));
+/* the app's own car and motorbike symbols */
+function vehicleIcon(v){ const s=el("span",{class:"vi","aria-hidden":"true"}); s.innerHTML=v==="car"
+  ?'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M5.5 10 7 5.8a2 2 0 0 1 1.9-1.3h6.2A2 2 0 0 1 17 5.8L18.5 10a2.5 2.5 0 0 1 2.5 2.5V18h-2v1.4a1.1 1.1 0 0 1-1.1 1.1h-.8a1.1 1.1 0 0 1-1.1-1.1V18H8v1.4a1.1 1.1 0 0 1-1.1 1.1h-.8A1.1 1.1 0 0 1 5 19.400V18H3v-5.500A2.500 2.500 0 0 1 5.500 10Zm2.200 0h8.600l-1.200-3.500H8.900ZM6.700 12.700a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Zm10.600 0a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Z"/></svg>'
+  :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="16.500" r="3.200"/><circle cx="19" cy="16.500" r="3.200"/><path d="M19 16.500 15.200 6.500h2.600"/><path d="M3.500 10h5l2 1.500h6.300l-3 5H8.200" fill="currentColor"/></svg>'; return s; }
 async function googleMap(host,c,z,sat){
   const {Map:GMap}=await google.maps.importLibrary("maps");
   const map=new GMap(host,{center:c,zoom:z,mapTypeId:sat?"hybrid":"roadmap",mapTypeControl:false,streetViewControl:false,fullscreenControl:false,gestureHandling:"greedy",clickableIcons:false,rotateControl:false,tilt:0});
