@@ -17,5 +17,6 @@ try{if(!location.hash&&!location.search.replace(/[?&](utm_\w+|fbclid|gclid|igshi
 
 <script src="/assets/core.js?v=93"></script>
 <script>ATMAX_START()</script>
-<script>if(/\bhi\b/.test(document.documentElement.className)){var _w=document.createElement("script");_w.onerror=function(){document.documentElement.classList.remove("hi")};_w.src="/assets/welcome.js?v=1";document.body.appendChild(_w)}else if(history.state&&history.state.films)addEventListener("popstate",function(e){if(!location.hash&&!(e.state&&e.state.films))location.reload()})</script>
+<script>(function(R){function go(){var w=document.createElement("script");w.onerror=function(){R.classList.remove("hi")};w.src="/assets/welcome.js?v=1";document.body.appendChild(w)}
+if(/\bhi\b/.test(R.className))go();else if(history.state&&history.state.films)addEventListener("popstate",function(e){if(!location.hash&&!(e.state&&e.state.films)&&!document.getElementById("hello")){R.classList.add("hi");go()}})})(document.documentElement)</script>
 </body></html>
