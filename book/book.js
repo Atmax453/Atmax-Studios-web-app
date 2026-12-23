@@ -300,6 +300,6 @@ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("
 addEventListener("hashchange",()=>{closeS();$("toast").hidden=true;draw();scrollTo(0,0)});
 hear(()=>{if($("site").hidden||edM&&$("mbx")||panel()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;draw()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:3,dr,st,ret,mine,look,far}));
-const start=async s=>{if(self.LIVE){const fresh=/^#start-/.test(location.hash);$("wz").innerHTML='<p class="soft">Loading…</p>';if(!await LIVE.open())return;s??=fresh?null:LIVE.recall();LIVE.snap=()=>({v:3,dr,st,ret,mine,look,far});if(s?.mine){const r=await LIVE.look(s.mine,s.look?.phone);if(r.error)s.mine=""}}save();if(s?.v===3&&s?.dr?.dates){dr={...blank(),...s.dr};if(!WHO[dr.who]){dr.who="Couple";dr.people=2}st=s.st;ret=s.ret;mine=s.mine;look=s.look;far=s.far||0}draw()};
+const start=async s=>{if(self.LIVE){const fresh=/^#start-/.test(location.hash);$("wz").innerHTML='<p class="soft">Loading…</p>';$("pr").parentNode.hidden=true;if(!await LIVE.open())return;s??=fresh?null:LIVE.recall();LIVE.snap=()=>({v:3,dr,st,ret,mine,look,far});if(s?.mine){const r=await LIVE.look(s.mine,s.look?.phone);if(r.error)s.mine=""}}save();if(s?.v===3&&s?.dr?.dates){dr={...blank(),...s.dr};if(!WHO[dr.who]){dr.who="Couple";dr.people=2}st=s.st;ret=s.ret;mine=s.mine;look=s.look;far=s.far||0}draw()};
 hot?.ready?hot.ready(start):start(hot?.data);
 

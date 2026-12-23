@@ -6,11 +6,11 @@
   ],
   "url": "https://atmaxstudios.com/",
   "logo": "https://atmaxstudios.com/icon-512.png",
-  "description": "ATMAX STUDIOS is a photo and film company from Ghana and a streaming platform for African films. Watch African films and series online, discover directors and actors, and rate your favourite performances.",
+  "description": "ATMAX STUDIOS is a photo and film company in Ghana. It covers events, makes documentaries for people and organisations, travels with tours across West Africa, and streams African films that pay their filmmakers.",
   "founder": {
     "name": "Atanga Maxwell",
-    "jobTitle": "Founder of ATMAX STUDIOS",
-    "description": "Ghanaian content creator and entrepreneur, founder of ATMAX STUDIOS.",
+    "jobTitle": "Photographer, filmmaker and founder of ATMAX STUDIOS",
+    "description": "Ghanaian photographer, filmmaker and visual storyteller. Founder of ATMAX STUDIOS and director of TRESPASS.",
     "sameAs": [
       "https://www.linkedin.com/in/atanga-maxwell-52080a457",
       "https://www.instagram.com/atangamaxwell1/",
@@ -20,11 +20,65 @@
   "email": "atmaxstudios@gmail.com",
   "phone": "+233545031981",
   "phoneDisplay": "054 503 1981",
-  "country": "GH",
   "sameAs": [
     "https://www.linkedin.com/company/atmax-studios/",
     "https://www.youtube.com/@atmaxstudios8821",
     "https://www.tiktok.com/@atmaxstudio"
   ],
-  "_note": "Add full profile URLs to sameAs (brand pages) and founder.sameAs (personal profiles), then run: node seo/apply_brand.js"
+  "_note": "The home and about pages take their Google description from this file.",
+  "slogan": "African stories, told by Africans",
+  "areaServed": [
+    "Ghana",
+    "Togo",
+    "Benin",
+    "Côte d'Ivoire",
+    "Burkina Faso"
+  ],
+  "knowsAbout": [
+    "Event photography",
+    "Wedding photography",
+    "Videography",
+    "Documentary film",
+    "NGO video",
+    "Portrait photography",
+    "Heritage photoshoots in kente",
+    "Tour and travel photography",
+    "Business video",
+    "African films",
+    "Film distribution"
+  ],
+  "services": [
+    [
+      "Event and wedding photography",
+      "/book/event-photography.html"
+    ],
+    [
+      "Documentary filmmaking",
+      "/book/documentaries.html"
+    ],
+    [
+      "NGO video and photography",
+      "/book/ngo-documentaries.html"
+    ],
+    [
+      "Tour photography and video",
+      "/book/tour-photography.html"
+    ],
+    [
+      "Heritage photoshoots",
+      "/book/heritage-photoshoot.html"
+    ],
+    [
+      "Portrait photography",
+      "/book/portraits.html"
+    ],
+    [
+      "African film streaming",
+      "/films/"
+    ],
+    [
+      "Film distribution for filmmakers",
+      "/filmmakers/"
+    ]
+  ]
 }

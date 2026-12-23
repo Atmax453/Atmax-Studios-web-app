@@ -417,3 +417,7 @@ nav input{background:var(--qb,rgba(255,255,255,.1));color:var(--qt,#fff);border-
 .lba{background-color:var(--cav,#4a4146)}
 .profiles,.profiles .prof,.profiles h1{color:var(--pt,#fff)}.profiles{background:var(--bar)}
 #adm header{background:#0e0b0c;color:#fff}
+
+/* sign-in in the brand red, and the logo letters stay white on any background */
+.login{background:linear-gradient(135deg,#1a0508,#8f0f25 55%,#c0182f)}.login .card .btn:not(.ghost):not(.alt){background:#e30000;color:#fff}.lbrand .sm-t{background:none;-webkit-text-fill-color:#fff;color:#fff}.login~.legal,.login+.legal,.login .legal{color:#fff}.login~.legal a,.login .legal a{color:#fff}
+img[src*="/films/brand/"]{background:#fff;border-radius:24%}
