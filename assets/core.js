@@ -209,7 +209,7 @@ function theme() {
     document.head.appendChild(st);
   }
   st.textContent = String(d.ccss || "").replace(/<\/?style/gi, "");
-  document.title = (d.brand || "ATMAX STUDIOS") + " \u2013 Watch African films & series online";
+  /* each page keeps the title written in its own HTML, which is what Google shows */
 }
 async function init() {
   const { data } = await sb.from("settings").select("data").eq("id", 1).single();
