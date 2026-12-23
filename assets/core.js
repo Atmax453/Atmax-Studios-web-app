@@ -1861,7 +1861,7 @@ const crewRow = () => {
 const FSTAGE = ["Raising money", "Getting ready to film", "Filming", "Editing", "First full cut ready", "Finished"];
 const makeRow = () => {
   const l = S.T.filter(making);
-  return l.length ? '<section class="rw hfr"><h3 class="rowt">In the making</h3><p class="hfp">African films still being made. See the whole story and choose what you want to support.</p><div class="hfs">'.concat(l.map((t) => '<div class="hf" data-hf="'.concat(t.id, '"><button class="hfi" data-id="').concat(t.id, '" aria-label="About ').concat(esc(t.title), '" style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></button><div><b>').concat(esc(t.title), "</b><small>").concat(esc(t.genre || ""), '</small><div class="hfx"></div></div></div>')).join(""), "</div></section>") : "";
+  return l.length ? '<section class="rw hfr"><h3 class="rowt">Films in production</h3><p class="hfp">These films are still being made. See the whole story and choose what you want to support.</p><div class="hfs">'.concat(l.map((t) => '<div class="hf" data-hf="'.concat(t.id, '"><button class="hfi" data-id="').concat(t.id, '" aria-label="About ').concat(esc(t.title), '" style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></button><div><b>').concat(esc(t.title), "</b><small>").concat(esc(t.genre || ""), '</small><div class="hfx"></div></div></div>')).join(""), "</div></section>") : "";
 };
 const soonRow = () => rail("Coming soon", S.T.filter(soonOnly).sort((a, b) => (a.publish_at ? +new Date(a.publish_at) : 9e15) - (b.publish_at ? +new Date(b.publish_at) : 9e15)));
 async function helpRow() {
