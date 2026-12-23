@@ -1,7 +1,7 @@
 // Keeps the app's own files on the phone, so it still opens with no signal.
 // Map pictures, new routes and chat still need internet.
-const CACHE = "gate-to-gate-v6";
-const FILES = ["", "rider/", "customer/", "core.css?v=6", "core.js?v=6", "office.js?v=6", "rider.js?v=6", "customer.js?v=6", "fonts/bricolage.woff2", "fonts/bricolage-ext.woff2"];
+const CACHE = "gate-to-gate-v7";
+const FILES = ["", "rider/", "customer/", "core.css?v=7", "core.js?v=7", "office.js?v=7", "rider.js?v=7", "customer.js?v=7", "fonts/bricolage.woff2", "fonts/bricolage-ext.woff2"];
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => self.registration.scope + f))).catch(() => {}));

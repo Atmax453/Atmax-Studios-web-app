@@ -12,7 +12,6 @@ const CONFIG = {
   businessPhone: "",
   db: "https://xzeahvkmvrdpxcfsgwqh.supabase.co",
   dbKey: "sb_publishable_LCRngOPZzgc6E-QwT6jjZQ_hb0qqLjY",   // public key, safe in a web page
-  fileKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6ZWFodmttdnJkcHhjZnNnd3FoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3ODExODgsImV4cCI6MjExMDM1NzE4OH0.1hocBe9NCRMA5DTC-a5KRYUKAwrnBvrvzn34KggTVlU",   // public key for photo uploads
   forgot: "https://atmaxstudios.com/login/"
 };
 /* ---------- small helpers ---------- */
