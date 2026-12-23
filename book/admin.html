@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>ATMAX dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+</head><body>
+<aside class="noprint"><div class="logo" role="img" aria-label="ATMAX STUDIOS"><b>ATMAX</b><span>STUD<i>ı</i>OS</span></div><nav id="side" aria-label="Dashboard"></nav><a class="cs" href="index.html" data-site="1">Open the client site</a></aside>
+<header class="mtop noprint"><div class="logo" role="img" aria-label="ATMAX STUDIOS"><b>ATMAX</b><span>STUD<i>ı</i>OS</span></div><a href="index.html" data-site="1">Client site</a></header>
+<div id="main">
+<main id="a-home" hidden><div id="home"></div></main>
+<main id="a-bookings" hidden><div class="hh"><h1>Bookings</h1><button class="btn" data-nb="1">Add a booking</button></div><label class="sq"><span>Search name, phone, place or number</span><input id="qb" type="search" placeholder="Search name, phone, place or number" autocomplete="off"></label><div class="ft sw" id="flt" role="group" aria-label="Show"></div><div class="dk" id="dk"><section id="list"><div class="bl" id="bl"></div></section><section id="det"></section></div></main>
+<main id="a-clients" hidden><div class="hh"><div><h1>Clients</h1><p class="soft" id="ccount"></p></div></div><label class="sq"><span>Search clients</span><input id="qc" type="search" placeholder="Search clients" autocomplete="off"></label><div class="dk" id="ck"><section id="clist"><div class="bl" id="cll"></div></section><section id="cld"></section></div></main>
+<main id="a-invoices" hidden><div id="ivl"><h1>Invoices</h1><label class="sq"><span>Search invoices</span><input id="qi" type="search" placeholder="Search invoices" autocomplete="off"></label><div class="ft sw" id="fi" role="group" aria-label="Show"></div><div id="ivt"></div></div><div id="ivd" hidden></div></main>
+<main id="a-payments" hidden><div id="py"></div></main>
+<main id="a-calendar" hidden><div class="big"><h1>Calendar</h1><p class="soft" style="margin:8px 0 14px">Each day shows how many photo and video teams are still free. Tap a day to see its bookings or change its teams.</p><div class="tdv"><div><div id="acal"></div><p class="key"><span><i></i>All teams free</span><span><i style="background:#ffc400;border-color:#ffc400"></i>Some busy</span><span><i style="background:var(--act);border-color:var(--act)"></i>None free</span><span><i style="background:#000;border-color:#000"></i>Closed</span></p></div><div id="day"></div></div></div></main>
+<main id="a-site" hidden></main>
+<main id="a-website" hidden><div class="set" id="set"></div></main>
+<main id="a-more" hidden><h1>More</h1><nav id="morel" aria-label="More pages"></nav></main>
+</div>
+<nav id="tabbar" class="noprint" aria-label="Dashboard"></nav>
+<dialog id="nb" aria-labelledby="nbt"><form id="nf" novalidate><div class="sfh"><h2 id="nbt">Add a booking</h2><button type="button" class="x" data-x="1" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" pathLength="1"/></svg></button></div><p class="soft">For clients who booked by phone or WhatsApp.</p>
+<div class="g2"><label>Type<select id="n-cat"><option value="tour">Tour</option><option value="event">Event</option><option value="doc">Documentary</option><option value="other">Other shoot</option></select></label><label>Service<select id="n-pk"></select></label><label id="n-kl">What is it<select id="n-kind"></select></label><label class="nt0">Shoot country<select id="n-c"></select></label><label class="nt0">Places<input id="n-where" placeholder="Cape Coast Castle, Kakum"></label><label class="nt0">Who is travelling<select id="n-who"><option>Solo</option><option>Couple</option><option>Family or friends</option><option>Tour group</option></select></label><label class="nt0">How many people<input id="n-people" type="number" min="1" value="1" inputmode="numeric"></label><label>Client name<input id="n-name" autocomplete="off"></label><label>Company or group (optional)<input id="n-org" autocomplete="off"></label><label>WhatsApp number<input id="n-phone" type="tel" autocomplete="off"></label><label>Coming from<input id="n-home" autocomplete="off"></label><label><span id="n-pl0">Meeting point (required)</span><input id="n-place" autocomplete="off"></label><label class="nt0">Meeting time<input id="n-time" type="time" value="08:00"></label></div>
+<fieldset style="margin-top:14px"><legend>Shoot dates</legend><div id="n-ds"></div><button type="button" class="lk" id="n-add">Add another date</button></fieldset><label style="display:block">Notes<textarea id="n-note" rows="2"></textarea></label><p class="err" id="ne" role="alert"></p><button class="btn" style="margin-top:14px">Add booking</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script>self.ATMAX_DB.live&&document.write('<script src="supabase.js"><\/script>')</script>
+<script src="db.js"></script>
+<script src="shared.js"></script>
+<script src="bill.js"></script>
+<script src="admin.js"></script>
+</body></html>
