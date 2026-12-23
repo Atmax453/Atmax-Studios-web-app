@@ -942,6 +942,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     };
     const pvGo = () => {
       if (!box.isConnected) return;
+      if (TV && !pvS.ok) return pvFit();   /* a TV has little memory: load the second copy of the site only when asked */
       const v = window.ATMAX_LOOK = vals(), d = PVD[pvS.dev], url = (pvS.show === "login" ? "/login/" : "/") + "?pv=1&" + d[2];
       pvFit();
       if (pvAt !== url) {
@@ -974,6 +975,14 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       pvMark();
       pvGo();
     });
+    if (TV) {
+      $("#lpld").innerHTML = '<button type="button" class="btn">Show preview</button>';
+      $("#lpld button").onclick = () => {
+        pvS.ok = 1;
+        $("#lpld").textContent = "Loading your site\u2026";
+        pvGo();
+      };
+    }
     const pvMark = () => lf.querySelectorAll(".lpsg button").forEach((x) => x.setAttribute("aria-pressed", pvS[x.parentNode.dataset.lpk] === x.dataset.lp));
     pvMark();
     addEventListener("resize", pvFit);

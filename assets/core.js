@@ -738,10 +738,21 @@ async function loadPeople() {
     (v.data || []).forEach((x) => window.VER[x.id] = x.how);
   } catch (e) {
   }
+  const sm = TV && !/^\/(admin|creator|house)\b/.test(location.pathname) ? fetch("/people/small/list.json").then((x) => x.ok ? x.json() : {}).catch(() => ({})) : null;
   const r = await sb.from("people").select("id,name,label,photo_url,photo_focus,bio,links,verified,unverified").order("name");
+  if (sm) {
+    SMP = await sm;
+    (r.data || []).forEach((p) => p.photo_url = smp(p.photo_url));
+  }
   window.PPL = {};
   (r.data || []).forEach((p) => window.PPL[p.id] = p);
 }
+/* smaller copies of the people photos for TVs, made by seo/build_seo.js. Never used on pages that can save a photo. */
+let SMP = {};
+const smp = (u) => {
+  const k = String(u || "").split("/").pop();
+  return Object.prototype.hasOwnProperty.call(SMP, k) ? "/people/small/" + SMP[k] : u;
+};
 const creds = (t) => {
   const c = [];
   (Array.isArray(t.credits) ? t.credits : []).forEach((x) => {
@@ -749,7 +760,7 @@ const creds = (t) => {
     if (x.pid) {
       const p = pOf(x.pid);
       if (p) c.push({ id: p.id, n: p.name, l: p.label || "", p: p.photo_url || "", r: x.r || "" });
-    } else if (x.n) c.push({ id: 0, n: x.n, l: "", p: x.p || "", r: x.r || "" });
+    } else if (x.n) c.push({ id: 0, n: x.n, l: "", p: smp(x.p || ""), r: x.r || "" });
   });
   return c;
 };
@@ -1768,6 +1779,10 @@ function heroRun() {
     if (HV.done[t.id] === 1) again();
     return next(8e3);
   }
+  const seen = () => {
+    const r = el.getBoundingClientRect();
+    return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * 0.35;
+  };
   const start = () => {
     const v = document.createElement("video");
     let shown = 0;
@@ -1777,7 +1792,13 @@ function heroRun() {
       el.classList.remove("vp");
       clearInterval(HV.w);
       HV.v = null;
-      setTimeout(() => v.remove(), 900);
+      setTimeout(() => {
+        if (TV) {
+          v.removeAttribute("src");
+          v.load();
+        }
+        v.remove();
+      }, 900);
       const b = el.querySelector(".hsnd");
       if (how === 1) again();
       else if (b) b.remove();
@@ -1818,18 +1839,18 @@ function heroRun() {
     HV.w = setInterval(() => {
       if (!el.isConnected) return heroStop();
       if (!shown && Date.now() - t0 > 15e3) return end(2);
-      const r = el.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * 0.35;
-      if (heroBusy() || !seen) {
+      if (heroBusy() || !seen()) {
+        if (TV) return heroHold();
         if (!v.paused) v.pause();
       } else if (v.paused && !v.ended) go();
     }, 400);
   };
-  /* the details stay up for about 4 seconds before the trailer starts */
+  /* the details stay up for about 4 seconds before the trailer starts; on a TV 8 seconds, so the page has settled first */
   let ready = 0;
   HV.w = setInterval(() => {
     if (!el.isConnected) return heroStop();
-    if (heroBusy()) return;
-    if (++ready < 9) return;
+    if (heroBusy() || TV && !seen()) return;
+    if (++ready < (TV ? 16 : 9)) return;
     clearInterval(HV.w);
     start();
   }, 500);
@@ -3138,6 +3159,14 @@ try {
 if (TV) {
   document.documentElement.classList.add("tv");
   document.body.classList.add("tv");
+  /* leaving the page: let go of the trailer and the pictures so the next page has the memory */
+  addEventListener("pagehide", () => {
+    heroStop();
+    if (!document.querySelector(".player")) app.innerHTML = "";
+  });
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
+  });
   const FQ = "button:not([disabled]),input,select,textarea,a[href]", vis = (e) => {
     const r = e.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";

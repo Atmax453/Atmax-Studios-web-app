@@ -434,6 +434,13 @@
         if (finished) return;
         var gsap = window.gsap;
         try { L = buildLockup(o); } catch (e) { return cleanup(); }
+        if (opts.still) {
+          L.sheen.style.display = 'none';
+          tl = buildTimeline(gsap, L, false, false);
+          tl.progress(1, true);
+          setTimeout(cleanup, 1500);
+          return;
+        }
         tl = opts.cut === 'quick' ? buildQuickTimeline(gsap, L, opts.sound) : buildTimeline(gsap, L, opts.sound, opts.cut === 'full');
         tl.timeScale(opts.speed || 1);
         tl.eventCallback('onUpdate', function () { if (!o.isConnected) cleanup(); });
@@ -463,6 +470,9 @@
   }
 
   // 1 ── when the website opens ────────────────────────────────────────
+  // a TV gives its browser little memory, so there the finished logo is shown without the animation
+  var tvq = location.search.match(/[?&]tv=([01])/);
+  var onTV = tvq ? tvq[1] === '1' : /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|Android TV|GoogleTV|HbbTV|VIDAA|CrKey/i.test(navigator.userAgent);
   var splashOverlay = null;
   function shouldSplash() {
     if (!CFG.splash || reduceMotion) return false;
@@ -479,7 +489,7 @@
     splashOverlay = makeOverlay('red', document.body || document.documentElement);
     var startSplash = function () {
       if (document.body && splashOverlay.parentNode !== document.body) document.body.appendChild(splashOverlay);
-      run(preset('site', { overlay: splashOverlay }));
+      run(preset('site', { overlay: splashOverlay, still: onTV }));
     };
     if (document.body) startSplash();
     else document.addEventListener('DOMContentLoaded', startSplash);
