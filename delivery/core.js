@@ -12,7 +12,7 @@ const CONFIG = {
   businessPhone: "",
   db: "https://xzeahvkmvrdpxcfsgwqh.supabase.co",
   dbKey: "sb_publishable_LCRngOPZzgc6E-QwT6jjZQ_hb0qqLjY",   // public key, safe in a web page
-  forgot: "https://atmaxstudios.com/login/"
+  reset: "https://atmaxstudios.com/"   // page where people set a new password
 };
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -373,26 +373,44 @@ const auth={ c:null, load:null,
 store.has=k=>{ try{ return !!localStorage.getItem(k); }catch{ return false; } };
 /* sign in or create an account; role is business, rider or customer */
 function accountForm(role,done){
-  let mode="in"; const box=el("form",{class:"stack",novalidate:true}), msg=el("div",{"aria-live":"polite"});
-  const f=(label,p,hint)=>{ const i=el("input",p); return {i,n:el("label",{},label,i,hint&&el("span",{class:"hint"},hint))}; };
+  let mode="in"; const box=el("form",{class:"stack",novalidate:true}), msg=el("div",{class:"stack","aria-live":"polite"});
+  const f=(label,p)=>{ const i=el("input",p); return {i,n:el("label",{},label,i)}; };
   const name=f(role==="business"?"Business name":"Your name",{autocomplete:role==="business"?"organization":"name",maxLength:60}), phone=f("Phone",{type:"tel",autocomplete:"tel"}), mail=f("Email",{type:"email",autocomplete:"email"}), pass=f("Password",{type:"password",autocomplete:"current-password"});
-  const say=(t,c)=>msg.replaceChildren(el("p",{class:"msg "+(c||"")},t)), go=el("button",{class:"primary",type:"submit"}), swap=el("button",{class:"quiet",type:"button",onclick:()=>{ mode=mode==="in"?"up":"in"; msg.replaceChildren(); draw(); }});
-  const forgot=el("a",{href:CONFIG.forgot,target:"_blank",style:"color:inherit"},"Forgot your password?");
-  function draw(){ const up=mode==="up"; go.textContent=up?"Create account":"Sign in"; swap.textContent=up?"I already have an account":"Create an account"; pass.i.autocomplete=up?"new-password":"current-password"; box.replaceChildren(...[up&&name.n,up&&phone.n,mail.n,pass.n,msg,go,swap,!up&&forgot].filter(Boolean)); }
+  const say=(t,c,...x)=>msg.replaceChildren(el("p",{class:"msg "+(c||"")},t),...x), go=el("button",{class:"primary",type:"submit"}), swap=el("button",{class:"quiet",type:"button",onclick:()=>{ mode=mode==="in"?"up":"in"; msg.replaceChildren(); draw(); }});
+  const goog=el("button",{type:"button",onclick:async()=>{ goog.disabled=true; store.set("back",{h:/^#(t|ask)=/.test(location.hash)?location.hash:"",go:auth.then||"",at:Date.now()}); try{ const {error}=await (await auth.client()).auth.signInWithOAuth({provider:"google",options:{redirectTo:pageUrl()}}); if(error) throw error; }catch(e){ goog.disabled=false; say(e.message||"Google sign-in did not open. Try again.","bad"); } }},"Continue with Google");
+  const mailOk=()=>/^\S+@\S+\.\S+$/.test(mail.i.value.trim())||(say("Type your email first."),mail.i.focus(),false);
+  const later=async(b,fn,ok)=>{ if(!mailOk()) return; b.disabled=true; try{ const {error}=await fn((await auth.client()).auth,mail.i.value.trim()); if(error) throw error; say(ok,"ok"); }catch(e){ say(/rate|seconds|limit/i.test(e.message||"")?"Too many emails were asked for. Wait a few minutes, then try again.":e.message||"The email could not be sent.","bad"); } setTimeout(()=>b.disabled=false,30000); };
+  const forgot=el("button",{class:"quiet",type:"button",onclick:()=>later(forgot,(a,m)=>a.resetPasswordForEmail(m,{redirectTo:CONFIG.reset}),"If this email has an account, a link to set a password is on its way from ATMAX STUDIOS. Check Spam too. Set the password there, then come back here and sign in.")},"Forgot or never set a password?");
+  const resend=el("button",{type:"button",onclick:()=>later(resend,(a,m)=>a.resend({type:"signup",email:m,options:{emailRedirectTo:pageUrl()}}),"Sent again. Check Spam too.")},"Send the email again");
+  function draw(){ const up=mode==="up"; go.textContent=up?"Create account":"Sign in"; swap.textContent=up?"I already have an account":"Create an account with email"; pass.i.autocomplete=up?"new-password":"current-password"; box.replaceChildren(...[goog,el("p",{class:"hint or"},"or use your email"),up&&name.n,up&&phone.n,mail.n,pass.n,msg,go,swap,!up&&forgot].filter(Boolean)); }
+  const have=()=>{ mode="in"; draw(); say("This email already has an ATMAX account, so no email was sent. If you joined with Google, tap Continue with Google. If not, sign in with your password."); };
   box.onsubmit=async e=>{ e.preventDefault(); const up=mode==="up";
-    if(!mail.i.value.trim()||!pass.i.value) return say("Enter your email and password.");
+    if(!mailOk()) return; if(!pass.i.value) return say("Enter your password.");
     if(up&&!name.i.value.trim()) return say("Enter "+(role==="business"?"the business name.":"your name."));
     if(up&&pass.i.value.length<8) return say("Use at least 8 characters for the password.");
     go.disabled=true;
     try{ const c=await auth.client(), cred={email:mail.i.value.trim(),password:pass.i.value};
       if(up){ const me=await rpc("dl_me"); if(!me.open) throw new Error("New accounts are closed for now.");
+        store.set("back",{h:/^#(t|ask)=/.test(location.hash)?location.hash:"",go:auth.then||"",at:Date.now()});
         const {data,error}=await c.auth.signUp({...cred,options:{emailRedirectTo:pageUrl(),data:{app:"delivery",name:name.i.value.trim(),phone:phoneIntl(phone.i.value)}}}); if(error) throw error;
-        if(!data.session){ mode="in"; draw(); say("Check your email and tap the link from ATMAX STUDIOS to confirm. Then come back here and sign in. If you already have an ATMAX account with this email, just sign in with it.","ok"); go.disabled=false; return; } }
-      else { const {error}=await c.auth.signInWithPassword(cred); if(error) throw new Error(/confirm/i.test(error.message)?"Confirm your email first. Open the link we sent you.":/invalid/i.test(error.message)?"That email and password do not match.":error.message); }
+        if(!data.session){
+          /* an address that is already registered gets no email: Supabase answers with no identities */
+          if(data.user&&data.user.identities&&!data.user.identities.length){ const r=await c.auth.signInWithPassword(cred); if(r.error){ go.disabled=false; return have(); } }
+          else { mode="in"; draw(); say("We sent an email to "+cred.email+" from ATMAX STUDIOS. Tap the link in it to confirm. Check Spam too.","ok",resend); go.disabled=false; return; } } }
+      else { const {error}=await c.auth.signInWithPassword(cred); if(error){ if(/confirm/i.test(error.message)){ say("Confirm your email first. Open the link we sent you.","",resend); go.disabled=false; return; } throw new Error(/invalid/i.test(error.message)?"That email and password do not match. If you joined ATMAX with Google, tap Continue with Google.":error.message); } }
       const u=(await c.auth.getSession()).data.session.user.user_metadata||{};
-      const me=await rpc("dl_join",{role,name:name.i.value.trim()||u.name||"",phone:phoneIntl(phone.i.value)||u.phone||""},true); done(me.me);
+      const me=await rpc("dl_join",{role,name:name.i.value.trim()||(u.app==="delivery"?u.name:"")||"",phone:phoneIntl(phone.i.value)||u.phone||""},true); done(me.me);
     }catch(e){ say(e.message||"That did not work. Try again.","bad"); } go.disabled=false; };
-  draw(); box.prepend(); return box;
+  draw(); return box;
+}
+/* coming back from Google or from the email link: finish signing in, then return to where the person was */
+async function begin(boot){
+  const h=location.hash+location.search; if(!/access_token=|error=|error_description=/.test(h)) return boot();
+  auth.busy=true; const b=store.get("back",null), back=b&&Date.now()-b.at<864e5?b:{h:"",go:""}, role=document.body.classList.contains("rider")?"rider":document.body.classList.contains("customer")?"customer":"business"; let ok=false, why="";
+  $("#app").replaceChildren(el("main",{class:"home"},el("p",{class:"row"},el("span",{class:"spin"}),"Signing you in…")));
+  if(/access_token=/.test(h)) try{ const s=(await (await auth.client()).auth.getSession()).data.session; if(!s) throw new Error("Sign-in did not finish. Try again."); const u=s.user.user_metadata||{}; await rpc("dl_join",{role,name:u.app==="delivery"?u.name||"":role==="business"?"":u.full_name||u.name||"",phone:u.phone||""},true); ok=true; }catch(e){ why=e.message; }
+  else why=/expired|invalid/i.test(h)?"That email link has expired or was already used. Sign in, or ask for a new link.":"Sign-in was cancelled.";
+  store.set("back",null); history.replaceState(null,"",pageUrl()+(back.h||"")); auth.back=ok?back.go:""; await boot(); ok?toast("You are signed in",{kind:"ok"}):toast(why,{kind:"bad",ms:7000}); setTimeout(()=>auth.busy=false,800);
 }
 async function signedIn(role){ try{ if(!(await auth.token())) return null; const m=await rpc("dl_me",{},true); if(m.me&&m.me.roles.includes(role)) return m.me; return (await rpc("dl_join",{role},true)).me; }catch(e){ if(e.offline) throw e; return null; } }
 function needAccount(role,title){ return new Promise(async res=>{ let me=null; try{ me=await signedIn(role); }catch{} if(me) return res(me); const d=openDialog(title,el("div",{class:"db"},accountForm(role,m=>{ me=m; d.close(); }))); d.addEventListener("close",()=>res(me)); }); }
@@ -429,7 +447,7 @@ async function savedHome(role,title,text){
 }
 async function keepLink(role,token,say){ const me=await needAccount(role,"Save to my account"); if(!me) return; try{ await rpc("dl_keep",{kind:role,token},true); say("Saved to your account."); }catch(e){ say(e.message); } }
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register(appUrl("sw.js")).catch(()=>{});
-addEventListener("hashchange",()=>{ if(!/access_token/.test(location.hash)) location.reload(); });
+addEventListener("hashchange",()=>{ if(!auth.busy&&!/access_token/.test(location.hash)) location.reload(); });
 
 /* ---------- look and feel: icons, toasts, pop-ups, the sheet ---------- */
 /* icons: Lucide (ISC licence, lucide.dev) */

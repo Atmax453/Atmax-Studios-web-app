@@ -57,9 +57,9 @@ async function track(token){
       draw(); moments(fresh); read();
     }catch(e){ if(!e.offline) console.warn(e); off=true; if(data){ sig=""; draw(); } else load.replaceChildren(el("p",{class:"msg bad"},e.message)); } },5000);
 }
-(function boot(){
+begin(function boot(){
   const a=location.hash.match(/^#ask=([\w-]+)/), t=location.hash.match(/^#t=(\w{32})$/);
   if(a){ try{ return pinScreen(unpack(a[1])); }catch{ return $("#app").replaceChildren(el("p",{class:"msg bad",style:"margin:16px"},"This link is incomplete. Ask for it to be sent again.")); } }
   if(t) return track(t[1]);
   savedHome("customer","Track your package","Open the link the business sent you. With an account, your deliveries are kept in one place.");
-})();
+});

@@ -117,5 +117,5 @@ async function ride(token){
     draw(); marks(); warn(target(),where()); read(); },6000);
   await savedReady; if(S.on&&data&&open().length) start(); map=await makeMap(sh.host,{center:data&&cur()||null}); map.pad=sh.pad; map.areas(); map.onDrag(()=>{ if(stage==="drive"&&follow){ follow=false; side_(); } }); first=true; lastLine=null; draw(); marks(); aim();
 }
-(function boot(){ const t=location.hash.match(/^#t=(\w{32})$/); if(t) return ride(t[1]);
-  savedHome("rider","Your runs","Open the run link your office sent you. With an account, your runs are kept in one place."); })();
+begin(function boot(){ const t=location.hash.match(/^#t=(\w{32})$/); if(t) return ride(t[1]);
+  savedHome("rider","Your runs","Open the run link your office sent you. With an account, your runs are kept in one place."); });

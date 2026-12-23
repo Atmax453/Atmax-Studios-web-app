@@ -215,16 +215,17 @@ function vehicleSwitch(){ const b=(v,t)=>el("button",{type:"button","aria-presse
 function riderText(url){ return (settings.businessName||"Delivery")+" run. Open this link to see your stops, chat with customers and share your progress: "+url; }
 function customerText(s,url,rider){ return "Hello"+(s.name?" "+s.name:"")+", your delivery"+(settings.businessName?" from "+settings.businessName:"")+" is planned"+(rider?" with "+rider:"")+". Track it and chat with the rider here: "+url+" "+(toPay(s)>0?"To pay on delivery: "+money(toPay(s))+". ":"")+"Give the rider the code on that page only when you have your package."; }
 async function sendRun(){
-  const me=await needAccount("business","Sign in to send runs"); if(!me||!result) return;
+  auth.then="send"; const me=await needAccount("business","Sign in to send runs"); auth.then=""; if(!me||!result) return;
   if(!settings.businessName&&me.name){ settings.businessName=me.name; store.set("settings",settings); }
-  const name=el("input",{value:store.get("riderName",""),maxLength:60}), phone=el("input",{type:"tel",value:store.get("rider","")}), msg=el("div",{"aria-live":"polite"});
+  const bizName=el("input",{maxLength:60,placeholder:"Customers see this name"}), askBiz=!settings.businessName; const name=el("input",{value:store.get("riderName",""),maxLength:60}), phone=el("input",{type:"tel",value:store.get("rider","")}), msg=el("div",{"aria-live":"polite"});
   const go=el("button",{class:"primary",type:"button",onclick:async()=>{
+    if(askBiz){ if(!bizName.value.trim()) return msg.replaceChildren(el("p",{class:"msg"},"Add your business name first.")); settings.businessName=bizName.value.trim(); store.set("settings",settings); }
     go.disabled=true; go.textContent="Saving…"; store.set("riderName",name.value); store.set("rider",phone.value);
     try{ const iso=t=>new Date(t).toISOString();
       const r=await rpc("dl_office_create",{p:{biz:settings.businessName,vehicle:settings.vehicle,rider_name:name.value.trim(),rider_phone:phoneIntl(phone.value),start:{...plan.start,name:plan.startName},stops:plan.stops.map((s,i)=>({id:s.id,km:s.km,fee_paid:!!s.fee_paid,name:s.name,phone:phoneIntl(s.phone),lat:s.lat,lng:s.lng,landmark:s.landmark,note:s.note,ghpost:s.ghpost,by:s.by,cash:s.cash===""?null:s.cash,from:iso(result.etas[i].from),to:iso(result.etas[i].to),gap:result.etas[i].gap>40?Math.round(result.etas[i].gap):0}))}},true);
       d.close(); const nm=name.value.trim()||"your rider"; showRun(r.run); popup({icon:"package",title:"Run created",text:"Now send "+nm+" the rider link, then send each customer their own tracking link."});
     }catch(e){ msg.replaceChildren(el("p",{class:"msg bad"},e.message)); go.disabled=false; go.textContent="Create run"; } }},"Create run");
-  const d=openDialog("Send this run",el("div",{class:"db stack"},el("label",{},"Rider or driver name",name),el("label",{},"Their WhatsApp number",phone),el("p",{class:"hint"},"This saves "+plan.stops.length+(plan.stops.length===1?" stop":" stops")+" and makes a private link for the rider and one for each customer."),msg),el("div",{class:"foot"},go));
+  const d=openDialog("Send this run",el("div",{class:"db stack"},askBiz&&el("label",{},"Your business name",bizName),el("label",{},"Rider or driver name",name),el("label",{},"Their WhatsApp number",phone),el("p",{class:"hint"},"This saves "+plan.stops.length+(plan.stops.length===1?" stop":" stops")+" and makes a private link for the rider and one for each customer."),msg),el("div",{class:"foot"},go));
 }
 const lateBy=s=>["done","failed"].includes(s.status)?0:Date.now()-new Date(s.eta_to);
 
@@ -232,7 +233,7 @@ const lateBy=s=>["done","failed"].includes(s.status)?0:Date.now()-new Date(s.eta
 let runPoll=null;
 const STATE={waiting:"Waiting",next:"Rider on the way",arrived:"Rider at the gate",done:"Delivered",failed:"Not delivered"};
 async function showRuns(){
-  const me=await needAccount("business","Sign in to see your runs"); if(!me) return;
+  auth.then="runs"; const me=await needAccount("business","Sign in to see your runs"); auth.then=""; if(!me) return;
   const box=el("div",{class:"db stack"},el("p",{class:"hint"},"Loading…")), d=openDialog("Runs",box);
   try{ const l=await rpc("dl_office_runs",{},true);
     box.replaceChildren(l.length?el("div",{class:"list"},l.map(r=>el("button",{type:"button",class:"item"+(r.open?" hot":""),onclick:()=>{d.close();showRun(r.id);}},el("b",{},new Date(r.at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+", "+clock(r.at)+(r.rider?", "+r.rider:"")),el("span",{class:"hint num"},r.done+" of "+r.n+" delivered"+(r.failed?", "+r.failed+" not delivered":"")+(r.ended?", finished":"")),r.open>0&&el("span",{class:"danger"},r.open+(r.open===1?" open problem":" open problems"))))):el("p",{},"No runs yet. Plan a route, then tap Send to rider."),
@@ -297,10 +298,11 @@ function takeReply(q){
   notice=inGhana(s)?{text:(s.name||"The customer")+" has set their pin."}:{bad:true,text:(s.name||"The customer")+"'s pin is outside Ghana. Open the stop and check it."};
 }
 window.onGoogleFail=t=>{ notice={bad:true,text:t}; drawList(); };
-(function boot(){
+begin(async function boot(){
   const m=location.hash.match(/^#(ask|pin)=([\w-]+)/);
   if(m&&m[1]==="ask") return location.replace(appUrl("customer/")+location.hash);
   if(m){ try{ takeReply(unpack(m[2])); }catch{ notice={bad:true,text:"That pin link is incomplete. Ask the customer to send it again."}; } }
   if(location.hash&&!/access_token/.test(location.hash)) history.replaceState(null,"",pageUrl());
-  dispatcher(); if(/access_token/.test(location.hash)) needAccount("business","Sign in").then(()=>history.replaceState(null,"",pageUrl()));
-})();
+  await dispatcher(); const go=auth.back; auth.back="";
+  if(go==="runs") showRuns(); if(go==="send"&&plan.start&&plan.stops.length){ await calculate(true); if(result) sendRun(); }
+});
