@@ -1861,7 +1861,7 @@ const crewRow = () => {
 const FSTAGE = ["Raising money", "Getting ready to film", "Filming", "Editing", "First full cut ready", "Finished"];
 const makeRow = () => {
   const l = S.T.filter(making);
-  return l.length ? '<section class="rw hfr"><h3 class="rowt">In the making</h3><p class="hfp">Films ATMAX STUDIOS is helping to produce.</p><div class="hfs">'.concat(l.map((t) => '<div class="hf" data-hf="'.concat(t.id, '"><button class="hfi" data-id="').concat(t.id, '" aria-label="About ').concat(esc(t.title), '" style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></button><div><b>').concat(esc(t.title), "</b><small>").concat(esc(t.genre || ""), '</small><div class="hfx"></div></div></div>')).join(""), "</div></section>") : "";
+  return l.length ? '<section class="rw hfr"><h3 class="rowt">In the making</h3><p class="hfp">African films still being made. See the whole story and choose what you want to support.</p><div class="hfs">'.concat(l.map((t) => '<div class="hf" data-hf="'.concat(t.id, '"><button class="hfi" data-id="').concat(t.id, '" aria-label="About ').concat(esc(t.title), '" style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></button><div><b>').concat(esc(t.title), "</b><small>").concat(esc(t.genre || ""), '</small><div class="hfx"></div></div></div>')).join(""), "</div></section>") : "";
 };
 const soonRow = () => rail("Coming soon", S.T.filter(soonOnly).sort((a, b) => (a.publish_at ? +new Date(a.publish_at) : 9e15) - (b.publish_at ? +new Date(b.publish_at) : 9e15)));
 async function helpRow() {
@@ -2153,8 +2153,10 @@ async function fundLoad(t) {
   }
 }
 async function donate(id) {
-  if (!S.user) return gate("donate");
+  if (!S.user && !(id && S.T.some((x) => x.id == id && making(x)))) return gate("donate");
   const t = id ? S.T.find((x) => x.id == id) : null;
+  /* a film still being made has its own page, where people see everything and choose what to support */
+  if (t && making(t) && donOn(t)) return navTo("/filmmakers/fund/?film=" + t.id);
   if (S.set.donate === false || t && !donOn(t)) return ptoast("Donations are switched off right now.");
   const hasEp = !!(t && t.in_production && +t.ep_slots > 0 && +t.ep_price > 0);
   let left = 0;
