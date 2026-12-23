@@ -419,5 +419,5 @@ nav input{background:var(--qb,rgba(255,255,255,.1));color:var(--qt,#fff);border-
 #adm header{background:#0e0b0c;color:#fff}
 
 /* sign-in in the brand red, and the logo letters stay white on any background */
-.login{background:linear-gradient(135deg,#1a0508,#8f0f25 55%,#c0182f)}.login .card .btn:not(.ghost):not(.alt){background:#e30000;color:#fff}.lbrand .sm-t{background:none;-webkit-text-fill-color:#fff;color:#fff}.login~.legal,.login+.legal,.login .legal{color:#fff}.login~.legal a,.login .legal a{color:#fff}
-img[src*="/films/brand/"]{background:#fff;border-radius:24%}
+.login{background:linear-gradient(135deg,#1a0508,#8f0f25 55%,#c0182f)}.login .card .btn:not(.ghost):not(.alt){background:#e30000;color:#fff}.lbrand .sm-t{background:none;-webkit-text-fill-color:#fff;color:#fff}html body .login .legal,html body .login~.legal,html body .login .legal a,html body .login~.legal a{color:#fff!important}@media(max-width:820px){.login .legal{bottom:auto!important;position:static!important;order:-1;margin:0}}
+img[src*="/films/brand/"]{background:linear-gradient(#fff,#fff) center/68% 34% no-repeat}
