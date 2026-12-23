@@ -7,6 +7,23 @@ const box = (big, small, bg, fg) => row(`<table role="presentation" width="100%"
 const text = (h) => row(`<div style="${F}font-size:16px;line-height:1.6">${h}</div>`);
 const table = (L) => row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${L.map((x, i) => `<tr><td valign="top" style="${F}font-size:15px;line-height:1.45;color:${x[2] ? "#1a1416" : "#5d5254"};${x[2] ? "font-weight:bold;" : ""}padding:10px 12px 10px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[0])}</td><td valign="top" align="right" style="${F}font-size:16px;line-height:1.45;white-space:nowrap;${x[2] ? "font-weight:bold;" : ""}padding:10px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[1])}</td></tr>`).join("")}</table>`);
 
+const title = (t) => row(`<div style="${F}font-size:19px;font-weight:bold;line-height:1.3">${esc(t)}</div>`, "6px 28px 6px");
+const pairs = (L) => row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${L.map((x, i) => `<tr><td width="112" valign="top" style="${F}font-size:15px;line-height:1.45;color:#7a6f70;padding:11px 12px 11px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[0])}</td><td valign="top" style="${F}font-size:16px;line-height:1.45;padding:11px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[1]).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`);
+/* everything the client chose, in the order of the booking form. Their own note is not repeated: anyone can type an address into the form, so free text never goes out in our name */
+const noLink = (t) => /https?:|www\.|[@<>\\]|\.(com|net|org|io|gh|co|ru|xyz|info|me|ly)\b/i.test(t) ? "" : t;
+const picked = (A, b, c, k, days, M, tour) => {
+  const legs = b.legs || [], sites = (l) => [...(l.stops || []).map((s) => String(s).split("/").pop()), noLink(l.other || "")].filter(Boolean).join(", "), when = (x) => [clock(x.t), noLink(SHORT(tour ? x.at : b.place, 160))].filter(Boolean).join(", ");
+  const at = M.filter((x) => when(x)), same = at.length > 1 && at.every((x) => when(x) === when(at[0])), plan = tour ? legs.filter((l) => sites(l)) : [], trav = b.travel;
+  return [["Service", k.name + (k.desc ? `\n${k.desc}` : "")], ["Occasion", noLink(SHORT(b.kind, 80))],
+    [days.length > 1 ? "Dates" : "Date", days.slice(0, 14).map((d) => `${nice(d)} ${d.slice(0, 4)}`).join("\n") + (days.length > 14 ? `\nand ${days.length - 14} more` : "")],
+    ["Places", plan.slice(0, 14).map((l) => `${plan.length > 1 ? nice(l.date) + ": " : ""}${SHORT(sites(l), 220)}`).join("\n")],
+    [tour ? "Meeting" : "Where and when", at.length === 1 || same ? when(at[0]) : at.slice(0, 14).map((x) => `${nice(x.d)}: ${when(x)}`).join("\n")],
+    ["People", tour && b.people ? `${b.people}${b.who ? `, ${b.who.toLowerCase()}` : ""}` : ""],
+    ["Our travel", trav === "client" ? "You arrange our team\u2019s transport" : trav === "quote" ? "You asked us for a price to bring our team" : ""],
+    ["Price", c.priced ? `${A.GH(c.total)}${c.dep > 0 && c.dep < c.total ? `\nDeposit after we accept: ${A.GH(c.dep)}` : ""}` : "We will send it to you"],
+    ["Your note", b.note ? "We have it and will read it" : ""]].filter((x) => x[1]);
+};
+
 export async function client(p, src, now) {
   const m = p.bk, A = site(src), b = src.b, c = A.calc(b), f = A.facts(b), G = A.GH, ref = b.ref, acc = b.status === "accepted", tour = A.isT(b), name = safeName(b.name), hi = name ? `Hello ${esc(name)}. ` : "";
   const k = A.pk(b.pk), days = A.daysOf(b).sort(), M = A.meetOf(b), T = { ...b, days, cat: k.cat, service: k.name, kind: b.kind || "", time: M[0]?.t || "" }, W = span(days);
@@ -19,19 +36,23 @@ export async function client(p, src, now) {
   const pays = A.DB.set.momo ? `Send MoMo to <b>${esc(A.DB.set.momo)}</b>${A.DB.set.momoName ? ` (${esc(A.DB.set.momoName)})` : ""} and use <b>${esc(ref)}</b> as the reference. Then open your booking and tap \u201CI have paid\u201D.` : `We will send you the payment details. Use <b>${esc(ref)}</b> as the reference.`;
   const sums = c.priced ? table(f.S.map((s) => [s[0], s[1], s[2]])) : "", owe = c.priced && c.bal > 0 ? box(G(c.now), esc(A.dueT(b, c)), "#faf3f1", "#1a1416") + text(`${pays} ${A.PAYUS}`) : "";
   const att = "Your invoice is attached as a PDF.", secured = c.priced && c.paid > 0 && c.paid >= c.dep;
-  let subject, h, sub, body, pdf = false, t = m.t;
+  let subject, h, sub, body, pdf = false, t = m.t, chose = [], steps = [];
   if (t === "accepted" && !c.priced) t = "accepted0";
   if (/^(copy|updated|due)$/.test(t) && (!acc || !c.priced)) return null;   // nothing to bill yet
   if (t === "due" && (c.paid > 0 || c.wait.length)) return null;
   if (t === "soon" && !acc) return null;
   switch (t) {
-    case "got": if (!c.priced && !tour) {
-        subject = `We have your quote request, ${ref}`; h = "We have your quote request"; sub = `${svc(T)}, ${W}`;
-        const ask = `https://wa.me/${A.intl(A.DB.set.agency)}?text=${encodeURIComponent(`Hello ATMAX STUDIOS, I asked for a quote, booking number ${ref}. Here is what I have in mind: `)}`;
-        body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will write to you to talk about what you need and agree on a price. <b>You pay nothing now.</b>`) + where + row(btn(ask, "Talk to us on WhatsApp", "#128c4a", "#ffffff"), "4px 28px 10px") + row(btn(link, "See your request", "#f3ecea", "#1a1416"), "0 28px 26px"); break;
-      }
-      subject = `We have your booking request, ${ref}`; h = "We have your request"; sub = `${svc(T)}, ${W}`;
-      body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. We will check your date and answer you soon. <b>You pay nothing now.</b> When we accept, we email your invoice here.`) + where + see(); break;
+    case "got": {
+      const ask = !c.priced && !tour, what = ask ? "quote request" : "booking request";
+      subject = `We have your ${what}, ${ref}`; h = `We have your ${what}`; sub = "Please wait for our answer. You pay nothing now.";
+      chose = picked(A, b, c, k, days, M, tour);
+      const next = [ask ? "We read your request and check your date." : c.priced ? "We check your date." : "We check your date and work out your price.", ...(ask ? ["We write to you to agree on the price."] : []), "When we accept, we email your invoice here. It shows what to pay."];
+      steps = next;
+      body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. Here is what you sent us.`) + title("What you chose") + pairs(chose)
+        + warn(`<b>Please be patient and wait for us to accept your ${what}.</b> Your date is not booked yet, so please do not send any money.`)
+        + title("What happens next") + row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${next.map((x, i) => `<tr><td width="40" valign="top" style="padding:6px 0"><div style="width:28px;height:28px;border-radius:14px;background:#d6202b;color:#ffffff;text-align:center;${F}font-size:15px;font-weight:bold;line-height:28px">${i + 1}</div></td><td valign="top" style="${F}font-size:16px;line-height:1.45;padding:8px 0">${esc(x)}</td></tr>`).join("")}</table>`)
+        + text("Is something wrong or missing? Reply to this email and tell us.") + see("See your request"); break;
+    }
     case "accepted": subject = `Your booking is accepted, invoice ${ref}`; h = secured ? "Your date is secured" : "Your booking is accepted"; sub = `${svc(T)}, ${W}`; pdf = true;
       body = pic + "@" + date + text(`${hi}Good news, we are free on your date. ${att}${secured || c.bal <= 0 ? "" : " Your date is secured once we receive the deposit."}`) + owe + sums + where + see(); break;
     case "accepted0": subject = `Your booking is accepted, ${ref}`; h = "Your booking is accepted"; sub = `${svc(T)}, ${W}`;
@@ -61,7 +82,7 @@ export async function client(p, src, now) {
     default: return null;
   }
   const html = shell(sub, body.replace("@", () => h1(h, sub)), foot);
-  const plainText = [h, sub, ...(m.changes || []), c.priced && acc ? f.S.map((s) => `${s[0]}: ${s[1]}`).join("\n") : "", owe && pdf ? `${A.dueT(b, c)}: ${G(c.now)}` : "", `Your booking: ${link}`, `WhatsApp: ${A.DB.set.agency}`, `Booking number: ${ref}`].filter(Boolean).join("\n\n");
+  const plainText = [h, sub, chose.map((r) => `${r[0]}: ${r[1]}`).join("\n"), steps.map((r, i) => `${i + 1}. ${r}`).join("\n"), ...(m.changes || []), c.priced && acc ? f.S.map((s) => `${s[0]}: ${s[1]}`).join("\n") : "", owe && pdf ? `${A.dueT(b, c)}: ${G(c.now)}` : "", `Your booking: ${link}`, `WhatsApp: ${A.DB.set.agency}`, `Booking number: ${ref}`].filter(Boolean).join("\n\n");
   let files = [];
   if (pdf) { const x = await A.pdf(b); files = [{ filename: x.name, content: new Uint8Array(await x.blob.arrayBuffer()), contentType: "application/pdf" }]; }
   return { subject, html, text: plainText, files };
