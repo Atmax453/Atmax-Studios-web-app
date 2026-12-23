@@ -1,6 +1,11 @@
 # Writes about.html, filmmakers/, book/ngo-documentaries.html and the Google part of index.html.
 # Business facts come from seo/brand.json. Run: python3 seo/pages.py
 import json,re,html,sys
+# The Creator Program pages (filmmakers/) are now edited by hand. This script leaves them alone unless you add --filmmakers.
+_open=open
+def open(p,m='r'):
+    import io
+    return io.StringIO() if 'w' in m and '/filmmakers/' in str(p) and '--filmmakers' not in sys.argv else _open(p,m)
 import os;R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')+'/';S='https://atmaxstudios.com';e=html.escape
 WA='https://wa.me/233545031981?text='
 from urllib.parse import quote

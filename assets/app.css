@@ -582,3 +582,11 @@ html.tv.adon{font-size:18px}body.tv #adm :focus{outline:3px solid #fff;outline-o
 #adm .lpnt{margin:10px 0 0;font-size:.9rem;color:var(--mu)}#adm .lpwrap .lpw{margin:4px 0 0}
 @media(max-width:760px){.lpsg{width:100%;box-sizing:border-box}#adm .lpsg button{flex:1;padding:0 4px;font-size:.84rem}#adm .lpwrap{padding:12px}.lpnt{display:none}}
 #adm .fold[open]{padding-bottom:16px}#adm .fold>.acts{margin:10px 0 4px!important;flex-wrap:wrap}
+/* films that want funding */
+#adm .fapr{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}#adm .fapr small{color:var(--mu)}
+.fapg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:34px;max-width:1240px;margin:0 auto;line-height:1.55}#adm .fapg h4{margin:26px 0 6px;font-size:1.05rem}#adm .fapg p{margin:.4rem 0;overflow-wrap:anywhere}.fapg .lead{font-size:1.2rem;font-weight:600}.fapb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--c2);display:block}.faps{display:flex;flex-wrap:wrap;gap:10px}.faps img{height:150px;width:auto;max-width:100%;min-width:90px;border-radius:10px;background:var(--c2);object-fit:cover}
+.fapd{margin:10px 0}.fapd div{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln)}.fapd dt{color:var(--mu)}.fapd dd{margin:0;overflow-wrap:anywhere}#adm .fapg a:not(.btn):not(.dbn){color:var(--s1)}
+#adm .fapa:not(:empty){background:var(--c2);border-radius:14px;padding:18px}#adm .fapa h4:first-child{margin-top:0}#adm .fapa .btn.ghost{background:var(--cd)}#adm .fapa small{color:var(--mu);font-weight:400}#adm .fapt{width:100%}#adm .fapt td:last-child,#adm .fapt th:last-child{text-align:right;white-space:nowrap}
+@media(max-width:900px){.fapg{grid-template-columns:minmax(0,1fr);gap:10px}.fapd div{grid-template-columns:110px 1fr}}
+#adm .fwin2.fapw,body.tv .fwin2.fapw{max-width:1280px;padding:0 16px 40px}
+#adm .fapa .dbn{background:var(--cd)}

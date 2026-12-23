@@ -69,6 +69,22 @@ const ADMIN = (() => {
     } catch (e) {
       S.CR = { roles: [], funds: [], payable: {}, bad: true };
     }
+    try {
+      const c = await sb.rpc("cr_admin_apps");
+      S.FA = c.error || !Array.isArray(c.data) ? null : c.data;
+    } catch (e) {
+      S.FA = null;
+    }
+    /* applications past their time: their private files go first, then the record */
+    sb.rpc("cr_admin_old").then(async (r) => {
+      for (const x of Array.isArray(r.data) ? r.data : []) {
+        const b = sb.storage.from("film-apps"), dir = x.folder + "/" + x.id, l = await b.list(dir, { limit: 100 });
+        if (l.error) continue;
+        if (l.data && l.data.length && (await b.remove(l.data.map((f) => dir + "/" + f.name))).error) continue;
+        await sb.rpc("cr_admin_old", { p_gone: x.id });
+      }
+    }).catch(() => {
+    });
     {
       const dn = await sb.from("donations").select("*").order("created_at", { ascending: false });
       S.DON = dn.data || [];
@@ -290,6 +306,9 @@ const ADMIN = (() => {
   function home() {
     const C = S.CR || {}, L = [], n = (a) => (a || []).filter((x) => x.status === "pending").length, add = (tx, bt, at) => L.push(`<li><span>${tx}</span><button type="button" class="dbn" ${at}>${bt}</button></li>`), many = (k, a, b) => k + " " + (k === 1 ? a : b);
     const r = n(C.roles), cl = n(window.CLAIMS), hc = n(window.HCLAIMS), hs = n(window.HSUB);
+    const fa = (S.FA || []).filter((x) => x.status === "sent").length, fs = (S.FA || []).filter((x) => x.status === "signed").length;
+    if (fa) add(`<b>${many(fa, "film", "films")}</b> asking to raise money`, "Read", 'data-t="creators"');
+    if (fs) add(`<b>${many(fs, "film", "films")}</b> signed and ready to open`, "Open", 'data-t="creators"');
     if (r) add(`<b>${many(r, "new role", "new roles")}</b> waiting for your yes`, "Check", 'data-t="creators"');
     if (cl) add(`<b>${many(cl, "person says", "people say")}</b> a cast profile is theirs`, "Check", 'data-t="people"');
     if (hc) add(`<b>${many(hc, "production house", "production houses")}</b> asking for access`, "Check", 'data-t="houses"');
@@ -1481,9 +1500,71 @@ ${card("Payments", p.length ? `<div class="scroll"><table class="dpt"><tr><th>Vi
   function creatorsTab() {
     const C = S.CR || { roles: [], funds: [] }, RS = { pending: "Waiting for you", open: "Live", closed: "Closed", refused: "Not approved" }, d8 = (x) => new Date(x).toLocaleDateString("en-GB");
     if (C.bad) return '<div class="panel"><h3>Creator Program</h3><p>Could not load this. Reload the page.</p></div>';
-    return '<div class="panel"><h3>Roles</h3><p style="color:var(--mute)">People see a role only after you approve it. The person who posted it gets an email.</p>'.concat(C.roles.length ? C.roles.map((r) => '<div class="cprr"><b>'.concat(esc(r.role), "</b> for ").concat(esc(r.film), " <small>(").concat(RS[r.status], ")</small><p>").concat(esc([r.type, r.place, r.duration, +r.pay ? gh2(r.pay) : "Unpaid", "apply by " + d8(r.ends)].join(", ")), '</p><p class="cprt">').concat(esc(r.about), "</p><p><small>").concat(esc(r.email || ""), ", ").concat(r.apps, r.apps == 1 ? " application" : " applications", '</small></p><div class="acts">').concat(r.status !== "open" ? '<button class="btn" data-crr="'.concat(r.id, '" data-to="open">Approve</button>') : "").concat(r.status === "pending" ? '<button class="btn ghost" data-crr="'.concat(r.id, '" data-to="refused">Do not approve</button>') : "").concat(r.status === "open" ? '<button class="btn ghost" data-crr="'.concat(r.id, '" data-to="closed">Take down</button>') : "", "</div></div>")).join("") : "<p>No roles yet.</p>", '</div><div class="panel"><h3>Films raising money</h3><p style="color:var(--mute)">To open a film for funding: Films, Edit, set the status to <b>In the making</b> and set the goal. Money stays here until you release each part. Releasing a part does not send it. After that, send it from Payments, Payout.</p>').concat(C.funds.length ? C.funds.map((f) => '<div class="cprr"><b>'.concat(esc(f.title), "</b>").concat(f.stopped ? ' <small style="color:#c01525">(Flagged as stopped)</small>' : "", "<p>").concat(gh2(f.raised), " raised").concat(+f.goal ? " of " + gh2(f.goal) : ", no goal set", ". Released to the film so far: ").concat(gh2(f.payable), "</p><ol>").concat(FPART.map((p, i) => "<li>".concat(p[1], "% ").concat(esc(p[0])).concat(i < f.stage ? " <b>(released)</b>" : "", "</li>")).join(""), "</ol>").concat(f.stage < 5 || f.stopped ? "<label>".concat(f.stopped ? "Why is it running again?" : "What did you check?", '<textarea rows="2" maxlength="1000" data-crn="').concat(f.id, '" placeholder="').concat(f.stopped ? "The filmmaker replied and sent proof" : f.stage ? "Progress report read, receipts for the last part seen" : "Goal reached, agreement signed on (date)", '"></textarea></label><div class="acts">').concat(f.stopped ? '<button class="btn" data-crs="'.concat(f.id, '" data-stop="0">Clear the flag</button>') : '<button class="btn" data-crl="'.concat(f.id, '" data-stage="').concat(f.stage + 1, '">Release ').concat(FPART[f.stage][1], '%</button><button class="btn ghost" data-crs="').concat(f.id, '" data-stop="1">Flag as stopped</button>'), "</div>") : "").concat(f.eps.length ? "<p><b>Executive Producers</b></p><ul>".concat(f.eps.map((e) => "<li>".concat(esc(e.name || e.email), ", ").concat(gh2(e.amount)).concat(e.choice === "move" ? ", moved to " + esc(e.to) : e.choice === "keep" ? ", keeps it here" : e.asked ? ", asked, no answer yet" : "", "</li>")).join(""), "</ul>") : "").concat(f.log.length ? "<details><summary>History</summary><ul>".concat(f.log.map((l) => "<li>".concat(d8(l.at), ": ").concat(l.a === "released" ? "part " + l.s + " released" : esc(l.a), ". ").concat(esc(l.n || ""), "</li>")).join(""), "</ul></details>") : "", "</div>")).join("") : "<p>No film is raising money yet.</p>", "</div>").concat(note());
+    return filmAppsHTML() + '<div class="panel"><h3>Roles</h3><p style="color:var(--mute)">People see a role only after you approve it. The person who posted it gets an email.</p>'.concat(C.roles.length ? C.roles.map((r) => '<div class="cprr"><b>'.concat(esc(r.role), "</b> for ").concat(esc(r.film), " <small>(").concat(RS[r.status], ")</small><p>").concat(esc([r.type, r.place, r.duration, +r.pay ? gh2(r.pay) : "Unpaid", "apply by " + d8(r.ends)].join(", ")), '</p><p class="cprt">').concat(esc(r.about), "</p><p><small>").concat(esc(r.email || ""), ", ").concat(r.apps, r.apps == 1 ? " application" : " applications", '</small></p><div class="acts">').concat(r.status !== "open" ? '<button class="btn" data-crr="'.concat(r.id, '" data-to="open">Approve</button>') : "").concat(r.status === "pending" ? '<button class="btn ghost" data-crr="'.concat(r.id, '" data-to="refused">Do not approve</button>') : "").concat(r.status === "open" ? '<button class="btn ghost" data-crr="'.concat(r.id, '" data-to="closed">Take down</button>') : "", "</div></div>")).join("") : "<p>No roles yet.</p>", '</div><div class="panel"><h3>Films raising money</h3><p style="color:var(--mute)">Creators send their own films from the Creator Program page, and you open them above. To add one of yours: <b>All films</b>, <b>Add a film</b>, choose <b>In the making</b>, then set the goal in the <b>Price</b> tab. The money is held until you release each part. Releasing a part does not send it. After that, send it from Payments, Payout.</p>').concat(C.funds.length ? C.funds.map((f) => '<div class="cprr"><b>'.concat(esc(f.title), "</b>").concat(f.stopped ? ' <small style="color:#c01525">(Flagged as stopped)</small>' : "", "<p>").concat(gh2(f.raised), " raised").concat(+f.goal ? " of " + gh2(f.goal) : ", no goal set", ". Released to the film so far: ").concat(gh2(f.payable), "</p><ol>").concat(FPART.map((p, i) => "<li>".concat(p[1], "% ").concat(esc(p[0])).concat(i < f.stage ? " <b>(released)</b>" : "", "</li>")).join(""), "</ol>").concat(f.stage < 5 || f.stopped ? "<label>".concat(f.stopped ? "Why is it running again?" : "What did you check?", '<textarea rows="2" maxlength="1000" data-crn="').concat(f.id, '" placeholder="').concat(f.stopped ? "The filmmaker replied and sent proof" : f.stage ? "Progress report read, receipts for the last part seen" : "Goal reached, agreement signed on (date)", '"></textarea></label><div class="acts">').concat(f.stopped ? '<button class="btn" data-crs="'.concat(f.id, '" data-stop="0">Clear the flag</button>') : '<button class="btn" data-crl="'.concat(f.id, '" data-stage="').concat(f.stage + 1, '">Release ').concat(FPART[f.stage][1], '%</button><button class="btn ghost" data-crs="').concat(f.id, '" data-stop="1">Flag as stopped</button>'), "</div>") : "").concat(f.eps.length ? "<p><b>Executive Producers</b></p><ul>".concat(f.eps.map((e) => "<li>".concat(esc(e.name || e.email), ", ").concat(gh2(e.amount)).concat(e.choice === "move" ? ", moved to " + esc(e.to) : e.choice === "keep" ? ", keeps it here" : e.asked ? ", asked, no answer yet" : "", "</li>")).join(""), "</ul>") : "").concat(f.log.length ? "<details><summary>History</summary><ul>".concat(f.log.map((l) => "<li>".concat(d8(l.at), ": ").concat(l.a === "released" ? "part " + l.s + " released" : esc(l.a), ". ").concat(esc(l.n || ""), "</li>")).join(""), "</ul></details>") : "", "</div>")).join("") : "<p>No film is raising money yet.</p>", "</div>").concat(note());
+  }
+  /* ---------- films that creators want funded ---------- */
+  const FS = { sent: "Waiting for your answer", signed: "Signed, check the ID", approved: "Approved, waiting for them to sign", changes: "They are changing it", live: "Open for funding", refused: "Not approved" };
+  function filmAppsHTML() {
+    if (S.FA === null) return '<div class="panel"><h3>Films that want funding</h3><p>Could not load this. Reload the page.</p></div>';
+    return `<div class="panel"><h3>Films that want funding</h3><p style="color:var(--mute)">Read each film, then say yes, ask for changes or say no. The filmmaker gets an email each time.</p>${(S.FA || []).length ? S.FA.map((a) => `<div class="cprr fapr"><div><b>${esc(a.pub.title || "No title")}</b><p>${esc(a.priv.name || a.email || "")}, wants ${gh2((a.terms || {}).goal || a.priv.goal || 0)}</p><p><small>${a.status === "live" && !a.title_id ? "Film was deleted" : FS[a.status]}</small></p></div><button type="button" class="${/sent|signed/.test(a.status) ? "btn" : "btn ghost"}" data-fap="${a.id}">${a.status === "sent" ? "Read it" : a.status === "signed" ? "Check and open" : "See it"}</button></div>`).join("") : "<p>No films yet. When a creator sends one, it shows here and you get an email.</p>"}</div>`;
+  }
+  const FB = "film-apps";
+  function filmApp(id) {
+    const a = (S.FA || []).find((x) => x.id === id);
+    if (!a) return;
+    const p = a.pub, v = a.priv, need = Math.max(0, +a.total - (+v.have || 0)), d = document.createElement("div"), R = (k, x) => x || x === 0 ? `<div><dt>${k}</dt><dd>${x}</dd></div>` : "", tx = (x) => esc(x || "").replace(/\n/g, "<br>"), dt = (x) => x ? new Date(x + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "", doc = (k, l) => v[k] ? `<button type="button" class="dbn" data-fdoc="${esc(v[k])}">${l}</button>` : "", pay = v.pay || {}, live = a.status === "live";
+    const own = { mine: "The filmmaker", permission: "Someone else, with written permission", free: "Nobody: " + (v.rights_note || "") }[v.rights], net = { MTN: "MTN MoMo", VOD: "Telecel Cash", ATL: "AirtelTigo Money" }, wa = String(v.phone || "").replace(/\D/g, "").replace(/^0/, "233"), lk = esc(v.links || "").replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener nofollow">${u}</a>`).replace(/\n/g, "<br>");
+    const note = (l, h) => `<label>${l}<textarea rows="3" maxlength="1000" data-fan placeholder="${h}"></textarea></label>`;
+    const act = a.status === "sent" ? `<h4>Your answer</h4><div class="f2"><label>Goal in GH\u20B5<input type="number" min="100" step="1" data-fg0="goal" value="${+v.goal || ""}"><small>The film still needs ${gh2(need)}</small></label><label>Executive Producer places<input type="number" min="0" max="100" data-fg0="ep_slots" value="${+v.ep_slots || 0}"></label><label>Price of one place (GH\u20B5)<input type="number" min="1" data-fg0="ep_price" value="${+v.ep_price || ""}"></label></div>${note("Message to the filmmaker", "Needed when you ask for changes or say no")}<div class="acts"><button type="button" class="btn" data-fdo="approve">Approve</button><button type="button" class="btn ghost" data-fdo="changes">Ask for changes</button><button type="button" class="btn ghost" data-fdo="refuse">Say no</button></div>`
+      : a.status === "signed" ? `<h4>Check and open</h4><p>1. Look at the ID. The name must match <b>${esc(a.signed_name)}</b>.</p><p>${doc("id_file", "See the ID")}</p><p>2. Check the payment name: <b>${esc(pay.name || "")}</b>, ${pay.type === "bank" ? "bank account at " + esc(pay.bank || "") : esc(net[pay.net] || "")}, ${esc(pay.acct || "")}.</p>${pay.type === "bank" ? "<p>Bank payouts need the Paystack bank code. Add it later in Films, Owner.</p>" : ""}<label class="chk"><input type="checkbox" data-fid> I checked the ID and the names match. Delete the ID photo after opening.</label><div class="acts"><button type="button" class="btn" data-fdo="open">Open for funding</button></div>${note("Something wrong?", "Say what they must fix, or why you say no")}<div class="acts"><button type="button" class="btn ghost" data-fdo="changes">Ask for changes</button><button type="button" class="btn ghost" data-fdo="refuse">Say no</button></div>`
+      : /approved|changes/.test(a.status) ? `<h4>${FS[a.status]}</h4>${a.note ? `<p>Your last message: ${tx(a.note)}</p>` : ""}${note(a.status === "approved" ? "Changed your mind?" : "Say no to this film?", "Write the reason")}<div class="acts">${a.status === "approved" ? '<button type="button" class="btn ghost" data-fdo="changes">Ask for changes</button>' : ""}<button type="button" class="btn ghost" data-fdo="refuse">Say no</button></div>`
+      : live && a.title_id ? `<p><a class="btn" href="/filmmakers/fund/?film=${a.title_id}" target="_blank" rel="noopener">See its page</a></p>` : a.note ? `<p>Your reason: ${tx(a.note)}</p>` : "";
+    d.className = "fov";
+    d.innerHTML = `<div class="fwin2 fapw" role="dialog" aria-label="${esc(p.title)}"><div class="ffh"><button type="button" class="dib" data-fx aria-label="Close">${dIC.back}</button><h3>${esc(p.title)}</h3></div><div class="ffb"><div class="fapg"><div>
+${p.banner ? `<img class="fapb" data-fsrc="${esc(p.banner)}" alt="Wide picture">` : ""}<p class="lead">${esc(p.pitch)}</p><dl class="fapd">${R("Type", esc(p.kind))}${R("Genre", esc(p.genre))}${R("Length", (p.minutes || 0) + " minutes")}${R("Language", esc(p.lang))}${R("Filming in", esc(p.place))}${R("Filming", dt(p.start) + " to " + dt(p.end))}${R("Film finished", dt(p.done))}</dl>
+<h4>The story</h4><p>${tx(p.story)}</p><h4>Why this film</h4><p>${tx(p.why)}</p>${p.who ? `<h4>Who will watch it</h4><p>${tx(p.who)}</p>` : ""}<h4>Pictures</h4><div class="faps">${[p.poster, ...(p.stills || [])].filter(Boolean).map((x) => `<img data-fsrc="${esc(x)}" alt="">`).join("")}</div>${p.video ? `<p><a class="dbn" href="${esc(p.video)}" target="_blank" rel="noopener">Watch the pitch video</a></p>` : "<p>No pitch video.</p>"}
+<h4>The team</h4><ul>${(p.team || []).map((x) => `<li><b>${esc(x.n)}</b>, ${esc(x.r)}${x.b ? ". " + esc(x.b) : ""}</li>`).join("")}</ul><h4>What people who give receive</h4><p>${tx(p.give)}</p><h4>What could go wrong</h4><p>${tx(p.risk)}</p></div>
+<div><div class="fapa">${act}</div><h4>Only you see this</h4><dl class="fapd">${R("Name", esc(v.name))}${R("Phone", `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(v.phone)}</a>`)}${R("Lives in", esc(v.town))}${R("Email", esc(a.email || ""))}${R("Story belongs to", esc(own || ""))}${R("Past work", lk)}</dl><h4>Budget</h4><table class="fapt">${(v.budget || []).map((x) => `<tr><td>${esc(x.k)}</td><td>${gh2(x.a)}</td></tr>`).join("")}<tr><th>Total</th><th>${gh2(a.total)}</th></tr><tr><td>Already has${v.have_note ? ": " + esc(v.have_note) : ""}</td><td>${gh2(v.have || 0)}</td></tr><tr><th>Still needs</th><th>${gh2(need)}</th></tr><tr><td>Asked to raise</td><td>${gh2(v.goal || 0)}</td></tr></table><div class="acts">${doc("rights_file", "See the permission letter")}${doc("have_file", "See proof of money")}${doc("budget_file", "See the full budget")}</div>${a.signed_text ? `<details><summary>Signed agreement</summary><p class="cprt">${esc(a.signed_text)}</p></details>` : ""}</div></div></div></div>`;
+    $("#adm").appendChild(d);
+    const close = () => { d.remove(); const b = document.querySelector(`[data-fap="${id}"]`); if (b) b.focus(); };
+    d.querySelector("[data-fx]").onclick = close;
+    d.querySelector("[data-fx]").focus();
+    const im = [...d.querySelectorAll("[data-fsrc]")];
+    if (im.length) sb.storage.from(FB).createSignedUrls(im.map((x) => x.dataset.fsrc), 3600).then((r) => (r.data || []).forEach((x, i) => { if (x.signedUrl) im[i].src = x.signedUrl; })).catch(() => {});
+    d.querySelectorAll("[data-fdoc]").forEach((b) => b.onclick = async () => {
+      const w = window.open("", "_blank"), r = await sb.storage.from(FB).createSignedUrl(b.dataset.fdoc, 600).catch(() => ({}));
+      if (r.data && r.data.signedUrl) { if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl; } else { if (w) w.close(); toast("That file could not be opened.", 1); }
+    });
+    const all = [...d.querySelectorAll("[data-fdo]")];
+    all.forEach((b) => b.onclick = async () => {
+      const w = b.dataset.fdo, n = d.querySelector("[data-fan]"), j = { note: n ? n.value.trim() : "" }, t0 = b.dataset.t0 || (b.dataset.t0 = b.textContent), back = (m) => { all.forEach((x) => x.disabled = false); b.textContent = t0; delete b.dataset.sure; toast(m, 1); };
+      if (/changes|refuse/.test(w) && j.note.length < 10) { if (n) n.focus(); return toast(w === "changes" ? "Write what they should change." : "Write the reason first.", 1); }
+      if (w === "approve") d.querySelectorAll("[data-fg0]").forEach((i) => j[i.dataset.fg0] = i.value.trim());
+      if (w === "open" && !d.querySelector("[data-fid]").checked) return toast("Check the ID first, then tick the box.", 1);
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to " + { approve: "approve", changes: "send it back", refuse: "say no", open: "open it to the public" }[w]; return; }
+      all.forEach((x) => x.disabled = true);
+      b.textContent = w === "open" ? "Copying the pictures\u2026" : "Saving\u2026";
+      try {
+        if (w === "open") {
+          /* the pictures stay private until this moment, then a public copy is made */
+          const cp = async (path, i) => { const q = await sb.storage.from(FB).download(path); if (q.error || !q.data) throw new Error("A picture could not be copied. Try again."); return upload(new File([q.data], "film-" + i + ".jpg", { type: q.data.type || "image/jpeg" }), "funding"); };
+          j.pics = { poster: await cp(p.poster, 0), banner: await cp(p.banner, 1), stills: [] };
+          for (let i = 0; i < (p.stills || []).length; i++) j.pics.stills.push(await cp(p.stills[i], i + 2));
+          j.id_ok = true;
+        }
+        const r = await sb.rpc("cr_admin_app", { p_app: a.id, p_do: w, j });
+        if (r.error || !r.data || r.data.error) return back(r.data && r.data.error ? r.data.error : "Not saved. Check your internet and try again.");
+        let x = "";
+        if (r.data.id_file) { const z = await sb.storage.from(FB).remove([r.data.id_file]).catch(() => ({ error: 1 })); if (z.error) x = " The ID photo was not deleted. Delete it in Supabase, Storage, film-apps."; }
+        d.remove();
+        done({ approve: "Approved. We emailed them to sign.", changes: "Sent back with your message.", refuse: "Answer sent.", open: "Open for funding. The filmmaker has been emailed." }[w] + x);
+      } catch (e) {
+        back(e && e.message || "That did not work. Try again.");
+      }
+    });
   }
   function bindCreators() {
+    document.querySelectorAll("[data-fap]").forEach((b) => b.onclick = () => filmApp(+b.dataset.fap));
     const run = async (b, f, a, ok, sure) => {
       if (sure && !b.dataset.sure) {
         b.dataset.sure = 1;
