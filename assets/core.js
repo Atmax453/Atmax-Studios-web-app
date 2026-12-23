@@ -687,7 +687,7 @@ async function loadHouses() {
   }
 }
 const CHK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.4 6.4l2.2 2.2 5-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const vb = (id) => id && window.VER && window.VER[id] ? '<i class="vfy" title="Verified" aria-label="Verified">'.concat(CHK, "</i>") : "";
+const vb = (id) => id && window.VER && window.VER[id] ? '\u2060<i class="vfy" role="img" title="Verified" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vs" d="M12.00 1.90A3.35 3.35 0 0 1 17.94 3.83A3.35 3.35 0 0 1 21.61 8.88A3.35 3.35 0 0 1 21.61 15.12A3.35 3.35 0 0 1 17.94 20.17A3.35 3.35 0 0 1 12.00 22.10A3.35 3.35 0 0 1 6.06 20.17A3.35 3.35 0 0 1 2.39 15.12A3.35 3.35 0 0 1 2.39 8.88A3.35 3.35 0 0 1 6.06 3.83A3.35 3.35 0 0 1 12.00 1.90z"/><path class="vc" d="M7.7 12.4l3 3 5.7-6.2"/></svg></i>' : "";
 const slugOf = (x) => String(x || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "item";
 const pageUrl = (kind, id, name) => "https://atmaxstudios.com/".concat(kind, "/").concat(slugOf(name), "-").concat(id, "/");
 async function shareLink(url, title, msgEl) {
@@ -1515,7 +1515,7 @@ document.addEventListener("focusin", (e) => {
 });
 const rail = (n, a) => {
   if (!a.length) return "";
-  return '<section class="rw'.concat(a.length < 4 && S.view === "home" && !S.q.trim() && !FEW() ? " hr2" : "", '"><h3 class="rowt">').concat(esc(n), '</h3><div class="rc').concat(a.length === 1 && FEW() ? " one" : "", '"><button class="ar l" aria-label="Scroll left">\u2039</button><div class="rail">').concat(a.map(xcard).join("")).concat('</div><button class="ar r" aria-label="Scroll right">\u203A</button></div></section>');
+  return '<section class="rw xr2'.concat(a.length < 4 && S.view === "home" && !S.q.trim() && !FEW() ? " hr2" : "", '"><h3 class="rowt">').concat(esc(n), '</h3><div class="rc xr1').concat(a.length === 1 && FEW() ? " one" : "", '"><button class="ar l" aria-label="Scroll left">\u2039</button><div class="rail xr">').concat(a.map(xcard).join("")).concat('</div><button class="ar r" aria-label="Scroll right">\u203A</button></div></section>');
 };
 function runDeep() {
   if (window.DEEP) {
@@ -1671,7 +1671,7 @@ const heroHTML = (f) => {
   if (f.hook) tags.push("<span>".concat(esc(f.hook), "</span>"));
   else if (avg) tags.push(htag("star", avg[1] + " from " + avg[2] + (avg[2] === "1" ? " rating" : " ratings")));
   const go = making(f) ? donOn(f) ? '<button class="btn" data-don="'.concat(f.id, '">Fund this film</button>') : "" : soonOnly(f) ? f.trailer_url ? '<button class="btn" data-tr="'.concat(f.id, '">Watch trailer</button>') : "" : '<button class="btn" data-play="'.concat(f.id, '"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play</button>');
-  return '<section class="hero" data-hid="'.concat(f.id, '" style="background-image:').concat(bn(f).src ? "url('".concat(esc(bn(f).src.replace(/'/g, "%27")), "'),") : "", 'linear-gradient(100deg,var(--bar),var(--wine))" data-bp="').concat(bn(f).pos, '"><h2>').concat(titleH(f), '</h2><p class="hm">').concat(factLine(f), '</p><p class="hd">').concat(esc(f.description), '</p><div class="b">').concat(go, '<button class="btn ghost" data-id="').concat(f.id, '">More info</button></div>').concat(tags.length ? '<div class="htg">'.concat(tags.join(""), "</div>") : "", "</section>");
+  return '<section class="hero htgd" data-hid="'.concat(f.id, '" style="background-image:').concat(bn(f).src ? "url('".concat(esc(bn(f).src.replace(/'/g, "%27")), "'),") : "", 'linear-gradient(100deg,var(--bar),var(--wine))" data-bp="').concat(bn(f).pos, '"><h2'.concat(f.title_img ? ' class="tp"' : "", ">")).concat(titleH(f), '</h2><p class="hm">').concat(factLine(f), '</p><p class="hd">').concat(esc(f.description), '</p><div class="b">').concat(go, '<button class="btn ghost" data-id="').concat(f.id, '">More info</button></div>').concat(tags.length ? '<div class="htg">'.concat(tags.join(""), "</div>") : "", "</section>");
 };
 const heroList = () => {
   const l = S.T.filter((t) => t.featured);
@@ -1701,6 +1701,19 @@ function heroStop() {
     HV.v.remove();
   }
   HV.v = null;
+}
+/* a TV can only play one video at a time: let go of the banner trailer completely while a film page or a film is open */
+function heroHold() {
+  const el = document.querySelector(".hero[data-hid]");
+  heroStop();
+  if (!el) return;
+  el.classList.remove("vp");
+  const b = el.querySelector(".hsnd");
+  if (b) b.remove();
+  HV.w = setInterval(() => {
+    if (!el.isConnected) return heroStop();
+    if (!heroBusy()) heroRun();
+  }, 700);
 }
 function heroRun() {
   heroStop();
@@ -1909,6 +1922,8 @@ function body() {
   helpRow();
   const hv = document.querySelectorAll(".rw.hr2");
   if (hv.length % 2) hv[hv.length - 1].classList.remove("hr2");
+  const fx = document.querySelector(".frr");
+  if (fx && fx.querySelector(".hr2")) fx.classList.add("frx");
   document.querySelectorAll(".cw").forEach((b) => b.onclick = () => personSheet(b.dataset.pn));
   lbInit();
   if (q) searchBind();
@@ -2224,11 +2239,13 @@ document.addEventListener("click", (e) => {
   donate(+(f.dataset.fund || f.dataset.don) || null);
 }, true);
 function gate(m, soon) {
+  document.querySelectorAll(".mod.gate").forEach((x) => x.remove());
   const d = document.createElement("div");
-  d.className = "mod";
+  d.className = "mod gate";
   d.innerHTML = '<div class="mbox"><div class="mbody"><h3>'.concat(soon ? "Coming soon" : "Sign in to continue", "</h3><p>").concat(soon ? esc(m) : "Create a free account or sign in to " + esc(m) + ".", '</p><div class="acts">').concat(soon ? "" : '<button class="btn" id="g1">Sign up</button><button class="btn ghost" id="g2">Sign in</button>', '<button class="btn ghost" id="g3">Close</button></div></div></div>');
   document.body.appendChild(d);
   d.querySelector("#g3").onclick = () => d.remove();
+  (d.querySelector("#g2") || d.querySelector("#g3")).focus();
   if (!soon) {
     d.querySelector("#g1").onclick = () => {
       d.remove();
@@ -2264,7 +2281,7 @@ function pyHTML(t, has, id) {
     a = lite ? a.slice(0, 6) : a;
     return a.length || cur ? '<div class="pyr"><div class="pyrt">'.concat(ttl, '</div><div class="pyrs">').concat(cur ? '<span class="pyp on"'.concat(pst(t), ' title="').concat(esc(t.title), '">').concat(pimg(t), "</span>") : "").concat(a.map((x) => '<button class="pyp" data-py="'.concat(x.id, '" aria-label="').concat(esc(x.title), '" title="').concat(esc(x.title), '"').concat(pst(x), ">").concat(pimg(x), "</button>")).join(""), "</div></div>") : "";
   }, dk = pick(t, "pc"), ph2 = pick(t, "phone"), bg = (u) => u.src ? "url('".concat(esc(u.src.replace(/'/g, "%27")), "')") : artf(t, "pc"), meta = [making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre].filter(Boolean).map(esc).join(" &nbsp;\u2022&nbsp; ");
-  return '<div class="mbox pyb"><div class="pyh" style="--bd:'.concat(bg(dk), ";--bp:").concat(bg(ph2), ";--pd:").concat(dk.pos, ";--pp:").concat(ph2.pos, '"><button class="x" aria-label="Close">\u2715</button><div class="pyc">').concat(meta ? '<div class="pym">'.concat(meta, "</div>") : "", '<h3 class="pyt">').concat(titleH(t), '</h3><div class="pys">').concat([dir ? "Directed by " + esc(dir.n) : "", rt].filter(Boolean).join(" &nbsp;\u2022&nbsp; "), "</div>").concat(lite ? cdOn(t) ? '<div class="pys">Releases '.concat(esc(new Date(t.publish_at).toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" })), "</div>") : "" : cdHTML(t, 1), '<div class="pya"><button class="pyw" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && !access(t.id) && t.status !== "soon" ? "Pay to watch" : "\u25B6 Watch now", "</button>").concat(t.trailer_url ? '<button class="pyg" id="tr">Trailer</button>' : "", '<button class="pyg" id="ls">').concat(has ? "\u2713 In my list" : "+ My list", '</button><button class="pyg" id="fsh">Share</button></div>').concat(t.description ? '<p class="pyd0">'.concat(esc(t.description), "</p>") : "", "</div>").concat(df.length ? strip("More from " + esc(dir.n), df, 1) : "").concat(hf.length ? strip("More from " + esc(hs[0].name) + (hs.length > 1 ? " and partners" : ""), hf, !df.length) : "").concat(strip("More like this", sim, !df.length && !hf.length && sim.length), '</div><div class="mbody pyl">').concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.95rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t)).concat(t.in_production ? "" : '<div class="acts">'.concat(donBtn(t), "</div>")).concat(rc(t), "</div></div>");
+  return '<div class="mbox pyb"><div class="pyh" style="--bd:'.concat(bg(dk), ";--bp:").concat(bg(ph2), ";--pd:").concat(dk.pos, ";--pp:").concat(ph2.pos, '"><button class="x" aria-label="Close">\u2715</button><div class="pyc">').concat(meta ? '<div class="pym">'.concat(meta, "</div>") : "", '<h3 class="pyt'.concat(t.title_img ? " tp" : "", '">')).concat(titleH(t), '</h3><div class="pys">').concat([dir ? "Directed by " + esc(dir.n) : "", rt].filter(Boolean).join(" &nbsp;\u2022&nbsp; "), "</div>").concat(lite ? cdOn(t) ? '<div class="pys">Releases '.concat(esc(new Date(t.publish_at).toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" })), "</div>") : "" : cdHTML(t, 1), '<div class="pya"><button class="pyw" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && !access(t.id) && t.status !== "soon" ? "Pay to watch" : "\u25B6 Watch now", "</button>").concat(t.trailer_url ? '<button class="pyg" id="tr">Trailer</button>' : "", '<button class="pyg" id="ls">').concat(has ? "\u2713 In my list" : "+ My list", '</button><button class="pyg" id="fsh">Share</button></div>').concat(t.description ? '<p class="pyd0">'.concat(esc(t.description), "</p>") : "", "</div>").concat(df.length ? strip("More from " + esc(dir.n), df, 1) : "").concat(hf.length ? strip("More from " + esc(hs[0].name) + (hs.length > 1 ? " and partners" : ""), hf, !df.length) : "").concat(strip("More like this", sim, !df.length && !hf.length && sim.length), '</div><div class="mbody pyl">').concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.95rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t)).concat(t.in_production ? "" : '<div class="acts">'.concat(donBtn(t), "</div>")).concat(rc(t), "</div></div>");
 }
 function detail(id) {
   const t = S.T.find((x) => x.id == id), has = S.L.includes(id), m = document.createElement("div"), py = isPY();
@@ -2369,17 +2386,37 @@ async function mark(t, pos, dur) {
   h ? Object.assign(h, row) : S.H.unshift(__spreadValues({ position: 0, duration: 0 }, row));
   await sb.from("watch_history").upsert(row, { onConflict: "sub_id,title_id" });
 }
+function playLoad(t) {
+  const d = document.createElement("div"), g = pick(t, "pc");
+  d.className = "pld";
+  d.setAttribute("role", "status");
+  d.innerHTML = '<div class="pldb" style="background-image:'.concat(g.src ? "url('" + esc(g.src.replace(/'/g, "%27")) + "')" : artf(t, "pc"), '"></div><div class="pldt"><b>').concat(titleH(t), '</b><span>Opening your film</span><i><u></u></i></div>');
+  document.body.appendChild(d);
+  return d;
+}
 async function play(id, tr) {
   const t0 = S.T.find((x) => x.id == id);
   if (tr) return _play(id, 1);
   if (!S.user) return gate("watch the full film");
   if (t0.status === "soon") return gate("This film is not out yet. Check back soon.", 1);
+  if (S.opening) return;
+  S.opening = 1;
+  const ld = playLoad(t0);
+  try {
+    return await playGo(id, t0);
+  } finally {
+    S.opening = 0;
+    ld.remove();
+  }
+}
+async function playGo(id, t0) {
   let r;
   try {
-    r = await sb.rpc("get_video", { p_title: id });
+    r = await Promise.race([sb.rpc("get_video", { p_title: id }), new Promise((x) => setTimeout(() => x({ slow: 1 }), 15e3))]);
   } catch (e) {
     r = { error: e };
   }
+  if (r.slow) return ptoast("The film is taking too long to open. Check your internet and try again.");
   if (r.error || !r.data) return _play(id, 0, t0.video_url);
   const d = r.data;
   if (d.ok) {
@@ -2398,80 +2435,110 @@ async function play(id, tr) {
 const IC = { play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>', back: '<svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6zM21 18V6l-8.5 6z"/></svg>', fwd: '<svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z"/></svg>', vol: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>', mute: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13 .6L14.6 11l1.4 1.4-1.4 1.4L16 15.2l1.4-1.4 1.4 1.4 1.4-1.4-1.4-1.4 1.4-1.4-1.4-1.4z"/></svg>', fullx: '<svg viewBox="0 0 24 24"><path d="M7 5h2v5H4V8h3zm8 0h2v3h3v2h-5zM4 14h5v5H7v-3H4zm11 0h5v2h-3v3h-2z"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M6 6l8.5 6L6 18zM16 6h2v12h-2z"/></svg>', cc: '<svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1z"/></svg>', full: '<svg viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/></svg>' };
 const genreSet = (t) => String(t.genre || "").toLowerCase().split(/[,/|]/).map((x) => x.trim()).filter(Boolean);
 function playerUI(p, A, f, isTrailer, closeFn) {
-  const q = (s) => p.querySelector(s), bp = q("#pp1"), bb = q("#pb"), bf = q("#pf"), rg = q("#ps"), tm = q("#pt"), td = q("#pd"), bm = q("#pm"), bv = q("#pv"), bz = q("#pz"), pan = q("#ppan");
+  const q = (s) => p.querySelector(s), bp = q("#pp1"), bc = q("#ppc"), rg = q("#ps"), tm = q("#pt"), td = q("#pd"), bm = q("#pm"), bv = q("#pv"), bz = q("#pz"), pan = q("#ppan"), psc = q(".psc"), fl = q(".pfl"), bub = q(".pbub"), buf = q(".pbuf");
   const fmt = (n) => {
     n = Math.floor(n || 0);
     const h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), s = n % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
   };
-  let hideT = 0, scr = 0, pauseAt = 0, ever = 0, drag = 0, lastP = null, built = 0, muted = false;
-  const isOpen = () => pan.classList.contains("open");
+  let hideT = 0, scr = 0, pauseAt = 0, ever = 0, drag = 0, lastP = null, built = 0, muted = false, act = Date.now(), wait = 2500, tgt = null, seekT = 0, run = 0, bufN = 0, wasIdle = false;
+  const isOpen = () => pan.classList.contains("open"), resting = () => psc.classList.contains("on");
   const showUI = () => {
+    act = Date.now();
     p.classList.remove("idle");
     clearTimeout(hideT);
     hideT = setTimeout(() => {
-      if (A.playing() && !scr && !isOpen()) p.classList.add("idle");
+      if (A.playing() && !scr && tgt == null && !isOpen()) p.classList.add("idle");
     }, 3200);
   };
   ["pointerdown", "touchstart", "keydown"].forEach((ev) => p.addEventListener(ev, showUI));
   p.addEventListener("pointermove", (e) => {
     if (e.pointerType === "mouse") showUI();
   });
-  let wasIdle = false;
-  const seek = (d) => {
-    const D = A.d() || 1e9;
-    A.seek(Math.max(0, Math.min(D - 1, A.t() + d)));
+  /* a short sign in the middle that answers a press */
+  const flash = (h, side) => {
+    fl.className = "pfl";
+    fl.innerHTML = h;
+    void fl.offsetWidth;
+    fl.className = "pfl go" + (side ? side < 0 ? " l" : " r" : "");
   };
-  const toggle = () => A.playing() ? A.pause() : A.play();
+  /* skipping: presses add up on the bar first and the film moves once, when the presses stop */
+  const nudge = (dir, step) => {
+    const D = A.d() || 1e9;
+    run = tgt == null ? 0 : run + 1;
+    tgt = Math.max(0, Math.min(D - 1, (tgt == null ? A.t() : tgt) + dir * (step || (run > 14 ? 60 : run > 6 ? 30 : 10))));
+    const by = Math.round(tgt - A.t());
+    flash("<b>" + (by < 0 ? "\u2212" : "+") + (Math.abs(by) >= 60 ? fmt(Math.abs(by)) : Math.abs(by) + "s") + "</b>", dir);
+    paint();
+    showUI();
+    clearTimeout(seekT);
+    seekT = setTimeout(() => {
+      const x = tgt;
+      tgt = null;
+      A.seek(x);
+      showUI();
+    }, 450);
+  };
+  const toggle = () => {
+    const on = A.playing();
+    restOff();
+    on ? A.pause() : A.play();
+    if (ever) flash(on ? IC.pause : IC.play);
+    showUI();
+  };
   const hold = (b, dir) => {
-    let iv = 0, t1 = 0, did = false, down = false;
+    let iv = 0;
     const stop = () => {
-      if (iv) clearInterval(iv);
+      clearInterval(iv);
       iv = 0;
       scr = 0;
     };
     b.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      down = true;
-      t1 = Date.now();
-      did = false;
       stop();
-      iv = setInterval(() => {
-        const h = (Date.now() - t1) / 1e3;
-        if (h < 0.4) return;
-        did = true;
-        scr = 1;
-        seek(dir * Math.min(70, 10 + h * 10) * 0.15);
-      }, 150);
+      scr = 1;
+      nudge(dir);
+      iv = setInterval(() => nudge(dir), 260);
     });
-    const up = () => {
-      if (!down) return;
-      down = false;
-      const was = did;
-      stop();
-      if (!was) seek(dir * 10);
-      showUI();
-    };
-    b.addEventListener("pointerup", up);
-    b.addEventListener("pointercancel", () => {
-      down = false;
-      stop();
-    });
-    b.addEventListener("pointerleave", () => {
-      if (down) up();
-    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, stop));
     b.addEventListener("click", (e) => {
-      if (e.detail === 0) seek(dir * 10);
+      if (e.detail === 0) nudge(dir);
     });
   };
-  hold(bb, -1);
-  hold(bf, 1);
-  bp.onclick = toggle;
+  hold(q("#pb"), -1);
+  hold(q("#pf"), 1);
+  q("#pb2").onclick = () => nudge(-1);
+  q("#pf2").onclick = () => nudge(1);
+  bp.onclick = bc.onclick = toggle;
+  const restart = () => {
+    restOff();
+    clearTimeout(seekT);
+    tgt = null;
+    A.seek(0);
+    A.play();
+    showUI();
+  };
+  q("#prs").onclick = restart;
+  const SP = [1, 1.25, 1.5, 0.75], sp = q("#psp");
+  sp.onclick = () => {
+    const i = SP[(SP.indexOf(+sp.dataset.v || 1) + 1) % SP.length];
+    sp.dataset.v = i;
+    sp.textContent = "Speed " + i + "\xD7";
+    sp.classList.toggle("on", i !== 1);
+    A.rate && A.rate(i);
+  };
   rg.oninput = () => {
     drag = 1;
-    fill(rg);
     const d = A.d();
-    if (d) A.seek(d * rg.value / 1e3);
+    if (!d) return;
+    tgt = d * rg.value / 1e3;
+    paint();
+    showUI();
+    clearTimeout(seekT);
+    seekT = setTimeout(() => {
+      A.seek(tgt);
+      tgt = null;
+    }, 220);
   };
   rg.onchange = () => {
     drag = 0;
@@ -2480,6 +2547,7 @@ function playerUI(p, A, f, isTrailer, closeFn) {
   let vol = 1;
   const volIco = () => {
     bm.innerHTML = muted || vol === 0 ? IC.mute : IC.vol;
+    bm.setAttribute("aria-label", muted || vol === 0 ? "Turn sound on" : "Mute");
   };
   const fill = (el) => el.style.setProperty("--pv", el.value / el.max * 100 + "%");
   bm.onclick = () => {
@@ -2487,17 +2555,13 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     A.mute(muted);
     if (!muted && vol === 0) {
       vol = 0.5;
-      bv.value = 50;
       A.vol && A.vol(vol);
-      fill(bv);
     }
     volIco();
-    if (!muted || vol > 0) {
-      bv.value = muted ? 0 : vol * 100;
-      fill(bv);
-    }
+    bv.value = muted ? 0 : vol * 100;
+    fill(bv);
   };
-  if (iosV || !A.vol) bv.style.display = "none";
+  if (iosV || !A.vol || TV) bv.style.display = "none";
   bv.oninput = () => {
     vol = bv.value / 100;
     A.vol && A.vol(vol);
@@ -2514,13 +2578,9 @@ function playerUI(p, A, f, isTrailer, closeFn) {
   };
   fill(bv);
   volIco();
-  const nx = (() => {
-    if (isTrailer || !f || !f.series_name) return null;
-    const ep = S.T.filter((x) => x.series_name && x.series_name.toLowerCase() == f.series_name.toLowerCase() && x.status !== "soon" && (x.episode_no || 0) > (f.episode_no || 0)).sort((a, b) => a.episode_no - b.episode_no);
-    return ep[0] || null;
-  })();
-  const bnx = q("#pnx");
-  if (nx && bnx) {
+  const same = (x) => x.series_name && f && f.series_name && x.series_name.toLowerCase() == f.series_name.toLowerCase();
+  const nx = isTrailer ? null : S.T.filter((x) => same(x) && x.status !== "soon" && (x.episode_no || 0) > (f.episode_no || 0)).sort((a, b) => a.episode_no - b.episode_no)[0], bnx = q("#pnx");
+  if (nx) {
     bnx.style.display = "";
     bnx.onclick = () => {
       closeFn();
@@ -2546,6 +2606,11 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     bz.innerHTML = isFS() ? IC.fullx : IC.full;
     bz.setAttribute("aria-label", isFS() ? "Exit full screen" : "Full screen");
   };
+  const rotFallback = () => {
+    if (innerHeight > innerWidth) p.classList.add("rot");
+    ico();
+    fit();
+  };
   const goFS = () => {
     if (isFS()) {
       if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -2562,16 +2627,9 @@ function playerUI(p, A, f, isTrailer, closeFn) {
         ico();
         fit();
       };
-      if (r && r.then) r.then(ok, () => {
-        rotFallback();
-      });
+      if (r && r.then) r.then(ok, rotFallback);
       else ok();
     } else rotFallback();
-  };
-  const rotFallback = () => {
-    if (innerHeight > innerWidth) p.classList.add("rot");
-    ico();
-    fit();
   };
   ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => {
     if (!p.isConnected) return;
@@ -2590,142 +2648,185 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     e.stopPropagation();
     goFS();
   };
+  if (TV) bz.style.display = "none";
   ico();
   let pt = "touch";
   q(".pm").addEventListener("pointerdown", (e) => {
     pt = e.pointerType || "touch";
     wasIdle = p.classList.contains("idle");
-  });
-  q(".pm").addEventListener("click", (e) => {
-    if (pt === "mouse") {
-      wasIdle = false;
-      if (isOpen()) {
-        pan.classList.remove("open");
-        pan.classList.add("peek");
-      } else toggle();
-      return;
-    }
+  }, true);
+  q(".pm").addEventListener("click", () => {
+    if (pt === "mouse") return toggle();
     if (wasIdle) {
       wasIdle = false;
       showUI();
-      return;
-    }
-    if (isOpen()) {
-      pan.classList.remove("open");
-      pan.classList.add("peek");
-      return;
-    }
-    if (A.playing()) {
+    } else if (A.playing()) {
       clearTimeout(hideT);
       p.classList.add("idle");
     }
   });
-  const closePan = () => {
-    pan.classList.remove("peek", "open");
-    p.classList.remove("pk");
-  };
+  p.addEventListener("pointerdown", () => {
+    wasIdle = p.classList.contains("idle");
+  }, true);
+  /* ---------- the paused screen: who, what and where you stopped */
+  const d1 = S.set.ppd !== false, d2 = S.set.ppx !== false, g0 = genreSet(f), out = S.T.filter((x) => x.id != f.id && x.status !== "soon"), eps = S.T.filter(same).sort((a, b) => (a.episode_no || 0) - (b.episode_no || 0)), sim = out.filter((x) => x.row_id && x.row_id == f.row_id || genreSet(x).some((y) => g0.indexOf(y) > -1)).slice(0, 12), dirF = f.director ? out.filter((x) => x.director && x.director.toLowerCase() == f.director.toLowerCase()).slice(0, 12) : [], more = !isTrailer && (d2 && eps.length > 1 ? "More episodes" : d1 && sim.length || d2 && dirF.length ? "More like this" : "");
   const buildPan = () => {
     built = 1;
-    const d1 = S.set.ppd !== false, d2 = S.set.ppx !== false;
-    if (isTrailer || !f || !d1 && !d2) {
-      pan.style.display = "none";
-      return;
-    }
-    const cards = (a, cur) => a.map((x) => '<button class="pcard'.concat(x.id == cur ? " cur" : "", '" data-go="').concat(x.id, '" style="background-image:').concat(artf(x), ";background-position:").concat(pick(x, "poster").pos, '" aria-label="').concat(esc(x.title), '"><em>').concat(esc(x.title)).concat(x.episode_no ? " \xB7 Ep " + x.episode_no : "", "</em></button>")).join("");
-    let h = '<div class="pgrip"></div><b>'.concat(esc(f.title), "</b><small>").concat(esc([f.year, f.genre, f.runtime ? Math.round(f.runtime / 60) + " min" : ""].filter(Boolean).join(" \xB7 ")), "</small>");
-    if (d1) {
-      h += '<p class="pdesc">'.concat(esc(f.description || ""), "</p>");
-      const g = genreSet(f), sim = S.T.filter((x) => x.id != f.id && x.status !== "soon" && (x.row_id && x.row_id == f.row_id || genreSet(x).some((y) => g.indexOf(y) > -1))).slice(0, 12);
-      if (sim.length) h += '<h4>More like this</h4><div class="prail">'.concat(cards(sim), "</div>");
-    }
-    if (d2) {
-      if (f.series_name) {
-        const ep = S.T.filter((x) => x.series_name && x.series_name.toLowerCase() == f.series_name.toLowerCase()).sort((a, b) => (a.episode_no || 0) - (b.episode_no || 0));
-        if (ep.length > 1) h += "<h4>".concat(esc(f.series_name), ' \xB7 Episodes</h4><div class="prail">').concat(cards(ep, f.id), "</div>");
-      }
-      if (f.director) {
-        const dd = S.T.filter((x) => x.id != f.id && x.director && x.director.toLowerCase() == f.director.toLowerCase());
-        h += '<small style="margin-top:.5rem">Directed by '.concat(esc(f.director), "</small>");
-        if (dd.length) h += "<h4>More from ".concat(esc(f.director), '</h4><div class="prail">').concat(cards(dd), "</div>");
-      }
-    }
-    pan.innerHTML = h;
-    pan.querySelectorAll("[data-go]").forEach((b) => b.onclick = (e) => {
-      e.stopPropagation();
+    const cards = (a, cur) => a.map((x) => '<button class="pcard'.concat(x.id == cur ? " cur" : "", '" data-go="').concat(x.id, '"><i style="background-image:').concat(artf(x), ";background-position:").concat(pick(x, "poster").pos, '"></i><em>').concat(esc(x.title)).concat(x.episode_no ? ", ep " + x.episode_no : "", "</em></button>")).join(""), strip = (n, a, cur) => a.length ? "<h4>".concat(esc(n), '</h4><div class="prail">').concat(cards(a, cur), "</div>") : "";
+    pan.innerHTML = '<button class="pti pax" aria-label="Close">'.concat(IC.x, "</button>") + (d2 && eps.length > 1 ? strip(f.series_name, eps, f.id) : "") + (d1 ? strip("More like this", sim) : "") + (d2 ? strip("More from " + f.director, dirF) : "");
+    pan.querySelector(".pax").onclick = panOff;
+    pan.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
       const id = +b.dataset.go;
       closeFn();
       play(id);
     });
   };
-  pan.addEventListener("click", (e) => {
-    if (e.target.closest(".pcard")) return;
-    pan.classList.toggle("open");
-    pan.classList.toggle("peek");
-    p.classList.toggle("pk", pan.classList.contains("peek"));
+  const panOff = () => {
+    if (!isOpen()) return false;
+    pan.classList.remove("open");
+    const b = psc.querySelector('[data-a="mo"]');
+    if (b && resting()) b.focus({ preventScroll: true });
+    return true;
+  };
+  const restOn = () => {
+    if (resting() || !d1 && !d2) return;
+    const t = A.t(), d = A.d(), left = d ? Math.max(1, Math.round((d - t) / 60)) : 0, bn0 = pick(f, "pc"), len = f.runtime || (isTrailer ? 0 : d);
+    const meta = [f.year, g0.length ? cap1(g0[0]) : "", len ? len >= 3600 ? Math.floor(len / 3600) + "h " + Math.round(len % 3600 / 60) + "m" : Math.max(1, Math.round(len / 60)) + " min" : ""].filter(Boolean).map((x) => "<span>" + esc(x) + "</span>").join('<i class="dt"></i>');
+    const ln = (d3) => '<svg viewBox="0 0 24 24" class="ln" aria-hidden="true">' + d3 + "</svg>", it = (a, ic, tx, ex) => '<button class="psb" data-a="'.concat(a, '">').concat(ic, "<span>").concat(tx, "</span>").concat(ex || "", "</button>");
+    psc.innerHTML = '<div class="psv"'.concat(p.__ya && bn0.src ? " style=\"background-image:url('" + esc(bn0.src.replace(/'/g, "%27")) + "');background-position:" + bn0.pos + '"' : "", '></div><div class="psg"></div><div class="psi"><h2').concat(f.title_img ? ' class="tp"' : "", ">").concat(titleH(f), '</h2><p class="psm">').concat(f.age_rating ? "<em>" + esc(f.age_rating) + "</em>" : "").concat(meta, "</p>").concat(f.series_name && f.episode_no ? '<p class="pse">Episode ' + f.episode_no + "</p>" : "").concat(d1 && f.description ? '<p class="psd">' + esc(f.description) + "</p>" : "", '<div class="psl">').concat(it("go", IC.play, isTrailer ? "Resume trailer" : "Resume", d ? '<i class="psp"><u style="--w:' + (t / d).toFixed(3) + '"></u></i><small>' + (d - t < 60 ? fmt(d - t) : left >= 60 ? Math.floor(left / 60) + "h " + left % 60 + "m" : left + " min") + " left</small>" : "")).concat(it("re", ln('<path d="M4.5 12a7.5 7.5 0 107.5-7.5c-2.3 0-4.3 1-5.7 2.6M5.8 3.4v4h4"/><path d="M10.4 9.2v5.6l4.4-2.8z" fill="currentColor"/>'), "Play from beginning")).concat(more ? it("mo", ln('<path d="M4 10.5h13v9H4zM7 7h13v9M10 3.5h13"/>'), more) : "", '</div><div class="psr"></div></div>');
+    [...psc.querySelector(".psi").children].concat([...psc.querySelectorAll(".psb")]).filter((e) => !e.classList.contains("psl")).forEach((e, i) => e.style.setProperty("--i", i));
+    const doA = { go: toggle, re: restart, mo: () => {
+      if (!built) buildPan();
+      pan.classList.add("open");
+      const c = pan.querySelector(".pcard:not(.cur)") || pan.querySelector("button");
+      c && c.focus({ preventScroll: true });
+    } };
+    psc.querySelectorAll("[data-a]").forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      doA[b.dataset.a]();
+    });
+    p.classList.add("rest");
+    void psc.offsetWidth;
+    psc.classList.add("on");
+    psc.querySelector(".psb").focus({ preventScroll: true });
+    /* stars, only for people who may rate this film */
+    if (!isTrailer && S.user && !S.set.noRate && f.allow_rate !== false) Promise.resolve(canRate(f.id)).then((ok) => {
+      const r = psc.querySelector(".psr");
+      if (!ok || !r) return;
+      const mine = (S.RT || []).find((x) => x.title_id == f.id && x.user_id == S.user.id), draw2 = (n) => {
+        r.innerHTML = "<span>Rate it</span>" + [1, 2, 3, 4, 5].map((k) => '<button data-s="'.concat(k, '" class="').concat(n >= k ? "on" : "", '" aria-label="').concat(k, k > 1 ? " stars" : " star", '"><svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg></button>')).join("");
+        r.querySelectorAll("button").forEach((b) => b.onclick = async (e) => {
+          e.stopPropagation();
+          const k = +b.dataset.s, x = await sb.from("ratings").upsert({ title_id: f.id, stars: k }, { onConflict: "title_id,user_id" });
+          if (x && x.error) return ptoast("Your rating was not saved. Please try again.");
+          S.RT = (S.RT || []).filter((y) => !(y.title_id == f.id && y.user_id == S.user.id)).concat([{ title_id: f.id, user_id: S.user.id, stars: k }]);
+          draw2(k);
+          const n2 = r.querySelector('[data-s="' + k + '"]');
+          n2 && n2.focus({ preventScroll: true });
+        });
+      };
+      draw2(mine ? mine.stars : 0);
+      r.classList.add("in");
+    }).catch(() => {
+    });
+  };
+  const restOff = () => {
+    if (!resting()) return false;
+    pan.classList.remove("open");
+    psc.classList.remove("on");
+    p.classList.remove("rest");
+    pauseAt = Date.now();
+    wait = 9e3;
+    bp.focus({ preventScroll: true });
+    showUI();
+    return true;
+  };
+  psc.addEventListener("click", (e) => {
+    if (!e.target.closest("button")) restOff();
   });
+  const set = (el, v) => {
+    if (el.textContent !== v) el.textContent = v;
+  };
   const paint = () => {
-    if (!p.isConnected) {
-      clearInterval(pl);
-      return;
-    }
-    const t = A.t(), d = A.d(), on = A.playing();
+    if (!p.isConnected) return clearInterval(pl);
+    const t = tgt == null ? A.t() : tgt, d = A.d(), on = A.playing();
     if (on) ever = 1;
     if (on !== lastP) {
       lastP = on;
-      bp.innerHTML = on ? IC.pause : IC.play;
+      bp.innerHTML = bc.innerHTML = on ? IC.pause : IC.play;
       bp.setAttribute("aria-label", on ? "Pause" : "Play");
+      bc.setAttribute("aria-label", on ? "Pause" : "Play");
+      p.classList.toggle("stopped", !on);
+      if (on) {
+        restOff();
+        wait = 2500;
+        showUI();
+      }
     }
-    if (d && !drag) rg.value = Math.round(t / d * 1e3);
-    fill(rg);
+    if (d) {
+      if (!drag) {
+        const v = Math.round(t / d * 1e3);
+        if (+rg.value !== v) rg.value = v;
+      }
+      fill(rg);
+      bub.style.left = t / d * 100 + "%";
+      set(bub, fmt(t));
+      bub.classList.toggle("on", tgt != null);
+    }
+    bufN = A.wait && A.wait() ? bufN + 1 : 0;
+    buf.classList.toggle("on", bufN > 1);
     if (p.__ya && p.__ya.real && p.__ya.real()) {
       const c = p.querySelector(".ycov");
       c && c.remove();
     }
-    tm.textContent = fmt(t);
-    td.textContent = d ? fmt(d) : "";
+    set(tm, fmt(t));
+    set(td, d ? fmt(d) : "");
     if (!on && ever) {
       if (!pauseAt) pauseAt = Date.now();
-      if (Date.now() - pauseAt > 700 && !scr && !pan.classList.contains("peek") && !isOpen()) {
-        if (!built) buildPan();
-        if (pan.style.display !== "none") {
-          pan.classList.add("peek");
-          p.classList.add("pk");
-        }
-      }
-    } else if (on) {
-      pauseAt = 0;
-      if (pan.classList.contains("peek") || isOpen()) closePan();
-    }
+      if (Date.now() - Math.max(pauseAt, act) > wait && !scr && tgt == null && !bufN && !(A.ended && A.ended()) && !p.querySelector(".donend")) restOn();
+    } else pauseAt = 0;
   };
-  const pl = setInterval(paint, 250);
-  bp.innerHTML = IC.play;
+  const pl = setInterval(paint, 300);
+  bp.innerHTML = bc.innerHTML = IC.play;
+  p.classList.add("stopped");
   const kd = (e) => {
     if (!p.isConnected) {
       document.removeEventListener("keydown", kd);
       return;
     }
-    if (TV || e.target === rg || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if (e.key === " ") {
+    if (TV || document.querySelector(".atx-ov") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") {
+      if (p.classList.contains("rot")) goFS();
+      else panOff() || restOff();
+      return;
+    }
+    const arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key], bt = e.target.tagName === "BUTTON";
+    if (e.target === rg || e.target === bv && arrow || resting() && (arrow || bt)) return;
+    if (e.key === " " && !bt) {
       e.preventDefault();
       toggle();
-    } else if (e.key === "ArrowLeft") seek(-10);
-    else if (e.key === "ArrowRight") seek(10);
+    } else if (arrow) nudge(arrow);
     else if (e.key === "f" || e.key === "F") goFS();
     else if (e.key === "m" || e.key === "M") bm.click();
-    else if (e.key === "Escape" && p.classList.contains("rot")) {
-      p.classList.remove("rot");
-      ico();
-      fit();
-    }
   };
   document.addEventListener("keydown", kd);
+  p.__back = () => panOff() || restOff();
+  /* TV remote: left and right skip, up goes to the top buttons, down to the pills. Returns the part to move around in when a list is open */
+  const seen = (sel) => [...p.querySelectorAll(sel)].filter((b) => b.offsetWidth > 0);
   p.__ctl = { key: (d) => {
-    if (d[0]) seek(d[0] * 10);
-    else if (d[1] < 0) {
-      const c = q("#cl");
-      c && c.focus();
-    } else bp.focus();
+    if (isOpen()) return pan;
+    if (resting()) return psc;
+    const hid = p.classList.contains("idle"), a = document.activeElement, topR = seen(".ptl button"), low = seen(".pr2 button"), row = !hid && (topR.includes(a) ? topR : low.includes(a) ? low : null);
     showUI();
+    if (row) {
+      if (d[0]) (row[row.indexOf(a) + d[0]] || a).focus();
+      else if (row === topR ? d[1] > 0 : d[1] < 0) bp.focus();
+    } else if (d[0]) {
+      bp.focus();
+      nudge(d[0]);
+    } else if (hid) bp.focus();
+    else (d[1] < 0 ? topR[1] || topR[0] : low.filter((b) => b.classList.contains("pill"))[0] || low[0]).focus();
+    return null;
   } };
   showUI();
 }
@@ -2784,6 +2885,14 @@ function ytInit(p) {
     listen();
     setTimeout(listen, 500);
     setTimeout(listen, 1500);
+    /* start by itself once the logo animation is over. If the browser says no, the play button stays */
+    if (!T.r && !T.tried && (f.dataset.on || /youtube/.test(f.getAttribute("src") || ""))) {
+      T.tried = T.auto = 1;
+      setTimeout(() => post("playVideo"), 700);
+      setTimeout(() => {
+        T.auto = 0;
+      }, 6e3);
+    }
   });
   p.__yp = () => T.s === 1;
   p.__ya = { t: () => T.t, d: () => T.d, playing: () => T.s === 1, play: () => {
@@ -2801,7 +2910,7 @@ function ytInit(p) {
   }, seek: (s) => {
     T.t = s;
     post("seekTo", [s, true]);
-  }, mute: (m) => post(m ? "mute" : "unMute"), vol: (x) => post("setVolume", [Math.round(x * 100)]), real: () => !!T.r };
+  }, mute: (m) => post(m ? "mute" : "unMute"), vol: (x) => post("setVolume", [Math.round(x * 100)]), rate: (x) => post("setPlaybackRate", [x]), wait: () => T.s === 3 || !!T.auto && !T.r, ended: () => T.s === 0, real: () => !!T.r };
   const obs = new MutationObserver(() => {
     if (!document.body.contains(p)) {
       removeEventListener("message", onmsg);
@@ -2814,12 +2923,21 @@ function ytInit(p) {
 function _play(id, tr, url) {
   const t0 = S.T.find((x) => x.id == id), t = tr ? __spreadProps(__spreadValues({}, t0), { video_url: t0.trailer_url, id: -1 }) : __spreadProps(__spreadValues({}, t0), { video_url: url }), p = document.createElement("div");
   p.className = "player";
+  heroStop();
   const e = t.video_url ? embedFor(t.video_url) : null, h = S.H.find((x) => x.title_id == id);
   const yt = !!(e && e.iframe && /youtube/.test(e.iframe) && !tr);
-  const ctl = '<div class="pc">'.concat(tr ? "" : '<div class="ptitle"><b>'.concat(esc(t0.title), "</b><small>").concat(esc([t0.year, t0.genre].filter(Boolean).join(" \xB7 ")), "</small></div>"), '<div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(IC.back, '<i>10s</i></button><button class="pbtn" id="pp1" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(IC.fwd, '<i>10s</i></button></div><div class="pbar"><div class="pr1"><span id="pt">0:00</span><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbtn" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg"><button class="pbtn pill" id="pnx" style="display:none" aria-label="Next episode">').concat(IC.next, '<span>Next ep</span></button><button class="pbtn" id="pcc" style="display:none" aria-label="Subtitles">').concat(IC.cc, '</button><button class="pbtn" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="ppan" id="ppan"></div>'), xbtn = '<button class="pbtn pclose" id="cl" aria-label="Close player">'.concat(IC.x, "</button>");
+  const sv = (d) => '<svg viewBox="0 0 24 24" class="ln" aria-hidden="true">' + d + "</svg>";
+  const xbtn = '<button class="pbtn pclose" id="cl" aria-label="Close player">'.concat(IC.x, "</button>");
+  const epl = t0.series_name ? esc(t0.series_name) + (t0.episode_no ? ", episode " + t0.episode_no : "") : esc([t0.year, t0.genre && cap1(genreSet(t0)[0] || "")].filter(Boolean).join(" ")), I2 = {
+    back: sv('<path d="M20 12H4M10 6l-6 6 6 6"/>'),
+    again: sv('<path d="M4.5 12a7.5 7.5 0 107.5-7.5c-2.3 0-4.3 1-5.7 2.6M5.8 3.4v4h4"/><path d="M10.4 9.2v5.6l4.4-2.8z" fill="currentColor"/>'),
+    r10: sv('<path d="M5 12.5a7 7 0 107-7H8.5M11 2.8L8.2 5.5 11 8.2"/><text x="12" y="15.4">10</text>'),
+    f10: sv('<path d="M19 12.5a7 7 0 11-7-7h3.5M13 2.8l2.8 2.7L13 8.2"/><text x="12" y="15.4">10</text>')
+  };
+  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="psp">Speed 1\xD7</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
   const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" allow="autoplay; encrypted-media" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline src="'.concat(esc(e.video), '"></video>') : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
   const own = !!(e && (yt || e.video));
-  p.innerHTML = '<div class="pm">'.concat(media, "</div>") + (own ? ctl + '<div class="ppx"></div>' : "") + xbtn;
+  p.innerHTML = '<div class="pm">'.concat(media, "</div>") + (own ? ctl : xbtn);
   document.body.appendChild(p);
   if (!tr) {
     p.oncontextmenu = (e2) => {
@@ -2914,8 +3032,10 @@ function _play(id, tr, url) {
       v.muted = m;
     }, vol: (x) => {
       v.volume = x;
-    } } : p.__ya;
-    playerUI(p, A, tr ? null : t0, !!tr, closeFn);
+    }, rate: (x) => {
+      v.playbackRate = x;
+    }, wait: () => !v.paused && !v.ended && v.readyState < 3, ended: () => v.ended } : p.__ya;
+    playerUI(p, A, t0, !!tr, closeFn);
     if (v && !tr && t0.subtitles_url) {
       const cb = p.querySelector("#pcc");
       fetch(t0.subtitles_url).then((r) => r.ok ? r.text() : Promise.reject()).then((tx) => {
@@ -2932,6 +3052,7 @@ function _play(id, tr, url) {
           const on = tk.track.mode !== "showing";
           tk.track.mode = on ? "showing" : "disabled";
           cb.classList.toggle("on", on);
+          cb.setAttribute("aria-pressed", on);
         };
       }).catch(() => {
       });
@@ -2940,6 +3061,7 @@ function _play(id, tr, url) {
     if (pp) pp.focus();
   } else $("#cl").focus();
 }
+const TVO = {};
 let TV = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|Android TV|GoogleTV|HbbTV|VIDAA|CrKey/i.test(navigator.userAgent);
 try {
   localStorage.removeItem("tv");
@@ -2955,23 +3077,27 @@ if (TV) {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";
   };
   document.addEventListener("keydown", (e) => {
-    const k = e.key, a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName), top = [...document.querySelectorAll(".player,.mod")].pop();
+    const k = e.key, a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName), tops = [...document.querySelectorAll(".player,.mod")].pop();
+    let top = tops;
     if (k === "Escape" || k === "Backspace" && !typing || e.keyCode === 10009 || e.keyCode === 461 || k === "GoBack" || k === "BrowserBack") {
       if (top) {
         e.preventDefault();
+        S.bk = Date.now();
+        if (top.__back && top.__back()) return;
         const c = top.querySelector("#cl,.x,#g3");
         c ? c.click() : top.remove();
       }
       return;
     }
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
-    if (!d || typing && d[1] === 0) return;
-    const pl = document.querySelector(".player");
-    if (pl && pl.__ctl) {
+    if (!d) return;
+    if (document.querySelector(".atx-ov,.pld")) return e.preventDefault();
+    if (top && top.__ctl && !top.querySelector(".donend")) {
+      const sc = top.__ctl.key(d);
       e.preventDefault();
-      pl.__ctl.key(d);
-      return;
-    }
+      if (!sc) return;
+      top = sc;
+    } else if (typing && d[1] === 0) return;
     const els = [...(top || document).querySelectorAll(FQ)].filter(vis), from = els.includes(a) ? a : null;
     if (!from) {
       if (els[0]) {
@@ -2998,6 +3124,57 @@ if (TV) {
       best.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
     }
   });
+  /* the Back button on many TVs goes back in the browser instead of telling the page, so an open film takes one step of history */
+  let pushed = 0, bt = 0;
+  TVO.sync = () => {
+    clearTimeout(bt);
+    bt = setTimeout(() => {
+      const open = document.querySelector(".mod,.player");
+      if (open && !pushed) {
+        pushed = 1;
+        history.pushState({ ov: 1 }, "");
+      } else if (!open && pushed) {
+        pushed = 0;
+        if (history.state && history.state.ov) history.back();
+      }
+    }, 400);
+  };
+  addEventListener("popstate", () => {
+    if (!pushed) return;
+    pushed = 0;
+    const top = [...document.querySelectorAll(".player,.mod")].pop();
+    if (top && Date.now() - (S.bk || 0) > 600 && !(top.__back && top.__back())) {
+      const c = top.querySelector("#cl,.x,#g3");
+      c ? c.click() : top.remove();
+    }
+    TVO.sync();
+  });
+}
+/* know when a page or a film is open: older TVs cannot work this out in the stylesheet */
+{
+  let had = 0, lastF = null;
+  const see = () => {
+    const c = document.body.classList, pl = !!document.querySelector(".player"), m = [...document.querySelectorAll(".mod")].pop(), n = pl || !!m;
+    c.toggle("hasp", pl);
+    c.toggle("hasm", !!m);
+    c.toggle("haspy", !!document.querySelector(".mod.py"));
+    if (!TV) return;
+    if (n && !had) heroHold();
+    if (m && !m.contains(document.activeElement) && !pl || m && document.activeElement && document.activeElement.classList.contains("x")) {
+      const b = [...m.querySelectorAll("#pl,#tr,.btn,button")].filter((x) => !x.hidden && !x.disabled && !x.classList.contains("x"))[0];
+      if (b) b.focus({ preventScroll: true });
+    }
+    if (!n && had) {
+      const b = lastF && lastF.isConnected ? lastF : document.querySelector(".hero [data-play],.hero [data-id]");
+      if (b) b.focus({ preventScroll: true });
+    }
+    had = n;
+    TVO.sync && TVO.sync();
+  };
+  if (TV) document.addEventListener("focusin", (e) => {
+    if (!e.target.closest(".mod,.player,.pld,.atx-ov")) lastF = e.target;
+  });
+  new MutationObserver(see).observe(document.body, { childList: true });
 }
 function devId() {
   let d;
@@ -3018,7 +3195,7 @@ const openHash = () => {
 };
 const _detail = detail;
 detail = function(id) {
-  history.replaceState(null, "", "#film-" + id);
+  if (!TV) history.replaceState(null, "", "#film-" + id);
   _detail(id);
   const ac = document.querySelector(".mod .acts");
   if (ac) {
@@ -3036,6 +3213,7 @@ detail = function(id) {
     };
     ac.appendChild(b);
   }
+  if (TV) return;
   const mo = new MutationObserver(() => {
     if (!document.querySelector(".mod")) {
       history.replaceState(null, "", location.pathname + location.search);

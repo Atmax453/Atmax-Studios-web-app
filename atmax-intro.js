@@ -428,6 +428,8 @@
       window.addEventListener('keyup', onKeyUp, true);
       o.addEventListener('click', function () { exit(true); });
 
+      setTimeout(cleanup, 9000);   // whatever happens, the logo never stays in the way
+
       ready.then(function () {
         if (finished) return;
         var gsap = window.gsap;
@@ -520,7 +522,11 @@
         v.removeEventListener('play', holdPlay);
         var p = v.play(); if (p && p.catch) p.catch(function () {});
       }
-      if (iframeSrc) f.setAttribute('src', iframeSrc);
+      if (iframeSrc) {
+        // replace, not add: otherwise the Back button of a TV or phone steps through this first
+        f.setAttribute('data-on', '1');
+        try { f.contentWindow.location.replace(iframeSrc); } catch (e) { f.setAttribute('src', iframeSrc); }
+      }
     });
   }
 

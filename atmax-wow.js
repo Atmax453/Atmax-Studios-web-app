@@ -205,6 +205,7 @@
     ambLayers = $$('i', amb);
   }
   function setAmbient(t) {
+    if (isTV()) return;
     if (!CFG.ambient || animOff() || !t || ambFilm === t.id) return;
     ambFilm = t.id;
     ensureAmbient();
@@ -572,7 +573,7 @@
       endSpot(true);
       var res = orig.apply(this, arguments);
       try {
-        if (CFG.morph && !animOff() && !hadMod) {
+        if (CFG.morph && !animOff() && !isTV() && !hadMod) {
           var mods = $$('.mod'), m = mods[mods.length - 1];
           if (m && m.querySelector('.mbox')) {
             var recent = lastTileClick && Date.now() - lastTileClick.at < 1200 && lastTileClick.tile.getAttribute('data-id') == id;
