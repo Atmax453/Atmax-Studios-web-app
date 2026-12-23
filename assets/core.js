@@ -1797,6 +1797,11 @@ async function helpRow() {
     if (x) x.innerHTML = "<small>".concat(FSTAGE[f.stage] || FSTAGE[0], "</small>").concat(g > 0 ? '<div class="fprog"><i style="width:'.concat(p, '%"></i></div>') : "", "<small>").concat(GH(f.raised), " raised").concat(g > 0 ? " of ".concat(GH(g)) : "", '</small><button class="don" data-don="').concat(f.id, '">Fund this film</button>');
   });
 }
+/* the film list on Home while there are only a few films: big cards, so one film never looks like an empty row */
+const filmList = (l) => l.length > 3 ? rail("Films", l) : !l.length ? "" : '<section class="rw flw"><h3 class="rowt">Films</h3><div class="flg n'.concat(l.length, '">').concat(l.map((t) => {
+  const p = opts(t.id).filter((o) => +o.price > 0).map((o) => +o.price), a = access(t.id);
+  return '<article class="flc"><button class="fli" data-id="'.concat(t.id, '" aria-label="About ').concat(esc(t.title), '" style="background-image:').concat(pick(t, "poster").src ? "url('".concat(esc(pick(t, "poster").src.replace(/'/g, "%27")), "')") : artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></button><div><h4>').concat(esc(t.title), '</h4><p class="flm">').concat(heroMeta(t), "</p>").concat(t.description ? '<p class="fld">'.concat(esc(t.description), "</p>") : "", '<p class="flp">').concat(a ? "You have access for " + daysLeft(a) + " more days" : p.length ? "Watch from " + GH(Math.min.apply(null, p)) : "Free to watch", '</p><div class="b"><button class="btn" data-play="').concat(t.id, '">Play</button>').concat(t.trailer_url ? '<button class="btn ghost" data-tr="'.concat(t.id, '">Trailer</button>') : "", '<button class="btn ghost" data-id="').concat(t.id, '">More info</button></div></div></article>');
+}).join(""), "</div></section>");
 const doors = () => '<section class="dors"><a class="dor" href="/filmmakers/" style="background-image:url(/assets/welcome/b2.jpg);background-position:50% 25%"><span><b>Creator Program</b>Earn from your film, raise funds for the next one, or find paid film work.</span></a><a class="dor" href="/book/" style="background-image:url(/assets/welcome/b4.jpg);background-position:50% 12%"><span><b>Book a shoot</b>Weddings, events, documentaries, portraits and tours.</span></a></section>';
 function frHome(f, hh, rest) {
   const gl = (t) => String(t.genre || "").split(/[,/|]/).map((x) => x.trim()).filter(Boolean).slice(0, 2).join(" | "), latest = [...S.T].filter(outNow).sort((a, b) => b.id - a.id).slice(0, 6), gm = {};
@@ -1832,7 +1837,7 @@ function body() {
     const auto = (n) => n == "Trending Now" ? [...OUT].reverse().slice(0, 10) : OUT.filter((t) => (t.genre || "").toLowerCase().includes(n.toLowerCase())), dl = dn.map((x) => x.toLowerCase());
     if (FEW()) {
       const all = [...OUT].sort((a, b) => b.id - a.id);
-      if (all.length > 1) h = rail("All films", all) + h;
+      h = filmList(all) + h;
       h += soonRow() + makeRow() + crewRow() + doors();
     } else {
     const RL = S.R.map((r) => {
