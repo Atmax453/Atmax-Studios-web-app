@@ -7,6 +7,7 @@ const box = (big, small, bg, fg) => row(`<table role="presentation" width="100%"
 const text = (h) => row(`<div style="${F}font-size:16px;line-height:1.6">${h}</div>`);
 const table = (L) => row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${L.map((x, i) => `<tr><td valign="top" style="${F}font-size:15px;line-height:1.45;color:${x[2] ? "#1a1416" : "#5d5254"};${x[2] ? "font-weight:bold;" : ""}padding:10px 12px 10px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[0])}</td><td valign="top" align="right" style="${F}font-size:16px;line-height:1.45;white-space:nowrap;${x[2] ? "font-weight:bold;" : ""}padding:10px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[1])}</td></tr>`).join("")}</table>`);
 
+const stepList = (N) => row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${N.map((x, i) => `<tr><td width="40" valign="top" style="padding:6px 0"><div style="width:28px;height:28px;border-radius:14px;background:#d6202b;color:#ffffff;text-align:center;${F}font-size:15px;font-weight:bold;line-height:28px">${i + 1}</div></td><td valign="top" style="${F}font-size:16px;line-height:1.45;padding:8px 0">${esc(x)}</td></tr>`).join("")}</table>`);
 const title = (t) => row(`<div style="${F}font-size:19px;font-weight:bold;line-height:1.3">${esc(t)}</div>`, "6px 28px 6px");
 const pairs = (L) => row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${L.map((x, i) => `<tr><td width="112" valign="top" style="${F}font-size:15px;line-height:1.45;color:#7a6f70;padding:11px 12px 11px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[0])}</td><td valign="top" style="${F}font-size:16px;line-height:1.45;padding:11px 0;${i ? "border-top:1px solid #eee6e4" : ""}">${esc(x[1]).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`);
 /* everything the client chose, in the order of the booking form. Their own note is not repeated: anyone can type an address into the form, so free text never goes out in our name */
@@ -41,18 +42,26 @@ export async function client(p, src, now) {
   if (/^(copy|updated|due)$/.test(t) && (!acc || !c.priced)) return null;   // nothing to bill yet
   if (t === "due" && (c.paid > 0 || c.wait.length)) return null;
   if (t === "soon" && !acc) return null;
+  if (t === "quote" && (b.status !== "new" || A.quoted(b) !== "sent") || t === "agreed" && b.status !== "new") return null;
   switch (t) {
     case "got": {
       const ask = !c.priced && !tour, what = ask ? "quote request" : "booking request";
       subject = `We have your ${what}, ${ref}`; h = `We have your ${what}`; sub = "Please wait for our answer. You pay nothing now.";
       chose = picked(A, b, c, k, days, M, tour);
-      const next = [ask ? "We read your request and check your date." : c.priced ? "We check your date." : "We check your date and work out your price.", ...(ask ? ["We write to you to agree on the price."] : []), "When we accept, we email your invoice here. It shows what to pay."];
+      const next = c.priced ? ["We check your date.", "When we accept, we email your invoice here. It shows what to pay."] : ["We check your date and work out your price.", "We email you a quote. You accept the price or ask a question.", "We accept your booking and email your invoice here. It shows what to pay."];
       steps = next;
       body = pic + "@" + date + text(`${hi}Thank you for choosing ATMAX STUDIOS. Here is what you sent us.`) + title("What you chose") + pairs(chose)
-        + warn(`<b>Please be patient and wait for us to accept your ${what}.</b> Your date is not booked yet, so please do not send any money.`)
-        + title("What happens next") + row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${next.map((x, i) => `<tr><td width="40" valign="top" style="padding:6px 0"><div style="width:28px;height:28px;border-radius:14px;background:#d6202b;color:#ffffff;text-align:center;${F}font-size:15px;font-weight:bold;line-height:28px">${i + 1}</div></td><td valign="top" style="${F}font-size:16px;line-height:1.45;padding:8px 0">${esc(x)}</td></tr>`).join("")}</table>`)
+        + warn(`<b>Please be patient and wait for us to accept your ${what}.</b> Your date is not booked yet.`)
+        + title("What happens next") + stepList(next)
         + text("Is something wrong or missing? Reply to this email and tell us.") + see("See your request"); break;
     }
+    case "quote": subject = `Your quote is ready, ${ref}`; h = "Your quote is ready"; sub = `${svc(T)}, ${W}`; chose = [["Our price", G(c.total)], ...picked(A, b, c, k, days, M, tour).filter((x) => !/^(Price|Your note)$/.test(x[0]))]; steps = ["Accept the price in your booking.", "We accept your booking and email your invoice.", c.dep > 0 && c.dep < c.total ? `You pay the deposit of ${G(c.dep)} to secure your date.` : "You pay, and your date is secured."];
+      body = pic + "@" + box(esc(G(c.total)), "Our price", "#faf3f1", "#1a1416") + (b.lines.length > 1 || c.disc ? table([...b.lines.map((l) => [l.t, G(l.a)]), ...(c.disc ? [["Discount", `\u2212${G(c.disc)}`]] : []), ...c.tax.map((x) => [x[0], G(x[1])]), ["Total", G(c.total), 1]]) : "")
+        + text(`${hi}Thank you for waiting. ${b.qt.n ? `This price covers: ${esc(SHORT(b.qt.n, 300))}. ` : ""}If you are happy with it, open your booking and press <b>Accept this price</b>.`)
+        + row(btn(link, "See and accept this price", "#d6202b", "#ffffff"), "4px 28px 10px") + row(btn(`mailto:${A.biz().mail}?subject=${encodeURIComponent(`Question about my quote ${ref}`)}`, "Ask a question", "#f3ecea", "#1a1416"), "0 28px 22px")
+        + title("What it is for") + pairs(chose.slice(1)) + title("What happens next") + stepList(steps) + (b.travel === "quote" ? text("Transport for our team is a separate price. We add it only if you agree.") : ""); break;
+    case "agreed": subject = `You accepted our price, ${ref}`; h = "You accepted our price"; sub = `${svc(T)}, ${W}`; steps = ["We do a last check of your date.", "We accept your booking and email your invoice here. It shows what to pay."];
+      body = "@" + box(esc(G(c.total)), "You said yes to", "#0b7a3b", "#ffffff") + warn("<b>Please be patient and wait for us to accept your booking.</b> Your date is not booked yet.") + title("What happens next") + stepList(steps) + date + see(); break;
     case "accepted": subject = `Your booking is accepted, invoice ${ref}`; h = secured ? "Your date is secured" : "Your booking is accepted"; sub = `${svc(T)}, ${W}`; pdf = true;
       body = pic + "@" + date + text(`${hi}Good news, we are free on your date. ${att}${secured || c.bal <= 0 ? "" : " Your date is secured once we receive the deposit."}`) + owe + sums + where + see(); break;
     case "accepted0": subject = `Your booking is accepted, ${ref}`; h = "Your booking is accepted"; sub = `${svc(T)}, ${W}`;

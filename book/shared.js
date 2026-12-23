@@ -103,6 +103,8 @@ const PAYUS="Pay ATMAX STUDIOS only. Do not hand any payment or balance to a tea
 /* ---- money and status rules ---- */
 const calc=b=>{const sub=b.lines.reduce((s,l)=>s+(+l.a||0),0),disc=Math.min(+b.disc||0,sub),net=sub-disc,tax=b.vat?[["VAT 15%",.15],["NHIL 2.5%",.025],["GETFund 2.5%",.025]].map(([n,r])=>[n,r2(net*r)]):[],total=r2(net+tax.reduce((s,t)=>s+t[1],0)),paid=r2(b.pays.filter(p=>p.ok).reduce((s,p)=>s+p.amt,0)),bal=r2(total-paid),tr=Math.min(total,r2(b.lines.filter(l=>l.tr).reduce((x,l)=>x+(+l.a||0),0)*(b.vat?1.2:1))),full=r2((total-tr)*(b.dep??DB.set.deposit)/100),dep=b.sec?Math.min(full,paid):full,trDue=Math.max(0,Math.min(tr,r2(dep+tr-paid)));
 return{sub,disc,tax,total,paid,bal,dep,tr,trDue,now:Math.max(0,paid<dep?r2(dep-paid):trDue||bal),priced:total>0&&b.lines.every(l=>!l.m||+l.a>0),fee:b.lines.filter(l=>l.fee).reduce((x,l)=>x+l.a,0),wait:b.pays.filter(p=>!p.ok)}};
+/* a price sent to the client as a quote: "sent" waits for them, "yes" they agreed, "old" the price or dates changed after it was sent */
+const quoted=b=>{const q=b.qt;return !q?"":calc(b).total!==+q.a||[...daysOf(b)].sort().join()!==q.d?"old":q.ok?"yes":"sent"};
 const pay=(b,c=calc(b))=>!c.priced?["none","Price to come"]:c.bal<=0?["green","Fully paid"]:c.paid>0?["amber","Part paid"]:["red","Unpaid"];
 const stage=(b,c=calc(b))=>b.status==="new"?"New request":b.status==="declined"?"Declined":b.status==="cancelled"?"Cancelled":c.paid<c.dep?"Waiting for deposit":last(b)<today()?b.done?"Delivered":"Shoot done":"Date secured";
 /* a team is only needed on the days a client is being filmed, so the days in between stay open for others */
