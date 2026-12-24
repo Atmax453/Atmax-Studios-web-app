@@ -711,7 +711,8 @@ async function loadHouses() {
   }
 }
 const CHK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.4 6.4l2.2 2.2 5-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const vb = (id) => id && window.VER && window.VER[id] ? '\u2060<i class="vfy" role="img" title="Verified" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vs" d="M12.00 1.90A3.35 3.35 0 0 1 17.94 3.83A3.35 3.35 0 0 1 21.61 8.88A3.35 3.35 0 0 1 21.61 15.12A3.35 3.35 0 0 1 17.94 20.17A3.35 3.35 0 0 1 12.00 22.10A3.35 3.35 0 0 1 6.06 20.17A3.35 3.35 0 0 1 2.39 15.12A3.35 3.35 0 0 1 2.39 8.88A3.35 3.35 0 0 1 6.06 3.83A3.35 3.35 0 0 1 12.00 1.90z"/><path class="vc" d="M7.7 12.4l3 3 5.7-6.2"/></svg></i>' : "";
+const VBDG = '\u2060<i class="vfy" role="img" title="Verified" aria-label="Verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="vs" d="M12.00 1.90A3.35 3.35 0 0 1 17.94 3.83A3.35 3.35 0 0 1 21.61 8.88A3.35 3.35 0 0 1 21.61 15.12A3.35 3.35 0 0 1 17.94 20.17A3.35 3.35 0 0 1 12.00 22.10A3.35 3.35 0 0 1 6.06 20.17A3.35 3.35 0 0 1 2.39 15.12A3.35 3.35 0 0 1 2.39 8.88A3.35 3.35 0 0 1 6.06 3.83A3.35 3.35 0 0 1 12.00 1.90z"/><path class="vc" d="M7.7 12.4l3 3 5.7-6.2"/></svg></i>';
+const vb = (id) => id && window.VER && window.VER[id] ? VBDG : "";
 const slugOf = (x) => String(x || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "item";
 const pageUrl = (kind, id, name) => "https://atmaxstudios.com/".concat(kind, "/").concat(slugOf(name), "-").concat(id, "/");
 async function shareLink(url, title, msgEl) {
@@ -742,7 +743,7 @@ async function shareLink(url, title, msgEl) {
   if (msgEl) msgEl.textContent = ok ? "Link copied. Paste it in your bio or send it to anyone." : url;
 }
 const vcl = (id) => id && window.VER && window.VER[id] ? " vv" : "";
-const tcHero = (o) => '<div class="tch'.concat(o.v ? " ver" : "", '"><div class="tcb" style="').concat(o.img ? "background-image:url('".concat(esc(o.img), "')") : "", '"></div><div class="tca').concat(o.sq ? " sq" : "", '" style="').concat(o.img ? "background-image:url('".concat(esc(o.img), "')") : "", '">').concat(o.img ? "" : esc(o.name.charAt(0).toUpperCase()), '</div><h3 class="tcn">').concat(esc(o.name), "</h3>").concat(o.v ? '<span class="vpill">'.concat(CHK, " ").concat(o.vt || "Verified", "</span>") : "").concat(o.sub ? '<p class="tcs">'.concat(esc(o.sub), "</p>") : "").concat(o.chips && o.chips.length ? '<div class="tcc">'.concat(o.chips.map((c) => "<span>".concat(esc(c), "</span>")).join(""), "</div>") : "").concat(o.rt || "", "</div>");
+const tcHero = (o) => '<div class="tch'.concat(o.v ? " ver" : "", '"><div class="tcb" style="').concat(o.img ? "background-image:url('".concat(esc(o.img), "')") : "", '"></div><div class="tca').concat(o.sq ? " sq" : "", '" style="').concat(o.img ? "background-image:url('".concat(esc(o.img), "')") : "", '">').concat(o.img ? "" : esc(o.name.charAt(0).toUpperCase()), '</div><h3 class="tcn">').concat(esc(o.name)).concat(o.v ? VBDG : "", "</h3>").concat(o.sub ? '<p class="tcs">'.concat(esc(o.sub), "</p>") : "").concat(o.chips && o.chips.length ? '<div class="tcc">'.concat(o.chips.map((c) => "<span>".concat(esc(c), "</span>")).join(""), "</div>") : "").concat(o.rt || "", "</div>");
 async function loadPeople() {
   await loadHouses();
   window.VER = {};
@@ -2390,6 +2391,30 @@ function detail(id) {
   m.innerHTML = py ? pyHTML(t, has, id) : '<div class="mbox"><div class="mart" style="background-image:'.concat(artf(t, "head"), ";background-position:").concat(pick(t, "head").pos, '"><button class="x" aria-label="Close">\u2715</button><h3>').concat(titleH(t), '</h3></div><div class="mbody"><div class="mchips" style="margin:.1rem 0 .9rem">').concat([making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre, t.runtime ? Math.floor(t.runtime / 3600) + "h " + Math.round(t.runtime % 3600 / 60) + "m" : ""].filter(Boolean).map((x) => "<em>".concat(esc(x), "</em>")).join(""), "</div>").concat(cdHTML(t, 1), "<p>").concat(esc(t.description), "</p>").concat(stillsH(t)).concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t), '<div class="acts"><button class="btn" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && t.status !== "soon" ? access(t.id) ? "Watch now" : "Pay to watch" : "Play", '</button><button class="btn ghost" id="ls">').concat(has ? "Remove from list" : "Add to list", '</button><button class="btn ghost" id="fsh">Share</button>').concat(t.trailer_url ? '<button class="btn ghost" id="tr">Watch trailer</button>' : "").concat(t.in_production ? "" : donBtn(t), "</div>").concat(rc(t), "</div></div>");
   document.body.appendChild(m);
   const close = () => m.remove();
+  /* a long description shows three lines, then a More button opens the rest */
+  const ds = m.querySelector(".pyd0");
+  if (ds) {
+    const mb = document.createElement("button");
+    mb.type = "button";
+    mb.className = "dmore";
+    mb.textContent = "More";
+    mb.setAttribute("aria-expanded", "false");
+    mb.setAttribute("aria-label", "More of the description");
+    mb.hidden = true;
+    ds.after(mb);
+    const fit = () => {
+      if (!ds.classList.contains("full")) mb.hidden = ds.scrollHeight <= ds.clientHeight + 2;
+    };
+    mb.onclick = () => {
+      const o = ds.classList.toggle("full");
+      mb.textContent = o ? "Less" : "More";
+      mb.setAttribute("aria-expanded", o);
+      mb.setAttribute("aria-label", o ? "Shorter description" : "More of the description");
+      fit();
+    };
+    fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(ds);
+  }
   fundLoad(t);
   stillsWire(m, t);
   m.onclick = (e) => {

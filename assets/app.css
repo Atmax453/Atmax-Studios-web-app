@@ -610,3 +610,15 @@ body.fr .pyl .pbox{border:1px solid rgba(255,255,255,.2);background:rgba(255,255
 body.fr .pyl .cf input{min-height:48px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;padding:0 1.1rem!important;min-width:0}body.fr .pyl .cf input::placeholder{color:rgba(255,255,255,.8)}
 body.fr .fundc{background:#fff;color:#141012;border-radius:99px;animation:none}body.fr .fprog i{background:var(--ac2,#e21d1d)}body.fr .pyl .fprog i{background:#ffd76a}body.fr .mod.py .x{background:rgba(10,8,9,.82)}
 body.fr .pyl hr{border:0;border-top:1px solid rgba(255,255,255,.22);margin:1.2rem 0}
+.pyd0.full{display:block;overflow:visible;-webkit-line-clamp:none}.dmore{display:inline-flex;align-items:center;min-height:44px;margin:.2rem 0 0;padding:0;border:0;background:none;color:#fff;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}.dmore[hidden]{display:none}
+/* cards for people and production houses, and the creator pages: the red glass of the site, not a white box */
+.tcn .vfy{width:.86em;height:.86em;vertical-align:-.08em}
+body.fr .mod.sheet .mbox{background:radial-gradient(110% 70% at 12% 0%,var(--fr,#c0182f),#4a0710);color:#fff;border:1px solid rgba(255,255,255,.2)}
+body.fr .mod.sheet .tch{background:#2a0a10}body.fr .mod.sheet .tcb{opacity:.5}body.fr .mod.sheet .tch::after{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.66))}
+body.fr .mod.sheet .pfm,body.fr .mod.sheet .cst div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:16px;color:#fff}
+body.fr .mod.sheet .pfo small,body.fr .mod.sheet .cst small{opacity:.85}
+body.fr .mod.sheet .mbox .mbody .btn.ghost,body.fr .mod.sheet .mbox .mbody .pfr{background:rgba(255,255,255,.2)!important;color:#fff!important;border:0}
+body.fr .mod.sheet .mbox .mbody .btn:not(.ghost):not(.pfr){background:#fff;color:#141012}
+body.fr .mod.sheet .pfr{min-height:44px;border-radius:99px;padding:0 1.1rem;font-weight:700}body.fr .mod.sheet .pfr em{color:#fff;opacity:.85}
+body.fr .mod.sheet form input:not([type=file]):not([type=checkbox]),body.fr .mod.sheet form textarea{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}body.fr .mod.sheet ::placeholder{color:rgba(255,255,255,.75)}body.fr .mod.sheet a:not(.btn){color:#fff}body.fr .mod.sheet .err{color:#ffd1d1}
+.mod.gate{z-index:100002}
