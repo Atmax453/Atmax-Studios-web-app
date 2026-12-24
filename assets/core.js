@@ -510,7 +510,7 @@ async function picker() {
 }
 async function browse() {
   const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills";
-  let [r, t, m, h, ra, co] = await Promise.all([sb.from("rows").select("*").order("position"), sb.from("titles").select(g ? C : "*").order("id"), g ? E : sb.from("my_list").select("title_id").eq("sub_id", S.sub.id), g ? E : sb.from("watch_history").select("*").eq("sub_id", S.sub.id), sb.from("ratings").select("title_id,user_id,stars"), sb.from("comments").select("*").order("created_at", { ascending: false })]);
+  let [r, t, m, h, ra] = await Promise.all([sb.from("rows").select("*").order("position"), sb.from("titles").select(g ? C : "*").order("id"), g ? E : sb.from("my_list").select("title_id").eq("sub_id", S.sub.id), g ? E : sb.from("watch_history").select("*").eq("sub_id", S.sub.id), sb.from("ratings").select("title_id,user_id,stars")]);
   let tt = t;
   if (t.error) {
     const B = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at", alts = g ? [B + ",banner_url,phone_url,subtitles_url,kids_ok", B + ",banner_pc,banner_phone,header_img", B] : ["*"];
@@ -546,7 +546,6 @@ async function browse() {
   S.L = (m.data || []).map((x) => x.title_id);
   S.H = h.data || [];
   S.RT = ra.data || [];
-  S.CM = co.data || [];
   try {
     await loadPay();
   } catch (e) {
@@ -2309,9 +2308,8 @@ function gate(m, soon) {
   }
 }
 async function rfr() {
-  const [a, b] = await Promise.all([sb.from("ratings").select("title_id,user_id,stars"), sb.from("comments").select("*").order("created_at", { ascending: false })]);
+  const a = await sb.from("ratings").select("title_id,user_id,stars");
   S.RT = a.data || [];
-  S.CM = b.data || [];
 }
 function avg(id) {
   const a = (S.RT || []).filter((x) => x.title_id == id);
@@ -2319,7 +2317,251 @@ function avg(id) {
 }
 function rc(t) {
   const mine = S.user && (S.RT || []).find((x) => x.title_id == t.id && x.user_id == S.user.id), NR = S.set.noRate || t.allow_rate === false, NC = S.set.noCom || t.allow_comment === false;
-  return "<hr><p><b>".concat(avg(t.id), "</b></p>").concat(NR ? "" : "<div>".concat([1, 2, 3, 4, 5].map((n) => '<button class="sb" data-s="'.concat(n, '" aria-label="').concat(n, ' stars">').concat(mine && mine.stars >= n ? "\u2605" : "\u2606", "</button>")).join(""), "</div>")).concat(NC ? "" : '<form class="cf"><input name="b" maxlength="500" placeholder="'.concat(S.user ? "Write a comment" : "Sign in to comment", '" style="flex:1;padding:.5rem"><button class="btn">Post</button></form>'), '<p style="font-size:.78rem;opacity:.65;margin:.5rem 0">Only people who have bought or watched this film can rate it or comment.</p><div class="cl">').concat((S.CM || []).filter((c) => c.title_id == t.id).slice(0, 20).map((c) => "<p><b>".concat(esc(c.name), "</b> ").concat(esc(c.body)).concat(S.isAdmin || S.user && c.user_id == S.user.id ? ' <button class="sb" data-dc="'.concat(c.id, '" aria-label="Delete comment">\u2715</button>') : "", "</p>")).join(""), "</div>");
+  return "<hr><p><b>".concat(avg(t.id), "</b></p>").concat(NR ? "" : "<div>".concat([1, 2, 3, 4, 5].map((n) => '<button class="sb" data-s="'.concat(n, '" aria-label="').concat(n, ' stars">').concat(mine && mine.stars >= n ? "\u2605" : "\u2606", "</button>")).join(""), "</div>")).concat(NC ? "" : '<section class="cms" id="cms" aria-label="Comments"></section>');
+}
+/* comments: a picture or first letter, the name, the time, then the words, with replies underneath (supabase/comments.sql) */
+const cmAgo = (d) => {
+  const s = Math.max(0, (Date.now() - new Date(d)) / 1e3);
+  return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : s < 604800 ? Math.floor(s / 86400) + "d" : s < 31536e3 ? Math.floor(s / 604800) + "w" : new Date(d).toLocaleDateString(void 0, { month: "short", year: "numeric" });
+};
+const cmCol = ["#b3261e", "#8a4b00", "#5f6200", "#1f6b3a", "#00696d", "#0b57a4", "#5b4bb5", "#8e3a8a", "#a3365c"];
+const cmFace = (u) => {
+  const n = u && u.n || "?", ph = u && u.ph, ok = ph && /^(https:\/\/|data:image\/jpeg;base64,)/.test(ph);
+  let h = 0;
+  for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 997;
+  return '<i class="cmf" aria-hidden="true" style="'.concat(ok ? "background-image:url('".concat(esc(dimg(ph).replace(/'/g, "%27")), "');background-position:").concat(/^[\d.% ]+$/.test(u.pf || "") ? u.pf : "center") : "background-color:" + cmCol[h % cmCol.length], '">').concat(ok ? "" : esc(Array.from(n)[0].toUpperCase()), "</i>");
+};
+async function cmLoad(t) {
+  const r = await sb.rpc("cm_list", { p_title: t.id });
+  if (!r.error && r.data) return r.data;
+  /* before the database part is switched on: the same look, without replies */
+  const q = await sb.from("comments").select("id,user_id,name,body,created_at").eq("title_id", t.id).order("created_at", { ascending: true }).limit(200), u = {};
+  if (q.error) throw q.error;
+  (q.data || []).forEach((c) => u[c.user_id] = { n: c.name });
+  return { old: 1, can: null, me: null, u, l: (q.data || []).map((c) => ({ id: c.id, pa: null, u: c.user_id, b: c.body, at: c.created_at, del: !!(S.isAdmin || S.user && c.user_id == S.user.id) })) };
+}
+function cmWire(m, t) {
+  const box = m.querySelector("#cms");
+  if (!box) return;
+  const open = {};
+  let D = null, show = 10, rep = null, msg = "", busy = false, draft = "";
+  const myName = () => D && D.me && D.me.n || S.sub && S.sub.name || S.user && (S.user.email || "Viewer").split("@")[0] || "Guest";
+  const me = () => ({ n: myName(), ph: D && D.me && D.me.ph, pf: "" });
+  const role = (u) => {
+    if (!u || !u.pid) return "";
+    const c = creds(t).find((x) => x.id == u.pid);
+    return c && c.r ? '<span class="cmr">'.concat(esc(c.r), "</span>") : "";
+  };
+  const form = (p) => '<form class="cmc'.concat(p ? " rp" : "", '">').concat(cmFace(me()), '<textarea name="b" rows="1" maxlength="500" aria-label="').concat(p ? "Your reply" : "Your comment", '" placeholder="').concat(S.user ? p ? "Write a reply" : "Write a comment" : "Sign in to comment", '"></textarea><button class="btn">').concat(p ? "Reply" : "Post", "</button></form>");
+  const item = (c, kid) => {
+    const u = D.u[c.u] || { n: "Viewer" };
+    return '<li class="cmi'.concat(kid ? " kid" : "", '" data-cid="').concat(c.id, '">').concat(cmFace(u), '<div class="cmb"><p class="cmh"><b>').concat(esc(u.n)).concat(u.pid ? vb(u.pid) : "", "</b>").concat(role(u), "<time datetime=\"").concat(esc(c.at), '">').concat(cmAgo(c.at), '</time></p><p class="cmt">').concat(esc(c.b), '</p><p class="cma">').concat(D.old ? "" : '<button type="button" data-rp="'.concat(c.id, '">Reply</button>')).concat(c.del ? '<button type="button" data-dc="'.concat(c.id, '">Delete</button>') : "", "</p></div></li>");
+  };
+  const draw = () => {
+    const roots = D.l.filter((c) => !c.pa).slice().reverse(), kids = {};
+    D.l.forEach((c) => {
+      if (c.pa) (kids[c.pa] = kids[c.pa] || []).push(c);
+    });
+    box.innerHTML = "<h4>Comments".concat(D.l.length ? " <span>" + D.l.length + "</span>" : "", "</h4>").concat(form(0)).concat(S.user && !D.old ? '<p class="cmy">Commenting as <b>'.concat(esc(myName()), "</b>").concat(D.me && D.me.pid ? "" : ' <button type="button" data-me>Change name or picture</button>', "</p>") : "", '<p class="cmn">Only people who have bought or watched this film can rate it or comment.</p><p class="cme" role="status">').concat(esc(msg), "</p>").concat(roots.length ? '<ul class="cml">'.concat(roots.slice(0, show).map((c) => {
+      const k = kids[c.id] || [], o = open[c.id];
+      return item(c).replace(/<\/li>$/, "") + (k.length ? '<button type="button" class="cmv" data-op="'.concat(c.id, '" aria-expanded="').concat(!!o, '">').concat(o ? "Hide replies" : "View " + k.length + (k.length == 1 ? " reply" : " replies"), "</button>").concat(o ? '<ul class="cmk">'.concat(k.map((x) => item(x, 1)).join(""), "</ul>") : "") : "") + (rep && rep.root == c.id ? form(1) : "") + "</li>";
+    }).join(""), "</ul>") : '<p class="cmz">No comments yet. Watch the film and be the first.</p>').concat(roots.length > show ? '<button type="button" class="btn ghost" data-more>Show more comments</button>' : "");
+    msg = "";
+    box.querySelectorAll("textarea").forEach((a) => {
+      const g = () => {
+        a.style.height = "auto";
+        a.style.height = Math.min(140, a.scrollHeight + 2) + "px";
+      };
+      a.oninput = g;
+      a.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia && matchMedia("(hover:hover)").matches) {
+          e.preventDefault();
+          send(a.form);
+        }
+      };
+    });
+    const f0 = box.querySelector(".cmc:not(.rp)"), f1 = box.querySelector(".cmc.rp");
+    f0.b.value = draft;
+    f0.b.oninput();
+    box.querySelectorAll(".cmc").forEach((f) => f.onsubmit = (e) => {
+      e.preventDefault();
+      send(f);
+    });
+    if (f1) {
+      f1.b.value = rep.text;
+      f1.b.focus();
+      f1.b.setSelectionRange(rep.text.length, rep.text.length);
+      f1.b.oninput();
+    }
+    f0.b.onfocus = () => {
+      if (!S.user) {
+        f0.b.blur();
+        gate("comment");
+      }
+    };
+  };
+  const say = (x) => {
+    const e = box.querySelector(".cme");
+    if (e) e.textContent = x;
+  };
+  const allowed = async () => {
+    if (!S.user) return gate("comment"), false;
+    if (!(D.can === null ? await canRate(t.id) : D.can || await canRate(t.id))) return lockSheet(t, "comment on it"), false;
+    return true;
+  };
+  const load = async () => {
+    try {
+      D = await cmLoad(t);
+      if (box.isConnected) draw();
+    } catch (e) {
+      box.innerHTML = '<h4>Comments</h4><p class="cmz">Comments could not load. Check your internet and open the film again.</p>';
+    }
+  };
+  async function send(f) {
+    const v = f.b.value.trim(), r = f.classList.contains("rp") ? rep : null;
+    if (busy || !v && S.user) return;
+    busy = true;
+    const bt = f.querySelector(".btn");
+    try {
+      if (!await allowed()) return;
+      bt.disabled = true;
+      let x;
+      if (D.old) x = await sb.from("comments").insert({ title_id: t.id, name: S.sub && S.sub.name || (S.user.email || "Viewer").split("@")[0], body: v });
+      else {
+        x = await sb.rpc("cm_post", { p_title: t.id, p_body: v, p_parent: r ? r.id : null, p_name: myName() });
+        const e = x.data && x.data.error;
+        if (e === "lock") return lockSheet(t, "comment on it");
+        if (e && x.data.name) return who(e, () => send(f));
+        if (e) return say(e);
+      }
+      if (x.error) return say("Your comment was not sent. Check your internet and try again.");
+      if (r) {
+        open[r.root] = 1;
+        rep = null;
+      } else draft = "";
+      if (r) draft = box.querySelector(".cmc:not(.rp)").b.value;
+      msg = r ? "Your reply is posted." : "Your comment is posted.";
+      await load();
+    } catch (e) {
+      say("Your comment was not sent. Check your internet and try again.");
+    } finally {
+      busy = false;
+      if (bt.isConnected) bt.disabled = false;
+    }
+  }
+  /* the name and picture beside your comments */
+  function who(err, then) {
+    const d = document.createElement("div"), u = me();
+    let ph = null;
+    d.className = "mod sheetp";
+    d.style.zIndex = 100002;
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", "Your name and picture");
+    d.innerHTML = '<div class="mbox" style="max-width:420px"><form class="mbody cmw"><h3>Your name and picture</h3><p>Everyone who reads the comments can see these.</p><div class="cmp"><span></span><div><label class="btn ghost">Choose a picture<input type="file" accept="image/*"></label><button type="button" class="cmx">Remove picture</button></div></div><label>Name<input name="n" maxlength="30" autocomplete="nickname"></label><div class="err" role="alert"></div><div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" data-c>Cancel</button></div></form></div>';
+    document.body.appendChild(d);
+    const f = d.querySelector("form"), er = d.querySelector(".err"), face = () => {
+      const p = ph === null ? u.ph : ph;
+      d.querySelector(".cmp>span").innerHTML = cmFace({ n: f.n.value.trim() || u.n, ph: p });
+      d.querySelector(".cmx").hidden = !p;
+    }, shut = () => d.remove();
+    f.n.value = u.n;
+    er.textContent = err || "";
+    face();
+    f.n.oninput = face;
+    d.querySelector("[data-c]").onclick = shut;
+    d.onclick = (e) => {
+      if (e.target === d) shut();
+    };
+    d.querySelector(".cmx").onclick = () => {
+      ph = "";
+      face();
+    };
+    d.querySelector("[type=file]").onchange = (e) => {
+      const g = e.target.files[0], im = new Image();
+      e.target.value = "";
+      if (!g) return;
+      const url = URL.createObjectURL(g);
+      im.onload = () => {
+        const c = document.createElement("canvas"), k = Math.min(im.naturalWidth, im.naturalHeight);
+        c.width = c.height = 160;
+        const x = c.getContext("2d");
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, 160, 160);
+        x.drawImage(im, (im.naturalWidth - k) / 2, (im.naturalHeight - k) / 2, k, k, 0, 0, 160, 160);
+        ph = c.toDataURL("image/jpeg", 0.8);
+        URL.revokeObjectURL(url);
+        er.textContent = "";
+        face();
+      };
+      im.onerror = () => {
+        URL.revokeObjectURL(url);
+        er.textContent = "That picture could not be opened. Try another one.";
+      };
+      im.src = url;
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const b = f.querySelector(".acts .btn");
+      b.disabled = true;
+      const r = await sb.rpc("cm_me", { p_name: f.n.value, p_photo: ph });
+      b.disabled = false;
+      if (r.error || !r.data || r.data.error) {
+        er.textContent = r.data && r.data.error || "This was not saved. Check your internet and try again.";
+        return;
+      }
+      shut();
+      if (then) {
+        D.me = { n: f.n.value.trim(), ph: ph === null ? u.ph : ph };
+        return then();
+      }
+      draft = box.querySelector(".cmc:not(.rp)").b.value;
+      msg = "Saved.";
+      load();
+    };
+    f.n.focus();
+  }
+  box.onclick = async (e) => {
+    const b = e.target.closest("button");
+    if (!b || !D) return;
+    const keep = () => draft = box.querySelector(".cmc:not(.rp)").b.value;
+    if (b.dataset.op) {
+      keep();
+      open[b.dataset.op] = !open[b.dataset.op];
+      draw();
+      const n = box.querySelector('[data-op="' + b.dataset.op + '"]');
+      if (n) n.focus({ preventScroll: true });
+    } else if (b.dataset.rp) {
+      if (!await allowed()) return;
+      const c = D.l.find((x) => x.id == b.dataset.rp);
+      keep();
+      rep = { id: c.id, root: c.pa || c.id, text: c.pa ? "@" + (D.u[c.u] || { n: "" }).n + " " : "" };
+      open[rep.root] = 1;
+      draw();
+    } else if (b.dataset.dc) {
+      if (!b.classList.contains("sure")) {
+        b.classList.add("sure");
+        b.textContent = "Tap again to delete";
+        return void setTimeout(() => {
+          if (b.isConnected) {
+            b.classList.remove("sure");
+            b.textContent = "Delete";
+          }
+        }, 4e3);
+      }
+      keep();
+      const r = D.old ? await sb.from("comments").delete().eq("id", b.dataset.dc) : await sb.rpc("cm_delete", { p_id: +b.dataset.dc });
+      if (r.error) return say("The comment was not deleted. Try again.");
+      msg = "Deleted.";
+      load();
+    } else if ("me" in b.dataset) who();
+    else if ("more" in b.dataset) {
+      keep();
+      show += 10;
+      draw();
+    }
+  };
+  load();
 }
 const stillsH = (t) => {
   const a = Array.isArray(t.stills) ? t.stills : [];
@@ -2385,6 +2627,9 @@ function pyHTML(t, has, id) {
 }
 function detail(id) {
   const t = S.T.find((x) => x.id == id), has = S.L.includes(id), m = document.createElement("div"), py = isPY();
+  /* never the same page twice, for example after a refresh */
+  document.querySelectorAll(".mod[data-film]").forEach((x) => x.remove());
+  m.dataset.film = id;
   m.className = "mod sheetp" + (py ? " py" + (S.set.fpage === "lite" ? " lite" : "") : "");
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
@@ -2461,16 +2706,7 @@ function detail(id) {
     if (!await canRate(id)) return lockSheet(t, "rate it");
     re(sb.from("ratings").upsert({ title_id: id, stars: +b.dataset.s }, { onConflict: "title_id,user_id" }));
   });
-  const cf = m.querySelector(".cf");
-  if (cf) cf.onsubmit = async (e) => {
-    e.preventDefault();
-    if (!S.user) return gate("comment");
-    const b = cf.elements.b.value.trim();
-    if (!b) return;
-    if (!await canRate(id)) return lockSheet(t, "comment on it");
-    re(sb.from("comments").insert({ title_id: id, name: (S.user.email || "user").split("@")[0], body: b }));
-  };
-  m.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => re(sb.from("comments").delete().eq("id", b.dataset.dc)));
+  cmWire(m, t);
   m.querySelector("#fsh").onclick = async () => {
     const b = m.querySelector("#fsh"), tmp = document.createElement("span");
     await shareLink(pageUrl("films", t.id, t.title), t.title + " on ATMAX STUDIOS", tmp);
