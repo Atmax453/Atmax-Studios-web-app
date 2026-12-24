@@ -121,3 +121,5 @@ for k,v in [('og:title','ATMAX STUDIOS | Photography, Video and African Films'),
 s=s.replace('<meta name="twitter:card" content="summary">','<meta name="twitter:card" content="summary_large_image">').replace('name="twitter:image" content="https://atmaxstudios.com/icon-512.png"','name="twitter:image" content="https://atmaxstudios.com/assets/og.jpg"')
 open(R+'index.html','w').write(s)
 for n,t,d in [('home',T,D)]: print(len(t),len(d))
+# the same menu and footer on every white film-side page
+import builtins,importlib.util as _u;_m=_u.spec_from_file_location("frame",R+"seo/frame.py");_f=_u.module_from_spec(_m);_m.loader.exec_module(_f);_f.run()

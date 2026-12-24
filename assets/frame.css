@@ -1,0 +1,36 @@
+/* The white pages of the film side (Creator Program, About, Privacy, Terms, not found).
+   Same frame as the red film pages made by seo/build_seo.js: menu bar, widths, panels, buttons and footer. Only the colours differ. */
+:root{--act:#e21d1d;--red:#e21d1d;--deep:#b81414;--line:#e4e0e1;--pale:#f5f3f3;--soft:#5d5659;--pad:0px}
+html{background:#fff}body{background:#fff;color:#141012;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+.wrap{width:94%;max-width:1280px;margin-inline:auto;padding-inline:0}
+.tp{position:sticky;top:max(.6rem,env(safe-area-inset-top,0px));z-index:20;box-sizing:border-box;width:94%;max-width:1280px;margin:.7rem auto 0;padding:.55rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;border-radius:22px;background:rgba(255,255,255,.9);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 26px rgba(20,16,18,.08)}
+.tp img{display:block;height:40px;width:auto;border-radius:10px}
+.tp a{text-decoration:none;color:#141012}.tp .hb,.tp .hb:hover{display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.6rem 1rem;border-radius:99px;background:#141012;color:#fff;font-weight:500;font-size:.92rem;line-height:1.2}.tp .hb:hover{background:#3a3336}
+.tp nav{display:flex;flex-wrap:wrap;gap:.1rem;margin-left:auto}.tp nav a{padding:.55rem .85rem;border-radius:99px;font-size:.94rem;line-height:1.55;color:#4a4346}.tp nav a:hover{background:var(--pale)}.tp nav a[aria-current]{background:#eeeaea;color:#141012;font-weight:600}
+/* the four Creator Program pages: the same round buttons as the genres on Films */
+.sub{display:flex;flex-wrap:wrap;gap:.5rem;width:94%;max-width:1280px;margin:1.1rem auto 0}.sub a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.05rem;border:1px solid var(--line);border-radius:99px;background:#fff;color:#141012;font-weight:500;font-size:.95rem;text-decoration:none}.sub a:hover{background:var(--pale)}.sub a[aria-current]{background:#141012;border-color:#141012;color:#fff;font-weight:600}
+/* titles */
+.ab.sv{padding-block:1.1rem 2.6rem}.ab.sv h1,.fpg h1{font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.12;letter-spacing:-.015em;font-weight:700}.ab .hd{padding:.7rem 0 .2rem;max-width:none}.ab1{margin-top:.6rem;font-size:1.05rem;line-height:1.6;max-width:62ch}.abb{margin-top:1.2rem}
+.ab.sv h2{font-size:1.35rem;line-height:1.25;letter-spacing:-.01em;font-weight:650}.ab.sv h3{font-size:1.08rem;line-height:1.35;letter-spacing:0;font-weight:650}
+.ab.sv p,.ab.sv li,.ab.sv .txt,.four p,.two p,.two li,.six p{font-size:1rem!important;line-height:1.6}.six h3{font-size:1.08rem!important}
+/* panels */
+.ab.sv section,.ab.sv .svh,.nil,.fm{box-sizing:border-box;margin:1rem 0 0;padding:clamp(1.1rem,2.4vw,1.8rem);border:1px solid var(--line);border-radius:22px;background:var(--pale)}
+.ab.sv .svh{padding:clamp(1.2rem,3vw,2.4rem);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1.2rem,3.5vw,2.8rem);margin-top:.4rem}.ab.sv .svh h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.06}.svh img{aspect-ratio:4/3;border-radius:16px}
+.ab.sv section section{padding:0;border:0;background:none}#mine:not([hidden])+*{margin-top:1rem}
+.four,.two,.stp,.ab3,.rel,.abq,.txt{margin-top:1.1rem!important}.two+.two,.stp+.two,.rel+.two{margin-top:1.6rem!important}.four,.stp{gap:1rem 1.6rem}.two{gap:1.2rem clamp(1.6rem,4vw,3.4rem)}.two p,.four p,.stp b{margin-top:.25rem}
+.stp li{border-top:2px solid var(--act);padding-top:.7rem}.stp li::before{font-size:1.15rem}.ab.sv .stp b{font-size:1.08rem;font-weight:650;margin-bottom:.15rem}
+.rel,.abq,#list,.my,.bud,.miss,.arl{border-top:1px solid var(--line)}.abq details:last-child,.rel li:last-child{border-bottom:0}.abq details:last-child summary{padding-bottom:.4rem}.rel>li>b{font-size:1.7rem;letter-spacing:-.02em}.abq summary{font-size:1.05rem;padding:.95rem 0}
+.ab3 img{border-radius:14px}.ab3 h3{margin-top:.7rem}.svt{gap:1.2rem clamp(1.6rem,4vw,3.4rem)}.svt p{margin-top:.5rem}
+.ab.sv .abz{background:#0b0708;border-color:#0b0708;color:#fff;padding:clamp(1.4rem,3vw,2.4rem)}.ab.sv .abz h2{font-size:clamp(1.5rem,3vw,2.1rem)}.abz .btn{min-height:48px;font-size:1rem;color:#141012}
+/* buttons */
+.ab .btn,dialog .btn{border-radius:99px;font-weight:600;font-size:1rem;min-height:46px;padding:.6rem 1.4rem;box-shadow:none}.btn.o,.btn.o:hover{background:#e9e4e5;color:#141012;box-shadow:none}.btn.o:hover{background:#dcd6d7}.chips button{border:1px solid var(--line);font-weight:500}.chips [aria-pressed=true]{background:#141012;border-color:#141012}
+/* lists that come from the database */
+.films{gap:1rem;margin-top:1rem}.fm{margin:0}.fm img,.fm .po{border-radius:14px}.ab.sv .fm h2{font-size:clamp(1.35rem,2.6vw,1.9rem)}.nil .abb{margin-top:1rem}.ap,.fgv{background:#fff;border:1px solid var(--line)}.fpg section .fgv{background:#fff}.fgv{background:var(--pale)}.tools{margin-top:1.2rem}
+/* footer */
+.ffoot{box-sizing:border-box;width:94%;max-width:1280px;margin:0 auto;padding:1.2rem 0 2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.9rem;line-height:1.6}.ffoot a{color:#141012;margin-right:1rem;display:inline-block;padding:.45rem 0;text-underline-offset:.2em}.ffoot p{margin:.4rem 0 0}.ffoot p a{margin-right:0;padding:.3rem 0}
+@media(max-width:900px){.tp .hb,.tp .hb:hover{margin-left:auto}.tp nav{margin:0;width:100%}.ab.sv .svh{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.wrap,.tp,.sub,.ffoot{width:96%}.tp{position:relative;top:0;margin-top:.5rem;padding:.6rem .7rem}.tp nav a{font-size:.9rem;padding:.6rem .7rem}.ab .hd,.ffoot{padding-left:.5rem;padding-right:.5rem}}
+/* privacy and terms */
+.legal{width:94%;max-width:820px;margin:1.6rem auto 2.6rem;line-height:1.7}.legal h1{font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.12;margin:0 0 .3rem;letter-spacing:-.015em}.legal h2{font-size:1.2rem;margin:1.9rem 0 .4rem}.legal p{margin:.6rem 0}.legal ul{padding-left:1.2rem;list-style:disc}.legal li{margin:.35rem 0}.legal .m{color:var(--soft);font-size:.92rem}.legal a{color:#b81414}
+.nf{width:94%;max-width:620px;margin:clamp(3rem,14vh,9rem) auto;text-align:center}.nf h1{font-size:clamp(1.9rem,4.4vw,2.8rem);margin:0}.nf p{margin:.5rem 0 1.1rem;color:var(--soft)}.nf .btn{box-shadow:none;border-radius:99px;margin:.3rem;padding:.6rem 1.4rem;font-weight:600}
+#ed{margin-left:0}
