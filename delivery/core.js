@@ -267,8 +267,8 @@ async function googleMap(host,c,z,sat){
 
 
 /* ---------- search, distances, route ---------- */
-async function getJSON(url){
-  const c=new AbortController(), t=setTimeout(()=>c.abort(),20000);
+async function getJSON(url,ms=20000){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
   try{ const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error("The map service answered with error "+r.status+". Try again in a minute."); return await r.json(); }
   catch(e){ if(e.name==="AbortError"||e instanceof TypeError) throw new Error("No answer from the map service. Check your internet and try again."); throw e; }
   finally{ clearTimeout(t); }
@@ -290,7 +290,10 @@ async function searchPlace(q){
 const factor=()=>1+Math.max(0,+settings.allow||0)/100;
 const VAL="https://valhalla1.openstreetmap.de/", osrm="https://router.project-osrm.org/", OSRM_SLOW=1.8;
 const coords=ps=>ps.map(p=>p.lng.toFixed(6)+","+p.lat.toFixed(6)).join(";");
-const vPts=ps=>ps.map(p=>({lat:round6(p.lat),lon:round6(p.lng)}));
+const vPts=ps=>ps.map(p=>({lat:round6(p.lat),lon:round6(p.lng),...(p.hd!=null?{heading:Math.round(p.hd)%360,heading_tolerance:60}:{})}));
+/* the road service can leave its sentences empty, so we write our own */
+const SAY={8:"Continue",9:"Keep right",10:"Turn right",11:"Turn sharp right",12:"Make a U-turn",13:"Make a U-turn",14:"Turn sharp left",15:"Turn left",16:"Keep left",17:"Go straight",18:"Keep right",19:"Keep left",20:"Exit right",21:"Exit left",22:"Go straight",23:"Keep right",24:"Keep left",25:"Join the road",26:"Enter the roundabout",27:"Leave the roundabout"};
+const turnText=m=>{ if(m.type>3&&m.type<7) return "You are at the destination"; const n=(m.street_names||[])[0]; return (SAY[m.type]||"Continue")+(n&&m.type!==26?(m.type===8||m.type===22||m.type===17?" on ":" onto ")+n:""); };
 const cost=v=>v==="bike"?"motorcycle":"auto";
 function unshape(s){ const out=[]; let i=0,a=0,b=0; const n=()=>{ let r=0,k=0,c; do{ c=s.charCodeAt(i++)-63; r|=(c&31)<<k; k+=5; }while(c>=32); return r&1?~(r>>1):r>>1; }; while(i<s.length){ a+=n(); b+=n(); out.push({lat:a/1e6,lng:b/1e6}); } return out; }
 const gMode=v=>v==="bike"?"TWO_WHEELER":"DRIVING";
@@ -314,7 +317,7 @@ async function matrix(ps,leave,vehicle=settings.vehicle){
 }
 const asLL=o=>{ if(!o) return null; const q=o.latLng||o.location||o; const a=typeof q.lat==="function"?q.lat():q.lat, b=typeof q.lng==="function"?q.lng():q.lng; return okLL(a,b)?{lat:a,lng:b}:null; };
 /* points in driving order -> legs, line, and how far each pin is from the road */
-async function drive(ps,leave,vehicle=settings.vehicle,turns=false){
+async function drive(ps,leave,vehicle=settings.vehicle,turns=false,wait=20000){
   if(G()&&!turns){
     const {Route}=await google.maps.importLibrary("routes"), w=ps.map(p=>({lat:p.lat,lng:p.lng}));
     const req={origin:w[0],destination:w[w.length-1],intermediates:w.slice(1,-1).map(q=>({location:q})),routingPreference:"TRAFFIC_AWARE",fields:["path","legs","distanceMeters","durationMillis"],...when(leave)};
@@ -325,13 +328,13 @@ async function drive(ps,leave,vehicle=settings.vehicle,turns=false){
     return {legs:r.legs.map(l=>({s:(l.durationMillis??l.staticDurationMillis)/1000,m:l.distanceMeters})),path:r.path.map(asLL),snaps:[asLL(r.legs[0].startLocation),...r.legs.map(l=>asLL(l.endLocation))],live:true,note};
   }
   try{
-    const r=await getJSON(VAL+"route?json="+encodeURIComponent(JSON.stringify({locations:vPts(ps),costing:cost(vehicle),directions_type:turns?"maneuvers":"none"}))), t=r.trip.legs.map(l=>unshape(l.shape));
-    return {legs:r.trip.legs.map(l=>({s:l.summary.time*factor(),m:l.summary.length*1000})),path:t.flat(),snaps:[t[0][0],...t.map(x=>x[x.length-1])],live:false,note:"",turns:turns?(r.trip.legs[0].maneuvers||[]).map(m=>({i:m.begin_shape_index,type:m.type,text:m.instruction})):[]};
+    const r=await getJSON(VAL+"route?json="+encodeURIComponent(JSON.stringify({locations:vPts(ps),costing:cost(vehicle),directions_type:turns?"maneuvers":"none"})),wait), t=r.trip.legs.map(l=>unshape(l.shape));
+    return {legs:r.trip.legs.map(l=>({s:l.summary.time*factor(),m:l.summary.length*1000})),path:t.flat(),snaps:[t[0][0],...t.map(x=>x[x.length-1])],live:false,note:"",turns:turns?(r.trip.legs[0].maneuvers||[]).map(m=>({i:m.begin_shape_index,type:m.type,text:turnText(m)})):[]};
   }catch{
     const r=await getJSON(osrm+"route/v1/driving/"+coords(ps)+"?overview=full&geometries=geojson");
     if(r.code!=="Ok") throw new Error("The road service found no route between these stops.");
     const q=r.routes[0];
-    return {legs:q.legs.map(l=>({s:l.duration*OSRM_SLOW*factor(),m:l.distance})),path:q.geometry.coordinates.map(c=>({lat:c[1],lng:c[0]})),snaps:r.waypoints.map(w=>({lat:w.location[1],lng:w.location[0]})),live:false,note:vehicle==="bike"?"The motorbike road service is not answering, so car roads are used.":"Using the backup road service."};
+    return {legs:q.legs.map(l=>({s:l.duration*OSRM_SLOW*factor(),m:l.distance})),path:q.geometry.coordinates.map(c=>({lat:c[1],lng:c[0]})),snaps:r.waypoints.map(w=>({lat:w.location[1],lng:w.location[0]})),live:false,rough:true,note:vehicle==="bike"?"The motorbike road service is not answering, so car roads are used.":"Using the backup road service."};
   }
 }
 
@@ -484,11 +487,11 @@ const ICONS={"sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" 
 function ic(n){ const s=el("span",{class:"ic","aria-hidden":"true"}); s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[n]+"</svg>"; if(n==="check") s.classList.add("tick"),s.querySelector("path").setAttribute("pathLength","1"); return s; }
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 let toastBox=null;
-function toast(text,{kind="",icon,ms=4200,act}={}){ document.querySelectorAll(".toast").forEach(x=>x.remove()); /* toast.old: only the newest line shows */
+function toast(text,{kind="",icon,ms=4200,act,sub}={}){ document.querySelectorAll(".toast").forEach(x=>x.remove()); /* toast.old: only the newest line shows */
   if(!toastBox){ toastBox=el("div",{class:"toasts",popover:"manual",role:"status","aria-live":"polite"}); document.body.append(toastBox); }
   try{ if(toastBox.matches(":popover-open")) toastBox.hidePopover(); toastBox.showPopover(); }catch{}   // keeps it above open dialogs
   for(const x of [...toastBox.children]) if(x.dataset.t===text) x.remove(); while(toastBox.children.length>2) toastBox.firstChild.remove();
-  const t=el("div",{class:"toast "+kind},ic(icon||(kind==="bad"?"triangle-alert":kind==="ok"?"circle-check":"flag")),el("span",{class:"grow"},text)); t.dataset.t=text;
+  const t=el("div",{class:"toast "+kind},ic(icon||(kind==="bad"?"triangle-alert":kind==="ok"?"circle-check":"flag")),el("span",{class:"grow"},text,sub&&el("small",{},sub))); t.dataset.t=text;
   const go=()=>{ if(!t.isConnected) return; t.classList.add("out"); setTimeout(()=>t.remove(),220); }; if(act) t.append(el("button",{type:"button",onclick:()=>{go();act.on();}},act.label));
   toastBox.append(t); setTimeout(go,act?ms+3000:ms); return go;
 }
