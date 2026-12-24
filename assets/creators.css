@@ -30,3 +30,5 @@ dialog.d{width:min(560px,100%);max-width:none;max-height:min(760px,92dvh);margin
 #fe:not(:empty){margin-top:20px}.edf{position:sticky;bottom:0;z-index:3;display:flex;justify-content:space-between;gap:12px;background:#fff;padding:14px 0 max(14px,env(safe-area-inset-bottom));margin-top:34px;border-top:1px solid var(--line)}.edf #nx{margin-left:auto;min-width:150px}
 .agt{max-height:300px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;padding:16px;font-size:16px;line-height:1.5}.agt p{margin-top:12px;font-size:16px}dialog.d h3{font-size:21px;margin-top:28px!important}#idn{margin-top:8px!important}
 @media(max-width:620px){.fg{grid-template-columns:1fr}.bud label{grid-template-columns:1fr 150px}.sbr button:not([aria-current]) span{display:none}.sbr button:not([aria-current]){padding:0 8px;flex:none}.edf .btn{flex:1}.fgv{border-radius:20px}}
+/* GH₵ amounts stand out (assets/money.js does the rest) */
+.fgv .fbig,.pvw p b,#bt,.my p b:not(.ghm){color:#0a7236;font-weight:800}

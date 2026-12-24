@@ -122,3 +122,5 @@ async function choices() {
   PAGE === "roles" ? rolesPage() : fundPage();
 })();
 })();
+/* GH₵ amounts stand out */
+;(function(){var s=document.createElement("script");s.src="/assets/money.js?v=1";document.head.appendChild(s)})();

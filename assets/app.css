@@ -594,3 +594,19 @@ html.tv.adon{font-size:18px}body.tv #adm :focus{outline:3px solid #fff;outline-o
 .ahb{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border-radius:12px;border:0;background:var(--cd);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}.ahb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:480px){.ahb{width:46px;padding:0;justify-content:center}.ahb span{display:none}}
 /* the menu stays on top while the page scrolls */
 body.fr #app>nav{z-index:20}
+/* film page and pop-ups: one button style. White on the glass, red on white boxes, grey for the second choice */
+.crs{padding:8px 6px .5rem;margin:-6px -6px 0;scrollbar-width:none}.crs::-webkit-scrollbar{display:none}
+body.fr .mod:not(.dsh) .btn,body.fr .mod:not(.dsh) .don,body.fr main .don,body.fr .don{border-radius:99px;min-height:48px;padding:.6rem 1.4rem;font-weight:600;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;animation:none;box-shadow:none}
+body.fr .mod:not(.dsh) .btn.opt{display:flex;justify-content:space-between;width:100%}body.fr .mod .btn.opt span{float:none}
+body.fr .mbox:not(.pyb) .mbody:not(.pyl) .btn:not(.ghost),body.fr .mbox:not(.pyb) .mbody:not(.pyl) .don{background:var(--ac2,#e21d1d);color:#fff}
+body.fr .mbox:not(.pyb) .mbody:not(.pyl) .btn.ghost{background:#ece8e9!important;color:#141012!important;border:0}
+body.fr .mbody.pyl .btn:not(.ghost),body.fr .mbody.pyl .don,body.fr main .don{background:#fff;color:#141012}
+body.fr .mbody.pyl .btn.ghost{background:rgba(255,255,255,.2)!important;color:#fff!important;border:0}
+body.fr .mod.sheetp .acts .btn,body.fr .mbody.pyl .acts .btn,body.fr .mbody.pyl .acts .don,body.fr .mod.sheetp .acts .don{flex:1 1 0;min-width:min(100%,130px)}
+body.fr .dq button{min-height:46px;padding:0 1.1rem;border:0;background:#f1eeee;color:#141012;font-size:1rem;cursor:pointer}body.fr .dq button.on{background:var(--ac2,#e21d1d);color:#fff}
+body.fr .dam{border:1.5px solid #cfc8ca;border-radius:16px;padding:.2rem 1rem;margin:.7rem 0}body.fr .dam:focus-within{border-color:#141012}body.fr .dam input::placeholder{font-weight:400;font-size:1.1rem;color:#6f6669}
+body.fr .fbox{background:rgba(226,29,29,.07);border-color:rgba(226,29,29,.35);border-radius:16px}body.fr .pyl .fbox{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+body.fr .pyl .pbox{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:16px;padding:.9rem 1.1rem}
+body.fr .pyl .cf input{min-height:48px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;padding:0 1.1rem!important;min-width:0}body.fr .pyl .cf input::placeholder{color:rgba(255,255,255,.8)}
+body.fr .fundc{background:#fff;color:#141012;border-radius:99px;animation:none}body.fr .fprog i{background:var(--ac2,#e21d1d)}body.fr .pyl .fprog i{background:#ffd76a}body.fr .mod.py .x{background:rgba(10,8,9,.82)}
+body.fr .pyl hr{border:0;border-top:1px solid rgba(255,255,255,.22);margin:1.2rem 0}
