@@ -293,7 +293,7 @@ const coords=ps=>ps.map(p=>p.lng.toFixed(6)+","+p.lat.toFixed(6)).join(";");
 const vPts=ps=>ps.map(p=>({lat:round6(p.lat),lon:round6(p.lng),...(p.hd!=null?{heading:Math.round(p.hd)%360,heading_tolerance:60}:{})}));
 /* the road service can leave its sentences empty, so we write our own */
 const SAY={8:"Continue",9:"Keep right",10:"Turn right",11:"Turn sharp right",12:"Make a U-turn",13:"Make a U-turn",14:"Turn sharp left",15:"Turn left",16:"Keep left",17:"Go straight",18:"Keep right",19:"Keep left",20:"Exit right",21:"Exit left",22:"Go straight",23:"Keep right",24:"Keep left",25:"Join the road",26:"Enter the roundabout",27:"Leave the roundabout"};
-const turnText=m=>{ if(m.type>3&&m.type<7) return "You are at the destination"; const n=(m.street_names||[])[0]; return (SAY[m.type]||"Continue")+(n&&m.type!==26?(m.type===8||m.type===22||m.type===17?" on ":" onto ")+n:""); };
+const turnText=m=>{ if(m.type>3&&m.type<7) return "Arrive at the destination"; const n=(m.street_names||[])[0]; return (SAY[m.type]||"Continue")+(n&&m.type!==26?(m.type===8||m.type===22||m.type===17?" on ":" onto ")+n:""); };
 const cost=v=>v==="bike"?"motorcycle":"auto";
 function unshape(s){ const out=[]; let i=0,a=0,b=0; const n=()=>{ let r=0,k=0,c; do{ c=s.charCodeAt(i++)-63; r|=(c&31)<<k; k+=5; }while(c>=32); return r&1?~(r>>1):r>>1; }; while(i<s.length){ a+=n(); b+=n(); out.push({lat:a/1e6,lng:b/1e6}); } return out; }
 const gMode=v=>v==="bike"?"TWO_WHEELER":"DRIVING";
@@ -495,6 +495,22 @@ function toast(text,{kind="",icon,ms=4200,act,sub}={}){ document.querySelectorAl
   const go=()=>{ if(!t.isConnected) return; t.classList.add("out"); setTimeout(()=>t.remove(),220); }; if(act) t.append(el("button",{type:"button",onclick:()=>{go();act.on();}},act.label));
   toastBox.append(t); setTimeout(go,act?ms+3000:ms); return go;
 }
+/* the voice. iPhones stay silent until the first tap, lose words spoken right after a stop, and can fall asleep in the background.
+   So: the first tap wakes it, one sentence at a time, the newest waiting sentence wins, and a sentence that never starts is tried again */
+const voice=(()=>{ const sy=window.speechSynthesis, subs=new Set(); let ok=false, tapped=false, cur=null, next=null, late=null, dog=0;
+  const set=v=>{ if(ok!==v){ ok=v; subs.forEach(f=>f()); } }, pick=()=>{ const l=sy.getVoices().filter(v=>/^en/i.test(v.lang)), f=r=>l.find(v=>r.test(v.lang)&&v.localService)||l.find(v=>r.test(v.lang)); return f(/GB/i)||f(/US/i)||l[0]||null; };
+  const hold_=t=>{ next={t,at:Date.now()}; }, take_=()=>{ const n=next; next=null; return n&&Date.now()-n.at<15000?n.t:""; };
+  function start(t,again){ clearTimeout(dog); const u=new SpeechSynthesisUtterance(t||"."), me=cur={u,at:Date.now(),on:false}; u.lang="en-GB"; const v=pick(); if(v){ u.voice=v; u.lang=v.lang; } if(!t) u.volume=0;
+    const end=()=>{ if(cur!==me) return; clearTimeout(dog); cur=null; const n=take_(); if(n) start(n); };
+    u.onstart=()=>{ if(cur!==me) return; me.on=true; set(true); clearTimeout(dog); dog=setTimeout(()=>{ sy.cancel(); end(); },4000+t.length*130); }; u.onend=end;
+    u.onerror=()=>{ if(cur!==me) return; if(me.on) return end(); clearTimeout(dog); cur=null; if(t) hold_(t); set(false); };
+    try{ sy.resume(); sy.speak(u); }catch{ cur=null; return; }
+    dog=setTimeout(()=>{ if(cur!==me||me.on) return; sy.cancel(); cur=null; if(t&&!again){ later(t,true); } else { if(t) hold_(t); set(false); subs.forEach(f=>f()); } },2200); }
+  function later(t,again){ clearTimeout(late&&late.id); late={t,id:setTimeout(()=>{ late=null; start(t,again); },160)}; }
+  function say(t,now){ if(!sy||!t) return; if(!tapped) return hold_(t); if(late) return now?later(t):hold_(t); if(!cur) return start(t); if(!now) return hold_(t); next=null; cur=null; clearTimeout(dog); sy.cancel(); later(t); }
+  function tap(){ if(!sy||ok||cur&&Date.now()-cur.at<1500) return; tapped=true; if(cur){ cur=null; sy.cancel(); } start(take_()); }
+  if(sy){ for(const e of ["touchend","pointerup","click","keydown"]) addEventListener(e,tap,{capture:true,passive:true}); sy.getVoices(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ try{ sy.resume(); }catch{} } }); }
+  return {say,tap,subs,ready:()=>!sy||ok,stop(){ next=null; cur=null; clearTimeout(dog); if(late) clearTimeout(late.id); late=null; sy&&sy.cancel(); }}; })();
 const popQ=[]; let popNow=null;
 /* one pop-up at a time; the next waits its turn */
 function popup(o){ popQ.push(o); nextPop(); }
