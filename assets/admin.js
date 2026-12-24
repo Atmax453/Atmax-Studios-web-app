@@ -536,7 +536,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     app.innerHTML = `<div id="adm" class="ax"><aside class="axs"><div class="axb">${im}<b>${esc(S.set.brand || "Admin")}<small>Admin</small></b></div><nav aria-label="Admin menu">${MENU.map((g) => {
       const its = g.slice(1).map((x) => `<button type="button" data-t="${x[0]}" ${x[0] === k0 ? 'aria-current="page"' : ""}>${ic(x[0])}<span>${x[1]}</span></button>`).join(""), on = g.slice(1).some((x) => x[0] === k0);
       return g[0] ? `<div class="axg"><button type="button" class="axt" aria-expanded="${on}">${g[0]}</button><div ${on ? "" : "hidden"}>${its}</div></div>` : its;
-    }).join("")}</nav><div class="axf"><button type="button" id="vs">${ic("eye")}<span>See the site</span></button><button type="button" data-adl>${dIC.sun}<span></span></button><button type="button" id="out">${ic("out")}<span>Sign out</span></button></div></aside><div class="axv"></div><div class="axm"><div class="axh"><button type="button" class="dib axo" aria-label="Open the menu" aria-expanded="false">${ic("menu")}</button><div><h1>${cur[1]}</h1><p>${cur[2]}</p></div></div><main id="pane" class="p-${k0}"></main></div></div>`;
+    }).join("")}</nav><div class="axf"><button type="button" id="vs">${ic("eye")}<span>See the site</span></button><button type="button" data-adl>${dIC.sun}<span></span></button><button type="button" id="out">${ic("out")}<span>Sign out</span></button></div></aside><div class="axv"></div><div class="axm"><div class="axh"><button type="button" class="dib axo" aria-label="Open the menu" aria-expanded="false">${ic("menu")}</button><div><h1>${cur[1]}</h1><p>${cur[2]}</p></div><button type="button" class="ahb" aria-label="Home, see the film site">${ic("home")}<span>Home</span></button></div><main id="pane" class="p-${k0}"></main></div></div>`;
     const U = users().split('<div class="panel scroll">'), P = { home, films, rows, pay: payTab, house: houseTab, people: peopleTab, profit: profitTab, creators: creatorsTab, houses: housesTab, look, users: () => '<div class="panel scroll">' + U[1], team: () => U[0], site, ann, stats, backup, pics };
     $("#pane").innerHTML = (P[k0] || home)();
     const A = $("#adm"), menu = (on) => {
@@ -573,6 +573,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     document.querySelectorAll("[data-ef]").forEach((b) => b.onclick = () => openFilm(...b.dataset.ef.split(":")));
     document.querySelectorAll("[data-nf]").forEach((b) => b.onclick = () => openFilm("new"));
     $("#out").onclick = out;
+    document.querySelector(".ahb").onclick = () => $("#vs").click();
     $("#vs").onclick = () => {
       try {
         sessionStorage.setItem("atmax_prev", "1");

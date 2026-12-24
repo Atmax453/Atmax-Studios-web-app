@@ -318,7 +318,19 @@ async function go(msg) {
     const ok = PAGE === "creator" ? S.me : S.mh;
     if (!ok) return navTo("/");
     PAGE === "creator" ? creatorSheet() : houseDash();
+    const hm = () => {
+      const m = document.querySelector(".mod.sheet .mbody");
+      if (!m || m.querySelector(".hmb")) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn ghost hmb";
+      b.innerHTML = HOMEI + "Home";
+      b.onclick = () => navTo("/");
+      m.prepend(b);
+    };
+    hm();
     const iv = setInterval(() => {
+      hm();
       if (!document.querySelector(".mod.sheet")) {
         clearInterval(iv);
         navTo("/");
@@ -380,6 +392,7 @@ function sentScreen(email, again) {
     }, 3e4);
   };
 }
+const HOMEI = '<svg class="hi" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>';
 function login(msg) {
   const up = S.mode === "up";
   app.innerHTML = '<div class="login"><div class="card"><h1>'.concat(up ? "Create account" : "Sign in", '</h1>\n <label for="em">Email</label><input id="em" type="email" autocomplete="email">\n <label for="pw">Password</label><div class="pwrap"><input id="pw" type="password" autocomplete="').concat(up ? "new-password" : "current-password", '"><button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="e1" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle class="e1" cx="12" cy="12" r="3"/><path class="e2" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17 17 0 0 1-3.1 3.9M6.6 6.6A16.6 16.6 0 0 0 1.5 12S5.5 19 12 19a10.6 10.6 0 0 0 5.4-1.5"/></svg></button></div>\n ').concat(up ? "" : '<div style="text-align:right;margin:-.2rem 0 .3rem"><button type="button" id="fg" style="background:none;border:0;color:inherit;opacity:.75;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:.2rem 0">Forgot password?</button></div>', '\n <div class="err" id="err" role="alert">').concat(esc(msg || ""), '</div>\n <button class="btn" id="go">').concat(up ? "Create account" : "Sign in", "</button>").concat(GOOGLE_LOGIN ? '<button class="btn ghost" id="gg">Continue with Google</button>' : "", '\n <div class="alt">').concat(up ? "Have an account?" : "New here?", ' <button id="sw">').concat(up ? "Sign in" : "Create account", '</button></div></div><div class="lbrand">').concat(studioMark() || brand(), '</div><div class="llegal"><a href="/about.html">About</a> \xB7 <a href="/privacy.html">Privacy Policy</a> \xB7 <a href="/terms.html">Terms of Service</a></div></div>');
@@ -425,7 +438,7 @@ function login(msg) {
   }
   const kb = document.createElement("button");
   kb.className = "btn ghost";
-  kb.textContent = "Keep browsing";
+  kb.innerHTML = HOMEI + "Home";
   kb.onclick = () => navTo("/");
   $("#go").after(kb);
   const gg = $("#gg");

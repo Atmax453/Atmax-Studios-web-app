@@ -590,3 +590,5 @@ html.tv.adon{font-size:18px}body.tv #adm :focus{outline:3px solid #fff;outline-o
 @media(max-width:900px){.fapg{grid-template-columns:minmax(0,1fr);gap:10px}.fapd div{grid-template-columns:110px 1fr}}
 #adm .fwin2.fapw,body.tv .fwin2.fapw{max-width:1280px;padding:0 16px 40px}
 #adm .fapa .dbn{background:var(--cd)}
+.hi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.45em}.sheet .hmb{display:inline-block;width:auto;margin:1rem 0;border-radius:99px}
+.ahb{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border-radius:12px;border:0;background:var(--cd);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}.ahb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:480px){.ahb{width:46px;padding:0;justify-content:center}.ahb span{display:none}}
