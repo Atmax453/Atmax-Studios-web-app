@@ -26,6 +26,8 @@ bike:'<svg viewBox="0 0 28 56"><rect x="11.700" y="3" width="4.600" height="14" 
 const art=(k,c)=>{ const s=el("span",{class:"art "+(c||""),"aria-hidden":"true"}); s.innerHTML=ART[k]; return s; };
 const topView=(v,deg)=>{ const s=el("span",{class:"tv","aria-hidden":"true",style:"rotate:"+Math.round(deg||0)+"deg"}); s.innerHTML=TOP[v]||TOP.car; return s; };
 const bearing=(a,b)=>{ const r=Math.PI/180, y=Math.sin((b.lng-a.lng)*r)*Math.cos(b.lat*r), x=Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lng-a.lng)*r); return Math.atan2(y,x)/r; };
+/* red until the driver reaches the pickup, green from the pickup to the destination */
+const ROUTE={pickup:"#e0301e",trip:"#12a150"};
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
 function el(tag, props, ...kids){
@@ -218,7 +220,7 @@ function leafletMap(host,c,z,sat){
     focus(p,z){ const q=this.pad(), zz=z||map.getZoom(), c=map.project([p.lat,p.lng],zz).add([(q.r-q.l)/2,(q.b-q.t)/2]); map.setView(map.unproject(c,zz),zz,{animate:true,duration:.8}); },
     onDrag(f){ map.on("dragstart",f); },
     areas(){ for(const a of RULES.areas) L.circle([a.lat,a.lng],{radius:a.km*1000,color:"#b98900",weight:2,dashArray:"6 8",fill:false,interactive:false}).addTo(map); },
-    line(path,gaps,draw){ lines.clearLayers(); if(path&&path.length){ const q=path.map(p=>[p.lat,p.lng]); lines.addLayer(L.polyline(q,{color:"#1d1b16",weight:9})); const l=L.polyline(q,{color:"#ffc21a",weight:5}); lines.addLayer(l); if(draw&&l._path){ l._path.setAttribute("pathLength","1"); l._path.classList.add("draw"); l._path.addEventListener("animationend",()=>{ l._path&&l._path.classList.remove("draw"); }); } } for(const g of gaps||[]) lines.addLayer(L.polyline(g.map(p=>[p.lat,p.lng]),{color:"#9a4300",weight:4,dashArray:"4 8"})); },
+    line(path,gaps,draw,color,next){ lines.clearLayers(); const edge=document.body.classList.contains("rider")?"#111110":"#fff"; if(next&&next.length){ const n=next.map(p=>[p.lat,p.lng]); lines.addLayer(L.polyline(n,{color:edge,weight:9})); lines.addLayer(L.polyline(n,{color:ROUTE.trip,weight:5,opacity:.85})); } if(path&&path.length){ const q=path.map(p=>[p.lat,p.lng]); lines.addLayer(L.polyline(q,{color:edge,weight:11})); const l=L.polyline(q,{color:color||"#d99b00",weight:6.5}); lines.addLayer(l); if(draw&&l._path){ l._path.setAttribute("pathLength","1"); l._path.classList.add("draw"); l._path.addEventListener("animationend",()=>{ l._path&&l._path.classList.remove("draw"); }); } } for(const g of gaps||[]) lines.addLayer(L.polyline(g.map(p=>[p.lat,p.lng]),{color:"#9a4300",weight:4,dashArray:"4 8"})); },
     me(p){ me&&me.remove(); me=L.layerGroup([L.circle([p.lat,p.lng],{radius:p.acc,color:"#1a5fd0",weight:1,fillOpacity:.12}),L.marker([p.lat,p.lng],{keyboard:false,icon:L.divIcon({className:"",html:pinNode({kind:"me",label:""}),iconSize:[32,32],iconAnchor:[16,16]})})]).addTo(map); },
     fit(ps){ if(ps.length===1) this.focus(ps[0],16); else if(ps.length){ const q=this.pad(); map.fitBounds(ps.map(p=>[p.lat,p.lng]),{paddingTopLeft:[q.l,q.t],paddingBottomRight:[q.r,q.b],maxZoom:17}); } },
     destroy(){ savedAttach.delete(under); setTimeout(()=>map.remove(),500); }
@@ -251,7 +253,7 @@ async function googleMap(host,c,z,sat){
     focus(p,z){ if(z) map.setZoom(z); map.setCenter({lat:p.lat,lng:p.lng}); const q=this.pad(); map.panBy((q.r-q.l)/2,(q.b-q.t)/2); },
     onDrag(f){ map.addListener("dragstart",f); },
     areas(){ for(const a of RULES.areas) new google.maps.Circle({map,center:{lat:a.lat,lng:a.lng},radius:a.km*1000,strokeColor:"#14201b",strokeWeight:2,fillOpacity:0,clickable:false}); },
-    line(path,gaps){ off(lines); lines=[]; if(path&&path.length){ lines.push(new google.maps.Polyline({map,path,strokeColor:"#fff",strokeWeight:9,strokeOpacity:.9,zIndex:1}),new google.maps.Polyline({map,path,strokeColor:"#1d5fe0",strokeWeight:6,zIndex:2})); } for(const g of gaps||[]) lines.push(new google.maps.Polyline({map,path:g,strokeOpacity:0,icons:[{icon:{path:"M 0,-1 0,1",strokeOpacity:1,strokeColor:"#a84300",scale:3},offset:"0",repeat:"12px"}]})); },
+    line(path,gaps,draw,color,next){ off(lines); lines=[]; if(next&&next.length) lines.push(new google.maps.Polyline({map,path:next,strokeColor:ROUTE.trip,strokeWeight:5})); if(path&&path.length){ lines.push(new google.maps.Polyline({map,path,strokeColor:"#fff",strokeWeight:9,strokeOpacity:.9,zIndex:1}),new google.maps.Polyline({map,path,strokeColor:color||"#d99b00",strokeWeight:6,zIndex:2})); } for(const g of gaps||[]) lines.push(new google.maps.Polyline({map,path:g,strokeOpacity:0,icons:[{icon:{path:"M 0,-1 0,1",strokeOpacity:1,strokeColor:"#a84300",scale:3},offset:"0",repeat:"12px"}]})); },
     me(p){ off(mine); mine=[new google.maps.Circle({map,center:{lat:p.lat,lng:p.lng},radius:p.acc,strokeColor:"#1a5fd0",strokeWeight:1,fillColor:"#1a5fd0",fillOpacity:.12,clickable:false}),new Pin({lat:p.lat,lng:p.lng,kind:"me",label:""})]; },
     fit(ps){ if(ps.length===1){map.setCenter({lat:ps[0].lat,lng:ps[0].lng});map.setZoom(15);} else if(ps.length){ const b=new google.maps.LatLngBounds(); const q=this.pad(); ps.forEach(p=>b.extend({lat:p.lat,lng:p.lng})); map.fitBounds(b,{left:q.l,right:q.r,top:q.t,bottom:q.b});} },
     destroy(){ off(pins);off(lines);off(mine); }
@@ -514,6 +516,10 @@ const PHOTO={pickup:"Picked up",delivery:"Delivered"};
 function showPhoto(p,name){ openDialog(PHOTO[p.k]+(name?": "+name:""),el("div",{class:"db stack"},el("img",{class:"full",src:p.src||photoUrl(p.id),alt:"Package at "+(p.k==="pickup"?"pickup":"delivery")}),el("p",{},"Taken at "+clock(p.at)+", "+(p.far!=null?fmtD(p.far)+" from the "+(p.k==="pickup"?"pickup point":"customer's pin"):"")+(p.acc?" (GPS accurate to "+p.acc+" m)":"")+"."),el("a",{class:"btn",target:"_blank",href:"https://www.google.com/maps/search/?api=1&query="+p.la+"%2C"+p.lo},ic("map-pin"),"Open the spot in Google Maps"))); }
 const shot=(p,name)=>el("button",{class:"shot",type:"button","aria-label":"See the "+(p.k==="pickup"?"pickup":"delivery")+" photo",onclick:()=>showPhoto(p,name)},el("img",{src:p.src||photoUrl(p.id),alt:"",loading:"lazy"}),el("span",{},(p.k==="pickup"?"Pickup ":"Delivery ")+clock(p.at)));
 const camMark=(p,name)=>({key:"cam"+p.id,lat:p.la,lng:p.lo,kind:"cam",icon:"camera",title:PHOTO[p.k]+" photo",click:()=>showPhoto(p,name)});
+
+/* closest place on the road line, measured to the line itself and not only its corners */
+function onRoad(L,p){ const kx=111320*Math.cos(p.lat*Math.PI/180), ky=110574; let best={d:Infinity}; for(let i=0;i<L.path.length-1;i++){ const a=L.path[i],b=L.path[i+1], ax=(a.lng-p.lng)*kx,ay=(a.lat-p.lat)*ky,dx=(b.lng-a.lng)*kx,dy=(b.lat-a.lat)*ky, n=dx*dx+dy*dy, t=n?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/n)):0, d=Math.hypot(ax+t*dx,ay+t*dy); if(d<best.d) best={d,i,at:L.cum[i]+t*(L.cum[i+1]-L.cum[i])}; } return best; }
+const addUp=path=>{ const c=[0]; path.forEach((p,i)=>{ if(i) c.push(c[i-1]+metres(path[i-1],p)); }); return c; };
 
 /* ---------- choosing a place, the way ride apps do it ---------- */
 async function placeName(p){ const near=allPlaces().map(x=>({n:x[0],big:x[3],d:metres(p,{lat:x[1],lng:x[2]})})).filter(x=>!x.big&&x.d<90).sort((a,b)=>a.d-b.d)[0]; if(near) return (near.d>30?"Near ":"")+near.n;
