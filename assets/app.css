@@ -1,7 +1,7 @@
 
 .tile{width:200px}.hero{padding:5rem 4% 3rem}.hero h2{font-size:2.6rem}nav input{width:180px}.logo img{max-width:280px}
 :root{--bg:#fff;--ink:#141012;--wine:#9b2c4b;--bar:#0e0b0c;--mute:#6f6368;--line:#eadde1;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{overflow-x:hidden;max-width:100%}*{box-sizing:border-box}body{margin:0;background:var(--bg) center/cover fixed;color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+html,body{overflow-x:hidden;max-width:100%}@supports(overflow:clip){body{overflow-x:clip}}*{box-sizing:border-box}body{margin:0;background:var(--bg) center/cover fixed;color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
 button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 .btn{border:0;border-radius:6px;padding:.7rem 1.3rem;font-weight:600;background:var(--wine);color:#fff}.btn.ghost{background:none;color:inherit;border:1.5px solid currentColor}
 .logo{font-weight:800;font-size:1.3rem;color:var(--wine)}.logo img{display:block}
@@ -592,3 +592,5 @@ html.tv.adon{font-size:18px}body.tv #adm :focus{outline:3px solid #fff;outline-o
 #adm .fapa .dbn{background:var(--cd)}
 .hi{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.45em}.sheet .hmb{display:inline-block;width:auto;margin:1rem 0;border-radius:99px}
 .ahb{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border-radius:12px;border:0;background:var(--cd);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}.ahb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:480px){.ahb{width:46px;padding:0;justify-content:center}.ahb span{display:none}}
+/* the menu stays on top while the page scrolls */
+body.fr #app>nav{z-index:20}
