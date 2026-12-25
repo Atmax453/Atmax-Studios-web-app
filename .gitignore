@@ -1,0 +1,10 @@
+node_modules/
+www/
+build/
+*.jks
+*.p8
+*.keystore
+android/.gradle/
+android/app/build/
+android/build/
+.DS_Store

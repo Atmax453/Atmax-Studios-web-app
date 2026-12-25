@@ -1,0 +1,28 @@
+{
+  "appId": "com.atmaxstudios.dropin",
+  "appName": "Dropin",
+  "webDir": "www",
+  "backgroundColor": "#222224",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 2500,
+      "backgroundColor": "#222224",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "css"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_dropin",
+      "iconColor": "#FFC800"
+    }
+  },
+  "appendUserAgent": "Dropin/1.0 (+https://atmaxstudios.com/delivery/)"
+}
