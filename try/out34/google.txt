@@ -1,11 +1,11 @@
-    topResumedActivity=ActivityRecord{a0fc462 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}
+    topResumedActivity=ActivityRecord{75fa261 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t10}
 Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=com.atmaxstudios.dropin://auth/... }
 Warning: Activity not started, its current task has been brought to the front
 Status: ok
 LaunchState: HOT
 Activity: com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
-TotalTime: 85
-WaitTime: 160
+TotalTime: 157
+WaitTime: 263
 Complete
 Starting: Intent { act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth/... }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
@@ -13,5 +13,5 @@ Status: ok
 LaunchState: UNKNOWN (0)
 Activity: com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
 TotalTime: 0
-WaitTime: 6
+WaitTime: 7
 Complete
