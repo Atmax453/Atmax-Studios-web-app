@@ -2,6 +2,6 @@ Starting: Intent { cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.Main
 Status: ok
 LaunchState: COLD
 Activity: com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
-TotalTime: 2007
-WaitTime: 2057
+TotalTime: 2217
+WaitTime: 2222
 Complete
