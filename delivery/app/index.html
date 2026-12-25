@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Back to Dropin</title><link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Overpass;src:url(../fonts/overpass.woff2);font-weight:100 900}:root{--p:#fff;--i:#141416;--m:#55555c;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--p:#222224;--i:#f6f6f7;--m:#b9b9be}}body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;background:var(--p);color:var(--i);font:400 17px/1.5 Overpass,system-ui,sans-serif}img{width:72px;height:72px}h1{margin:0;font-size:24px;line-height:1.25}p{margin:0;max-width:32ch;color:var(--m)}a{display:block;min-width:220px;padding:15px 24px;border-radius:14px;background:linear-gradient(#ffd83a,#ffc800);color:#141416;font-weight:700;text-decoration:none}a:focus-visible{outline:3px solid var(--i);outline-offset:3px}</style></head>
+<body><img src="../icon.svg" alt=""><h1 id="h">You are signed in</h1><p id="t">Dropin should open by itself. If it does not, tap the button.</p><a id="a" href="../">Open Dropin</a>
+<script>(function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),c=q.get("code"),e=q.get("error")||h.get("error"),a=document.getElementById("a"),H=document.getElementById("h"),T=document.getElementById("t");
+if(!c&&!e){H.textContent="Dropin";T.textContent="This page only brings you back to the app after signing in.";a.textContent="Open the Dropin website";return}
+if(!c){H.textContent="Sign-in was cancelled";T.textContent="Go back to Dropin and try again."}
+a.href="com.atmaxstudios.dropin://auth?"+(c?"code="+encodeURIComponent(c):"error=cancelled");
+try{history.replaceState(null,"",location.pathname)}catch(x){}
+location.href=a.href;})()</script></body></html>
