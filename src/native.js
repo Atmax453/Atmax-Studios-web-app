@@ -1,6 +1,6 @@
 /* Connects the Dropin pages to the phone: GPS that keeps working with the screen off, the phone's own voice,
    notifications, sharing, sign-in through the browser, the Android back button. Loaded before core.js. */
-import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, SystemBars, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Geolocation } from '@capacitor/geolocation';
@@ -57,6 +57,10 @@ App.addListener('appStateChange', ({ isActive }) => { away = !isActive; });
 App.addListener('backButton', () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) return void d.dispatchEvent(new Event('cancel', { cancelable: true })) || (d.open && !d._c && d.close());
   const b = document.querySelector('.over [aria-label="Back"]:not([hidden])'); if (b) return b.click();
   if (/index\.html$/.test(location.pathname) && driver()) return void location.assign('/'); if (location.hash) return void location.assign('/'); App.minimizeApp(); });
+/* clock and battery icons stay readable: light on the dark look, dark on the light look. Android 14 and older keep a dark strip */
+const strip = !ios && +(navigator.userAgent.match(/Android (\d+)/) || [])[1] < 15;
+const bars = () => quiet(SystemBars.setStyle({ style: strip || !document.documentElement.classList.contains('light') ? 'DARK' : 'LIGHT' }));
+new MutationObserver(bars).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); bars();
 const SITE = 'https://atmaxstudios.com/delivery/', SCHEME = 'com.atmaxstudios.dropin://';
 async function opened(url) { if (!url) return;
   if (url.startsWith(SCHEME + 'auth')) { quiet(Browser.close()); const q = new URL(url.replace(SCHEME, 'https://x/')), code = q.searchParams.get('code'); if (!code) { location.hash = '#error=cancelled'; return location.reload(); }

@@ -1,5 +1,5 @@
 set -x
-O=try/out; rm -rf $O; mkdir -p $O; P=com.atmaxstudios.dropin.test
+O=try/out$1; rm -rf $O; mkdir -p $O; P=com.atmaxstudios.dropin.test
 $(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner verify --verbose --print-certs apk/Dropin-test.apk > $O/apksigner.txt 2>&1
 adb install apk/Dropin-test.apk > $O/install.txt 2>&1
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || true; done
@@ -21,6 +21,6 @@ T "Where is the package"; sleep 4; S 2-search
 adb shell input text "Winneba%smarket"; sleep 6; S 3-typed
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; S 4-back
 adb shell am start -W -n $P/com.atmaxstudios.dropin.MainActivity; sleep 3
-T "Account"; sleep 3; S 5-account; T "Drive with us"; sleep 6; S 6-driver
+T "Account"; sleep 3; S 5-account; T "Light"; sleep 3; S 5b-light; T "Drive with us"; sleep 6; S 6-driver
 adb logcat -d | grep -iE "Capacitor|chromium|AndroidRuntime|FATAL|$P" | tail -300 > $O/log.txt
 true
