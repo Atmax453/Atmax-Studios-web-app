@@ -1,0 +1,56 @@
+
+added 105 packages, and audited 106 packages in 2s
+
+11 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+www is ready: core.css core.js customer.js fonts icon-180.png icon-512.png icon.svg index.html logo-light.svg logo.svg native.js rider rider.js supabase.js
+✔ Copying web assets from www to android/app/src/main/assets/public in 117.88ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 489.18μs
+✔ copy android in 125.49ms
+✔ Updating Android plugins in 1.02ms
+[info] Found 9 Capacitor plugins for android:
+       @capacitor-community/background-geolocation@1.3.2
+       @capacitor-community/keep-awake@8.0.1
+       @capacitor-community/text-to-speech@8.0.2
+       @capacitor/app@8.1.3
+       @capacitor/browser@8.0.6
+       @capacitor/geolocation@8.2.7
+       @capacitor/local-notifications@8.3.2
+       @capacitor/share@8.0.4
+       @capacitor/splash-screen@8.0.3
+✔ update android in 110.57ms
+[info] Sync finished in 0.251s
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-all.zip
+.....................10%.....................20%......................30%.....................40%......................50%.....................60%.....................70%......................80%.....................90%......................100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/home/runner/work/Atmax-Studios-web-app/Atmax-Studios-web-app/android/app/build.gradle' line: 10
+
+* What went wrong:
+A problem occurred evaluating project ':app'.
+> Value is null
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 27s
