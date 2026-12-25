@@ -1,0 +1,170 @@
+12-25 00:56:13.537   625  1111 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 00:56:14.085   625   683 I AppsFilter: interaction: PackageSetting{e801560 com.android.microdroid.empty_payload/10193} -> PackageSetting{b4c8a19 com.atmaxstudios.dropin.test/10216} BLOCKED
+12-25 00:56:14.087   625  1726 I ActivityManager: Start proc 2343:com.atmaxstudios.dropin.test/u0a216 for next-top-activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
+12-25 00:56:14.101  2343  2343 D nativeloader: Configuring clns-9 for other apk /data/app/~~ywWN9Yl0HUiR-Pjfq85pRA==/com.atmaxstudios.dropin.test-NtrCtgW8TzWlkOCLReoOmg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~ywWN9Yl0HUiR-Pjfq85pRA==/com.atmaxstudios.dropin.test-NtrCtgW8TzWlkOCLReoOmg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.atmaxstudios.dropin.test
+12-25 00:56:14.105  2343  2343 V GraphicsEnvironment: com.atmaxstudios.dropin.test is not listed in per-application setting
+12-25 00:56:14.105  2343  2343 V GraphicsEnvironment: com.atmaxstudios.dropin.test is not listed in ANGLE allowlist or settings, returning default
+12-25 00:56:14.594   625   682 E AppHibernationService: Package com.atmaxstudios.dropin.test is not installed for user 0
+12-25 00:56:14.594   625   682 E AppHibernationService: Package com.atmaxstudios.dropin.test is not installed for any user
+12-25 00:56:14.595   625   682 E AppHibernationService: Package com.atmaxstudios.dropin.test is not installed for user 0
+12-25 00:56:14.595   625   682 E AppHibernationService: Package com.atmaxstudios.dropin.test is not installed for any user
+12-25 00:56:14.913   625   680 V WindowManager:         {WCT{RemoteToken{a9c1eb8 Task{a9201a8 #7 type=standard A=10216:com.atmaxstudios.dropin.test}}} m=TO_FRONT f=NONE leash=Surface(name=Task=7)/@0x83c83d2 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-25 00:56:15.158  2343  2343 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~wiAVHl56vVieEiqLacYwkA==/com.google.android.webview-xuMDZMFHNE_x_g0--S-b1g==/WebViewGoogle.apk): ok
+12-25 00:56:15.195  2343  2505 I chromium: [1225/005615.173293:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 00:56:15.201  2343  2505 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new"
+12-25 00:56:15.201  2343  2505 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 00:56:15.201  2343  2505 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed"
+12-25 00:56:15.354   625   690 I ActivityManager: Start proc 2507:com.google.android.webview:webview_service/u0a165 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 00:56:15.689  2343  2517 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 00:56:15.689  2343  2517 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 00:56:15.690  2343  2530 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-25 00:56:15.690  2343  2530 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 00:56:15.735   625  1725 D ConnectivityService: requestNetwork for uid/pid:10216/2343 activeRequest: null callbackRequest: 63 [NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-25 00:56:15.738   625   928 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 00:56:15.738   625   928 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 00:56:15.741   625   928 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 00:56:15.741   625   928 V WifiNetworkFactory: Accepted network request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 00:56:15.741   625   928 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 00:56:15.751   625  1357 I ActivityManager: Start proc 2518:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 00:56:15.758  2343  2343 D Capacitor: Starting BridgeActivity
+12-25 00:56:15.824   625   985 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10216, mPackageName='com.atmaxstudios.dropin.test, mAppProcessToken='null'}
+12-25 00:56:15.855   625   961 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10216 package com.atmaxstudios.dropin.test isStopped false
+12-25 00:56:15.865  2518  2518 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 00:56:15.926  2343  2559 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 00:56:16.037   625  1357 D CoreBackPreview: Window{c5ac0cb u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3db5644, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-25 00:56:16.037   625  1357 D CoreBackPreview: Window{c5ac0cb u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@544a32d, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 00:56:16.041   625   690 I ActivityManager: Start proc 2581:com.android.chrome/u0a161 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-25 00:56:16.121  2518  2564 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 00:56:16.122  2518  2564 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 00:56:16.123  2518  2564 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 00:56:16.182   518   545 D NativePermissionController: updatePackagesForUid, UidPackageState{uid: 10216, packageNames: [com.atmaxstudios.dropin.test]}
+12-25 00:56:16.209   625   625 I AppsFilter: interaction: PackageSetting{e801560 com.android.microdroid.empty_payload/10193} -> PackageSetting{b4c8a19 com.atmaxstudios.dropin.test/10216} BLOCKED
+12-25 00:56:16.370   625   690 I ActivityManager: Start proc 2624:com.google.android.webview:webview_apk/u0a165 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-25 00:56:16.591  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.594  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.684   625   976 D ShortcutService: adding package: com.atmaxstudios.dropin.test userId=0
+12-25 00:56:16.698  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.702  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.721  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.722  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.733  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.733  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.775  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.795  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.801  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.802  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.816  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.817  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.844  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.845  2518  2598 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 00:56:16.914  1183  1415 I SatelliteAppTracker: onPackageAdded : com.atmaxstudios.dropin.test
+12-25 00:56:16.921  1183  1415 I SatelliteAppTracker: onPackageModified : com.atmaxstudios.dropin.test
+12-25 00:56:17.148   625   680 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity for user 0: +4s277ms
+12-25 00:56:17.298  1016  1016 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.atmaxstudios.dropin.test, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-25 00:56:17.435  2624  2715 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:58)
+12-25 00:56:17.594  2624  2624 E chromium: [1225/005617.594637:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-25 00:56:19.138   625   683 W ActivityTaskManager: Activity transferring splash screen timeout for ActivityRecord{62340489 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7} state 2
+12-25 00:56:19.664  1183  1183 D CarrierSvcBindHelper: onPackageAdded: com.atmaxstudios.dropin.test
+12-25 00:56:20.054  1183  1407 D ImsResolver: maybeAddedImsService, packageName: com.atmaxstudios.dropin.test
+12-25 00:56:20.054  1183  1407 V ImsResolver: searchForImsServices: package=com.atmaxstudios.dropin.test, users=[UserHandle{0}]
+12-25 00:56:20.057  1183  1407 V ImsResolver: searchForImsServices: package=com.atmaxstudios.dropin.test, users=[UserHandle{0}]
+12-25 00:56:20.089  1183  1183 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain com.atmaxstudios.dropin.test
+12-25 00:56:20.297  1183  1183 D CarrierSvcBindHelper: onPackageModified: com.atmaxstudios.dropin.test
+12-25 00:56:20.440  1246  1277 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
+12-25 00:56:20.553   625   976 D ShortcutService: changing package: com.atmaxstudios.dropin.test userId=0
+12-25 00:56:20.578  1183  1407 D ImsResolver: maybeAddedImsService, packageName: com.atmaxstudios.dropin.test
+12-25 00:56:20.578  1183  1407 V ImsResolver: searchForImsServices: package=com.atmaxstudios.dropin.test, users=[UserHandle{0}]
+12-25 00:56:20.578  1183  1407 V ImsResolver: searchForImsServices: package=com.atmaxstudios.dropin.test, users=[UserHandle{0}]
+12-25 00:56:20.590  1183  1183 D SatelliteController: packageStateChanged: package:com.atmaxstudios.dropin.test DefaultSmsPackageName:com.google.android.apps.messaging
+12-25 00:56:20.802   625   688 D LauncherAppsService: onPackageAdded: Skipping - package filtered for user=UserHandle{0}, packageName=com.atmaxstudios.dropin.test
+12-25 00:56:20.802   625   688 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.atmaxstudios.dropin.test
+12-25 00:56:20.803   625   688 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.atmaxstudios.dropin.test
+12-25 00:56:20.803   625   688 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.atmaxstudios.dropin.test
+12-25 00:56:20.822  1578  1578 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.atmaxstudios.dropin.test], userId:[0], reason:[package is added.].
+12-25 00:56:20.941  2343  2910 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-25 00:56:20.951   625   774 I InputDispatcher: c5ac0cb com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity spent 3735ms processing FocusEvent(hasFocus=true)
+12-25 00:56:20.962   625   782 I ImeTracker: com.atmaxstudios.dropin.test:fb593a54: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-25 00:56:20.994  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 00:56:21.122   625   666 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
+12-25 00:56:21.365  2343  2343 I ImeTracker: com.atmaxstudios.dropin.test:fb593a54: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-25 00:56:22.312  1578  2838 I AiAiEcho: AppIndexer Package:[com.atmaxstudios.dropin.test] UserProfile:[0] Enabled:[true].
+12-25 00:56:22.312  1578  2838 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.atmaxstudios.dropin.test], userId:[0], reason:[package is updated.].
+12-25 00:56:30.130  1700  3230 W chromium: [1225/005630.129084:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 00:56:30.130  1700  3230 W chromium: 
+12-25 00:56:30.816  1700  3245 W chromium: [1225/005630.816743:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 00:56:30.816  1700  3245 W chromium: 
+12-25 00:56:37.448  1246  1277 D SessionCommitReceiver: Removing unneeded PromiseIcon for package: com.atmaxstudios.dropin.test, install reason: 0, alreadyAddedPromiseIcon: false
+12-25 00:56:39.860  3633  3633 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 00:56:39.875  3633  3633 I AndroidRuntime: Using default boot image
+12-25 00:56:39.875  3633  3633 I AndroidRuntime: Leaving lock profiling enabled
+12-25 00:56:40.034  3633  3633 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 00:56:40.215  3633  3633 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 00:56:41.995  3633  3633 D AndroidRuntime: Shutting down VM
+12-25 00:56:43.057  3723  3723 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 00:56:43.063  3723  3723 I AndroidRuntime: Using default boot image
+12-25 00:56:43.065  3723  3723 I AndroidRuntime: Leaving lock profiling enabled
+12-25 00:56:43.157  3723  3723 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 00:56:43.186  3723  3723 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 00:56:44.268  3723  3723 D AndroidRuntime: Shutting down VM
+12-25 00:56:45.462  2518  2564 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-25 00:56:45.593   625  2004 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 00:56:45.593   625   667 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 00:56:45.988  2343  2343 I ImeTracker: com.atmaxstudios.dropin.test:5e4aaa3: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-25 00:56:46.062  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-25 00:56:46.074   625  1117 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
+12-25 00:56:46.163  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1392 onStartInputView(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 00:56:46.582  1660  3553 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package com.atmaxstudios.dropin.test [CONTEXT service_id=258 ]
+12-25 00:56:47.238  1485  1485 I AndroidIME: AbstractIme.onActivate():90 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-25 00:56:48.283   625  1056 D CoreBackPreview: Window{c5ac0cb u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@57a2734, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 00:56:50.101  2343  4069 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.atmaxstudios.dropin.test
+12-25 00:56:50.241  2343  2343 I ImeTracker: com.atmaxstudios.dropin.test:5e4aaa3: onShown
+12-25 00:56:50.787  1246  1277 D LauncherAppsCallbackImpl: onPackageAdded triggered for packageName=com.atmaxstudios.dropin.test, user=UserHandle{0}
+12-25 00:56:50.797  1246  1277 D PackageUpdatedTask: Package updated: mOp=ADD packages=[com.atmaxstudios.dropin.test], user=UserHandle{0}
+12-25 00:56:51.538  1246  1277 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[com.atmaxstudios.dropin.test], user=UserHandle{0}
+12-25 00:57:01.482  2343  2343 I ImeTracker: com.atmaxstudios.dropin.test:b547347f: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser true
+12-25 00:57:01.499   625  1119 D CoreBackPreview: Window{c5ac0cb u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e48c593, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 00:57:02.231  3756  4293 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@5643acc
+12-25 00:57:03.713  3756  4293 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@1e0ff50
+12-25 00:57:03.891  2343  2343 I ImeTracker: com.atmaxstudios.dropin.test:1afbfdac: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-25 00:57:03.893  2343  2343 I ImeTracker: com.atmaxstudios.dropin.test:1afbfdac: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-25 00:57:03.923  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-25 00:57:03.927   625   919 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
+12-25 00:57:06.786  1660  4235 I cn_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e73e237
+12-25 00:57:07.463   625  2004 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 00:57:07.466  1015  1060 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}, wasVisible=true
+12-25 00:57:10.694  4471  4471 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 00:57:10.720  4471  4471 I AndroidRuntime: Using default boot image
+12-25 00:57:10.720  4471  4471 I AndroidRuntime: Leaving lock profiling enabled
+12-25 00:57:10.944  4471  4471 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 00:57:11.027  4471  4471 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 00:57:11.485   625   782 I ImeTracker: com.atmaxstudios.dropin.test:b547347f: setFinished at PHASE_CLIENT_ANIMATION_CANCEL with STATUS_TIMEOUT
+12-25 00:57:12.272  4471  4471 D AndroidRuntime: Shutting down VM
+12-25 00:57:15.604   625   666 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 00:57:15.604   625   666 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 00:57:16.987  4567  4567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 00:57:16.991  4567  4567 I AndroidRuntime: Using default boot image
+12-25 00:57:16.994  4567  4567 I AndroidRuntime: Leaving lock profiling enabled
+12-25 00:57:17.161  4567  4567 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 00:57:17.230  4567  4567 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 00:57:18.317  4567  4567 D AndroidRuntime: Shutting down VM
+12-25 00:57:23.564  4687  4687 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 00:57:23.581  4687  4687 I AndroidRuntime: Using default boot image
+12-25 00:57:23.581  4687  4687 I AndroidRuntime: Leaving lock profiling enabled
+12-25 00:57:23.824  4687  4687 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 00:57:24.007  4687  4687 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 00:57:25.205  4687  4687 D AndroidRuntime: Shutting down VM
+12-25 00:57:28.108  4711  4742 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-12 (caller=/data/app/~~wiAVHl56vVieEiqLacYwkA==/com.google.android.webview-xuMDZMFHNE_x_g0--S-b1g==/WebViewGoogle.apk): ok
+12-25 00:57:28.119  4711  4746 I chromium: [1225/005728.115841:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 00:57:28.124  4711  4746 I chromium: [1225/005728.124256:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 00:57:28.223   625   690 I ActivityManager: Start proc 4750:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 00:57:28.354  4750  4750 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 00:57:28.399  4711  4761 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 00:57:28.399  4711  4761 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 00:57:28.400  4711  4761 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/webview_assistant/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-25 00:57:28.405  4711  4761 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 00:57:28.595  4711  4791 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 00:57:28.598  4750  4781 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 00:57:28.598  4750  4781 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 00:57:28.598  4750  4781 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 00:57:29.175  4711  4826 W chromium: [1225/005729.175771:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 00:57:29.175  4711  4826 W chromium: 
