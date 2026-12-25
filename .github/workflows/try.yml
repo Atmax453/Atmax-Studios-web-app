@@ -1,6 +1,6 @@
 name: Try Dropin on a virtual phone
 on:
-  push: { branches: [dropin-android], paths: ["apk/Dropin-test.apk", "try/run.sh"] }
+  push: { branches: [dropin-android], paths: ["apk/Dropin-test.apk"] }
 permissions: { contents: write }
 jobs:
   phone:

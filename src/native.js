@@ -63,11 +63,12 @@ const bars = () => quiet(SystemBars.setStyle({ style: strip || !document.documen
 new MutationObserver(bars).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); bars();
 const SITE = 'https://atmaxstudios.com/delivery/', SCHEME = 'com.atmaxstudios.dropin://';
 async function opened(url) { if (!url) return;
-  if (url.startsWith(SCHEME + 'auth')) { quiet(Browser.close()); const q = new URL(url.replace(SCHEME, 'https://x/')), code = q.searchParams.get('code'); if (!code) { location.hash = '#error=cancelled'; return location.reload(); }
-    try { const { error } = await (await window.dropinAuth()).auth.exchangeCodeForSession(code); if (error) throw error; location.hash = '#access_token=app'; } catch { location.hash = '#error=signin'; } return location.reload(); }
+  if (url.startsWith(SCHEME + 'auth')) { quiet(Browser.close()); let page = ''; try { page = localStorage.getItem('dropin.page'); localStorage.removeItem('dropin.page'); } catch {} const q = new URL(url.replace(SCHEME, 'https://x/')), code = q.searchParams.get('code'); if (!code) { location.hash = '#error=cancelled'; return location.reload(); }
+    try { const { error } = await (await window.dropinAuth()).auth.exchangeCodeForSession(code); if (error) throw error; if (page === 'rider' && !driver()) return location.assign('/rider/index.html#access_token=app'); location.hash = '#access_token=app'; } catch { location.hash = '#error=signin'; } return location.reload(); }
   const m = url.match(/#([st]=\w{32})$/); if (m) location.assign('/#' + m[1]); }
 App.addListener('appUrlOpen', e => opened(e.url));
 document.addEventListener('DOMContentLoaded', () => { setTimeout(() => quiet(SplashScreen.hide()), 350); document.addEventListener('click', askNotices, { once: true, capture: true }); });
 
+/* Google sends people to SITE + 'app/', a small page that opens SCHEME + 'auth' with the one-time code. The code is useless without the key kept on this phone (PKCE). */
 /* iPhone: Apple asks for "Sign in with Apple" next to Google, so version 1 uses email there */
-window.DropinNative = { platform: Capacitor.getPlatform(), ready: READY, google: READY && !ios, site: SITE, scheme: SCHEME, open: url => Browser.open({ url }), voice, notify };
+window.DropinNative = { platform: Capacitor.getPlatform(), ready: READY, google: !ios, site: SITE, scheme: SCHEME, open: url => { try { localStorage.setItem('dropin.page', driver() ? 'rider' : 'home'); } catch {} return Browser.open({ url }); }, voice, notify };
