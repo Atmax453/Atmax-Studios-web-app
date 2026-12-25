@@ -4,10 +4,10 @@ android {
     namespace = "com.atmaxstudios.dropin"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId (System.getenv("DROPIN_APP_ID") ?: "com.atmaxstudios.dropin")
+        applicationId = System.getenv("DROPIN_APP_ID") ?: "com.atmaxstudios.dropin"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("BUILD_NUMBER") ?: "1").toInteger()
+        versionCode = Integer.parseInt(System.getenv("BUILD_NUMBER") ?: "1")
         versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
