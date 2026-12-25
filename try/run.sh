@@ -24,3 +24,4 @@ adb shell am start -W -n $P/com.atmaxstudios.dropin.MainActivity; sleep 3
 T "Account"; sleep 3; S 5-account; T "Light"; sleep 3; S 5b-light; T "Drive with us"; sleep 6; S 6-driver
 adb logcat -d | grep -iE "ANR|CPU usage|TOTAL|Capacitor|chromium|AndroidRuntime|FATAL|$P" | tail -300 > $O/log.txt
 true
+sha256sum apk/Dropin-test.apk > $O/file.txt; true
