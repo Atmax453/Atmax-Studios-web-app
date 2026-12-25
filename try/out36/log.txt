@@ -1,187 +1,183 @@
-12-25 01:32:53.563   578  1956 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-25 01:32:53.574  1024  1096 V WindowManagerShell: Transition requested (#12): android.os.BinderProxy@6b1bd51 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity } baseActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} origActivity=null realActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} numActivities=1 lastActiveTime=168869 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@f0279b6} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{de776b7 com.atmaxstudios.dropin.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 12 }
-12-25 01:32:53.595   578  1852 I AppsFilter: interaction: PackageSetting{d79a699 com.android.microdroid.empty_payload/10210} -> PackageSetting{c5f4998 com.atmaxstudios.dropin.test/10216} BLOCKED
-12-25 01:32:53.605   578   690 I ActivityManager: Start proc 4641:com.atmaxstudios.dropin.test/u0a216 for next-top-activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
-12-25 01:32:53.609   578   969 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10216 package com.atmaxstudios.dropin.test isStopped false
-12-25 01:32:53.927  4641  4641 D nativeloader: Configuring clns-9 for other apk /data/app/~~LD3fufnx2KZhR-nKlnwpHQ==/com.atmaxstudios.dropin.test-DYsNHZQRA7SG4osiohyEpA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~LD3fufnx2KZhR-nKlnwpHQ==/com.atmaxstudios.dropin.test-DYsNHZQRA7SG4osiohyEpA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.atmaxstudios.dropin.test
-12-25 01:32:53.952  4641  4641 V GraphicsEnvironment: com.atmaxstudios.dropin.test is not listed in per-application setting
-12-25 01:32:53.956  4641  4641 V GraphicsEnvironment: com.atmaxstudios.dropin.test is not listed in ANGLE allowlist or settings, returning default
-12-25 01:32:54.275   578   667 V WindowManager: Sent Transition (#12) createdAt=12-25 01:32:53.556 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity } baseActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} origActivity=null realActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} numActivities=1 lastActiveTime=168869 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{d4f3822 Task{366aa80 #8 type=standard A=10216:com.atmaxstudios.dropin.test}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{a2172b3 com.atmaxstudios.dropin.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 12 }
-12-25 01:32:54.275   578   667 V WindowManager:         {WCT{RemoteToken{d4f3822 Task{366aa80 #8 type=standard A=10216:com.atmaxstudios.dropin.test}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xe502c17 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
-12-25 01:32:54.327  4641  4641 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~ke1BQSa4w5C0zA1Dd_6c7Q==/com.google.android.webview-oT_bQvJIL9xnkJSCcHIOdQ==/WebViewGoogle.apk): ok
-12-25 01:32:54.328  4641  4666 I chromium: [1225/013254.328417:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
-12-25 01:32:54.329  4641  4666 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new"
-12-25 01:32:54.329  4641  4666 I chromium: [1225/013254.329109:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
-12-25 01:32:54.329  4641  4666 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed"
-12-25 01:32:54.507   578  1068 I ActivityManager: Start proc 4668:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0:0}
-12-25 01:32:54.564  4668  4668 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-25 01:32:54.582  4641  4681 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
-12-25 01:32:54.582  4641  4681 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
-12-25 01:32:54.585  4641  4688 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
-12-25 01:32:54.585  4641  4688 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
-12-25 01:32:54.615   578  1068 D ConnectivityService: requestNetwork for uid/pid:10216/4641 activeRequest: null callbackRequest: 190 [NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
-12-25 01:32:54.617   578   935 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
-12-25 01:32:54.617   578   935 V WifiNetworkFactory: Accepted network request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
-12-25 01:32:54.617   578   935 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
-12-25 01:32:54.619   578   935 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
-12-25 01:32:54.619   578   935 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
-12-25 01:32:54.638  4641  4641 D Capacitor: Starting BridgeActivity
-12-25 01:32:54.756   578   594 I system_server: Background concurrent mark compact GC freed 22MB AllocSpace bytes, 51(1088KB) LOS objects, 45% free, 28MB/52MB, paused 923us,1.177ms total 125.722ms
-12-25 01:32:54.795  4668  4695 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
-12-25 01:32:54.795  4668  4695 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
-12-25 01:32:54.795  4668  4695 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
-12-25 01:32:54.860  4641  4704 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
-12-25 01:32:54.967   578  1946 D CoreBackPreview: Window{f69074a u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@10af525, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
-12-25 01:32:54.967   578  1946 D CoreBackPreview: Window{f69074a u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7f9d6fa, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-25 01:32:55.270  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.273  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.298  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.299  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.393  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.394  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.416  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.417  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.425  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.425  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.453  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.453  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.497  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.499  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.516  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.516  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.567  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:55.567  4668  4716 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
-12-25 01:32:56.102   578   667 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity for user 0: +2s362ms
-12-25 01:32:56.109   578   787 I ImeTracker: com.atmaxstudios.dropin.test:ca747d43: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-12-25 01:32:56.341  4641  4641 I ImeTracker: com.atmaxstudios.dropin.test:ca747d43: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-12-25 01:32:56.464  1536  1536 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-12-25 01:32:56.592   578  1946 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
-12-25 01:32:57.014   578   939 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@1f6a618], ScanSettings {  type:LOW LATENCY band:24Ghz & 5Ghz (no DFS) ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:1 6GhzPscOnlyEnabled:false channels:[  ]  } 
-12-25 01:32:57.122   578  1948 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:32:57.122   578  1948 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
-12-25 01:32:57.137   578  1956 I WifiService: getScanResults uid=1000
-12-25 01:32:57.148   578  1956 I WifiService: getScanResults uid=1000
-12-25 01:32:57.150   578  1956 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:32:57.150   578  1956 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
-12-25 01:32:57.153   578  1956 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:32:57.153   578  1956 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
-12-25 01:32:57.154   578  1948 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:32:57.154   578  1948 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
-12-25 01:32:57.822   578   939 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@1f6a618],results=1
-12-25 01:32:57.822   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ca4ea8e],results=1
-12-25 01:32:57.822   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ba19cbb],results=1
-12-25 01:32:57.822   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@10c57e7],results=1
-12-25 01:32:57.822   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10147, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@f850677],results=1
-12-25 01:32:57.823   578   935 D WifiScanRequestProxy: Scan results received
-12-25 01:32:57.823   578   935 D WifiScanRequestProxy: Received 1 scan results
-12-25 01:32:57.823   578   935 D WifiHealthMonitor:  2G scanResult count: 1, Above2g scanResult count: 0
-12-25 01:32:57.823   578   935 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
-12-25 01:32:57.827   578   935 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
-12-25 01:33:00.603  4641  4755 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
-12-25 01:33:17.123   578   767 D ActivityManager: freezing 4468 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-25 01:33:17.690  4810  4810 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 01:33:17.694  4810  4810 I AndroidRuntime: Using default boot image
-12-25 01:33:17.694  4810  4810 I AndroidRuntime: Leaving lock profiling enabled
-12-25 01:33:17.808  4810  4810 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
-12-25 01:33:17.873  4810  4810 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-25 01:33:17.942  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:17.949  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:18.959  4810  4810 D AndroidRuntime: Shutting down VM
-12-25 01:33:19.002  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:19.886  4862  4862 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 01:33:19.891  4862  4862 I AndroidRuntime: Using default boot image
-12-25 01:33:19.891  4862  4862 I AndroidRuntime: Leaving lock profiling enabled
-12-25 01:33:19.970  4862  4862 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
-12-25 01:33:20.004  4862  4862 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-25 01:33:20.062  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:20.068  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:21.076  4862  4862 D AndroidRuntime: Shutting down VM
-12-25 01:33:21.131  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:22.036  4668  4695 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
-12-25 01:33:22.075   578  2190 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
-12-25 01:33:22.076   578  2190 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
-12-25 01:33:23.038  1536  1536 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-25 01:33:23.045  4641  4641 I ImeTracker: com.atmaxstudios.dropin.test:669cba56: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
-12-25 01:33:23.112   578  1957 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
-12-25 01:33:23.118  1536  1536 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1392 onStartInputView(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-12-25 01:33:23.330   578  1957 D ContentCapturePerUserService: Notified activity assist data for activity: Token{9a9c8b9 ActivityRecord{150760195 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t8}} without a session Id
-12-25 01:33:23.371  1536  1536 I AndroidIME: AbstractIme.onActivate():90 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
-12-25 01:33:23.942   578  1108 D CoreBackPreview: Window{f69074a u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cc4a62, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-25 01:33:24.291  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:24.444  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:24.835  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:25.006  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:25.264  4641  4934 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.atmaxstudios.dropin.test
-12-25 01:33:25.340  4641  4641 I ImeTracker: com.atmaxstudios.dropin.test:669cba56: onShown
-12-25 01:33:26.454  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:28.605   578   594 I system_server: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 31(624KB) LOS objects, 45% free, 29MB/53MB, paused 820us,1.167ms total 716.392ms
-12-25 01:33:31.326   578   939 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@84a489f], ScanSettings {  type:LOW LATENCY band:24Ghz & 5Ghz (no DFS) ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:1 6GhzPscOnlyEnabled:false channels:[  ]  } 
-12-25 01:33:31.361   578  1068 I WifiService: getScanResults uid=1000
-12-25 01:33:31.372   578  1852 I WifiService: getScanResults uid=1000
-12-25 01:33:31.373   578  1068 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:33:31.373   578  1068 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
-12-25 01:33:31.373   578  1852 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:33:31.373   578  1852 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
-12-25 01:33:31.373   578  1202 W ScanResultUtil: Empty or null ScanResult list
-12-25 01:33:31.373   578  1202 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
-12-25 01:33:32.146   578   939 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@84a489f],results=1
-12-25 01:33:32.146   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ca4ea8e],results=1
-12-25 01:33:32.146   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ba19cbb],results=1
-12-25 01:33:32.146   578   935 D WifiScanRequestProxy: Scan results received
-12-25 01:33:32.146   578   935 D WifiScanRequestProxy: Received 1 scan results
-12-25 01:33:32.146   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@10c57e7],results=1
-12-25 01:33:32.146   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10147, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@f850677],results=1
-12-25 01:33:32.148   578   935 D WifiHealthMonitor:  2G scanResult count: 1, Above2g scanResult count: 0
-12-25 01:33:32.149   578   935 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
-12-25 01:33:32.154   578   935 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
-12-25 01:33:37.023  4641  4641 I ImeTracker: com.atmaxstudios.dropin.test:b39d9075: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser true
-12-25 01:33:37.024   578  1202 D CoreBackPreview: Window{f69074a u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@16c575a, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
-12-25 01:33:37.845  4641  4641 W FrameTracker: Missed App frame:UNKNOWN: 3, 7920, 76777826, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@com.atmaxstudios.dropin.test>
-12-25 01:33:37.845  4641  4641 W FrameTracker: Missed SF frame:UNKNOWN: 3, 7920, 76777826, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@com.atmaxstudios.dropin.test>
-12-25 01:33:39.100  4641  4641 I ImeTracker: com.atmaxstudios.dropin.test:d5f28d1: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
-12-25 01:33:39.100  4641  4641 I ImeTracker: com.atmaxstudios.dropin.test:d5f28d1: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-12-25 01:33:39.110  1536  1536 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-12-25 01:33:39.111   578  1202 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
-12-25 01:33:42.691   578  1202 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
-12-25 01:33:42.693  1024  1096 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}, wasVisible=true
-12-25 01:33:43.198   578   939 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@1ed12f3],WorkSource{1010}, ScanSettings {  type:HIGH ACCURACY band:unspecified ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:2 6GhzPscOnlyEnabled:false channels:[ 2437  ]  } 
-12-25 01:33:43.255   578   939 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@1ed12f3],results=1
-12-25 01:33:43.255   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ca4ea8e],results=1
-12-25 01:33:43.255   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ba19cbb],results=1
-12-25 01:33:43.255   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@10c57e7],results=1
-12-25 01:33:43.255   578   935 D WifiScanRequestProxy: Scan results received
-12-25 01:33:43.257   578   939 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10147, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@f850677],results=1
-12-25 01:33:43.257   578   935 D WifiScanRequestProxy: Received 1 scan results
-12-25 01:33:43.259   578   935 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
-12-25 01:33:45.788  5229  5229 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 01:33:45.802  5229  5229 I AndroidRuntime: Using default boot image
-12-25 01:33:45.802  5229  5229 I AndroidRuntime: Leaving lock profiling enabled
-12-25 01:33:45.903  5229  5229 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
-12-25 01:33:45.960  5229  5229 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-25 01:33:46.027  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:46.031  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:47.027  5229  5229 D AndroidRuntime: Shutting down VM
-12-25 01:33:47.029   578   787 I ImeTracker: com.atmaxstudios.dropin.test:b39d9075: setFinished at PHASE_CLIENT_ANIMATION_CANCEL with STATUS_TIMEOUT
-12-25 01:33:47.036  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:48.698  4641  4641 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@0@com.atmaxstudios.dropin.test>
-12-25 01:33:48.709  4641  4641 W FrameTracker: Missed SF frame:JANK_COMPOSER, 8888, 1111691, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@0@com.atmaxstudios.dropin.test>
-12-25 01:33:51.464  5254  5254 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 01:33:51.470  5254  5254 I AndroidRuntime: Using default boot image
-12-25 01:33:51.470  5254  5254 I AndroidRuntime: Leaving lock profiling enabled
-12-25 01:33:51.543  5254  5254 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
-12-25 01:33:51.576  5254  5254 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-25 01:33:51.612  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:51.612  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:52.102   578  1957 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
-12-25 01:33:52.103   578  1957 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
-12-25 01:33:52.624  5254  5254 D AndroidRuntime: Shutting down VM
-12-25 01:33:52.639  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:56.999  5278  5278 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 01:33:57.002  5278  5278 I AndroidRuntime: Using default boot image
-12-25 01:33:57.002  5278  5278 I AndroidRuntime: Leaving lock profiling enabled
-12-25 01:33:57.076  5278  5278 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
-12-25 01:33:57.114  5278  5278 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-25 01:33:57.161  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:57.170  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-25 01:33:58.159  5278  5278 D AndroidRuntime: Shutting down VM
-12-25 01:33:58.161  1024  1024 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:04.923   626  1002 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 01:52:04.924  1021  1093 V WindowManagerShell: Transition requested (#13): android.os.BinderProxy@727afbc TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity } baseActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} origActivity=null realActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} numActivities=1 lastActiveTime=153548 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ad94b45} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{fd2429a com.atmaxstudios.dropin.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 13 }
+12-25 01:52:04.951   626  1667 I AppsFilter: interaction: PackageSetting{ce61b91 com.android.microdroid.empty_payload/10201} -> PackageSetting{f102242 com.atmaxstudios.dropin.test/10216} BLOCKED
+12-25 01:52:04.988   626   967 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10216 package com.atmaxstudios.dropin.test isStopped false
+12-25 01:52:05.032   626   690 I ActivityManager: Start proc 4514:com.atmaxstudios.dropin.test/u0a216 for next-top-activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
+12-25 01:52:05.323   626   680 V WindowManager: Sent Transition (#13) createdAt=12-25 01:52:04.916 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity } baseActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} origActivity=null realActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} numActivities=1 lastActiveTime=153548 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{e376b31 Task{fa1b0b6 #8 type=standard A=10216:com.atmaxstudios.dropin.test}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{927c216 com.atmaxstudios.dropin.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 13 }
+12-25 01:52:05.324   626   680 V WindowManager:         {WCT{RemoteToken{e376b31 Task{fa1b0b6 #8 type=standard A=10216:com.atmaxstudios.dropin.test}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xf3afabb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-25 01:52:05.392  4514  4514 D nativeloader: Configuring clns-9 for other apk /data/app/~~05JYj74II8M2XDq2mHCAqA==/com.atmaxstudios.dropin.test-AhOeYGVx0kccTN-MFv2aDQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~05JYj74II8M2XDq2mHCAqA==/com.atmaxstudios.dropin.test-AhOeYGVx0kccTN-MFv2aDQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.atmaxstudios.dropin.test
+12-25 01:52:05.402  4514  4514 V GraphicsEnvironment: com.atmaxstudios.dropin.test is not listed in per-application setting
+12-25 01:52:05.402  4514  4514 V GraphicsEnvironment: com.atmaxstudios.dropin.test is not listed in ANGLE allowlist or settings, returning default
+12-25 01:52:05.572  4514  4514 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~3RSjK7YAPkvm9Ahdvj5xHA==/com.google.android.webview-BxYjbx0qlYlHfCYZgAhubg==/WebViewGoogle.apk): ok
+12-25 01:52:05.574  4514  4535 I chromium: [1225/015205.572990:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 01:52:05.574  4514  4535 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new"
+12-25 01:52:05.574  4514  4535 I chromium: [1225/015205.574676:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 01:52:05.574  4514  4535 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed"
+12-25 01:52:05.609   626   690 I ActivityManager: Start proc 4538:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 01:52:05.613   626  1953 W ProcessStats: Tracking association SourceState{9203626 com.atmaxstudios.dropin.test/10216 BTop #6610} whose proc state 2 is better than process ProcessState{3e85baa com.google.android.webview:webview_service/10166 pkg=com.google.android.webview} proc state 14 (0 skipped)
+12-25 01:52:05.630  4538  4538 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 01:52:05.647  4514  4542 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-25 01:52:05.648  4514  4558 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 01:52:05.648  4514  4558 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-25 01:52:05.668   626  1953 D ConnectivityService: requestNetwork for uid/pid:10216/4514 activeRequest: null callbackRequest: 175 [NetworkRequest [ REQUEST id=176, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP
+12-25 01:52:05.669   626   931 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=176, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 01:52:05.669   626   931 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=176, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 01:52:05.669   626   931 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=176, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 01:52:05.669   626   931 V WifiNetworkFactory: Accepted network request NetworkRequest [ REQUEST id=176, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 01:52:05.669   626   931 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=176, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.atmaxstudios.dropin.test UnderlyingNetworks: Null] ]
+12-25 01:52:05.688  4514  4514 D Capacitor: Starting BridgeActivity
+12-25 01:52:05.791  4538  4564 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 01:52:05.791  4538  4564 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 01:52:05.791  4538  4564 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 01:52:05.866  4514  4576 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 01:52:05.934   626   669 D CoreBackPreview: Window{bcf8134 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@207b42a, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-25 01:52:05.934   626   669 D CoreBackPreview: Window{bcf8134 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8a8b21b, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 01:52:06.300  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.301  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.367  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.368  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.383  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.384  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.386  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.386  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.396  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.396  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.420  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.421  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.448  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.449  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.479  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.481  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.595  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.595  4538  4587 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 01:52:06.958   626   680 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity for user 0: +1s973ms
+12-25 01:52:06.967   626   785 I ImeTracker: com.atmaxstudios.dropin.test:c0f5cbd2: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-25 01:52:07.019  1484  1484 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 01:52:07.320   626  1002 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
+12-25 01:52:08.944   626   683 W ActivityTaskManager: Activity transferring splash screen timeout for ActivityRecord{201289809 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t8} state 2
+12-25 01:52:10.512  4514  4514 I ImeTracker: com.atmaxstudios.dropin.test:c0f5cbd2: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-25 01:52:11.342  4514  4619 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-25 01:52:20.628   626   935 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@daf8144], ScanSettings {  type:LOW LATENCY band:24Ghz & 5Ghz (no DFS) ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:1 6GhzPscOnlyEnabled:false channels:[  ]  } 
+12-25 01:52:20.637   626  1383 W ScanResultUtil: Empty or null ScanResult list
+12-25 01:52:20.637   626  1383 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-25 01:52:20.638   626  1383 I WifiService: getScanResults uid=1000
+12-25 01:52:20.638   626  1383 I WifiService: getScanResults uid=1000
+12-25 01:52:20.639   626  1383 W ScanResultUtil: Empty or null ScanResult list
+12-25 01:52:20.639   626  1383 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-25 01:52:20.639   626  1383 W ScanResultUtil: Empty or null ScanResult list
+12-25 01:52:20.639   626  1383 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-25 01:52:20.639   626  1383 W ScanResultUtil: Empty or null ScanResult list
+12-25 01:52:20.639   626  1383 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-25 01:52:21.415   626   935 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@daf8144],results=1
+12-25 01:52:21.415   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@59632e0],results=1
+12-25 01:52:21.415   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@3b662d1],results=1
+12-25 01:52:21.415   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@4195d88],results=1
+12-25 01:52:21.415   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10146, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@6ab4f],results=1
+12-25 01:52:21.416   626   931 D WifiScanRequestProxy: Scan results received
+12-25 01:52:21.416   626   931 D WifiScanRequestProxy: Received 1 scan results
+12-25 01:52:21.416   626   931 D WifiHealthMonitor:  2G scanResult count: 1, Above2g scanResult count: 0
+12-25 01:52:21.416   626   931 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-25 01:52:21.419   626   931 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-25 01:52:28.982  4651  4651 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 01:52:28.985  4651  4651 I AndroidRuntime: Using default boot image
+12-25 01:52:28.985  4651  4651 I AndroidRuntime: Leaving lock profiling enabled
+12-25 01:52:29.102  4651  4651 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 01:52:29.162  4651  4651 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 01:52:29.227  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:29.236  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:30.257  4651  4651 D AndroidRuntime: Shutting down VM
+12-25 01:52:30.291  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:31.172  4681  4681 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 01:52:31.175  4681  4681 I AndroidRuntime: Using default boot image
+12-25 01:52:31.175  4681  4681 I AndroidRuntime: Leaving lock profiling enabled
+12-25 01:52:31.238  4681  4681 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 01:52:31.269  4681  4681 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 01:52:31.318  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:31.319  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:32.320  4681  4681 D AndroidRuntime: Shutting down VM
+12-25 01:52:32.324  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:32.578  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:32.578  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:32.582  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:32.738  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:33.057  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:33.057  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:33.071  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:33.250  4538  4564 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-25 01:52:33.337   626  1661 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 01:52:33.337   626  1661 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 01:52:34.549  4514  4514 I ImeTracker: com.atmaxstudios.dropin.test:6ac4f4bb: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-25 01:52:34.550  1484  1484 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-25 01:52:34.593   626  1002 D ContentCapturePerUserService: Notified activity assist data for activity: Token{e73e1b7 ActivityRecord{201289809 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t8}} without a session Id
+12-25 01:52:34.657   626  1661 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
+12-25 01:52:34.680  1484  1484 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1392 onStartInputView(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-25 01:52:35.175  1484  1484 I AndroidIME: AbstractIme.onActivate():90 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=8c0a1, inputTypeString=WebEditText[NoSuggestion|CapSentences|AutoCorrect], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000003, privateImeOptions=null, actionName=SEARCH, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=2131230926, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-25 01:52:35.511   626   665 I system_server: Background concurrent mark compact GC freed 25MB AllocSpace bytes, 42(840KB) LOS objects, 45% free, 28MB/52MB, paused 704us,1.290ms total 896.886ms
+12-25 01:52:35.598   626  1749 D CoreBackPreview: Window{bcf8134 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2eb540b, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 01:52:35.928   626   935 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@516a7b6], ScanSettings {  type:LOW LATENCY band:24Ghz & 5Ghz (no DFS) ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:1 6GhzPscOnlyEnabled:false channels:[  ]  } 
+12-25 01:52:35.963   626  1749 I WifiService: getScanResults uid=1000
+12-25 01:52:35.964   626   742 I WifiService: getScanResults uid=1000
+12-25 01:52:36.744   626   935 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=com.android.settings, attributionTag=null, android.net.wifi.IWifiScannerListener$Stub$Proxy@516a7b6],results=1
+12-25 01:52:36.744   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@59632e0],results=1
+12-25 01:52:36.744   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@3b662d1],results=1
+12-25 01:52:36.744   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@4195d88],results=1
+12-25 01:52:36.745   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10146, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@6ab4f],results=1
+12-25 01:52:36.747   626   931 D WifiScanRequestProxy: Scan results received
+12-25 01:52:36.747   626   931 D WifiScanRequestProxy: Received 1 scan results
+12-25 01:52:36.747   626   931 D WifiHealthMonitor:  2G scanResult count: 1, Above2g scanResult count: 0
+12-25 01:52:36.747   626   931 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-25 01:52:36.752   626   931 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-25 01:52:36.954  4514  5025 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.atmaxstudios.dropin.test
+12-25 01:52:37.088  4514  4514 I ImeTracker: com.atmaxstudios.dropin.test:6ac4f4bb: onShown
+12-25 01:52:40.048   626   763 D ActivityManager: freezing 4281 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 01:52:48.124  4514  4514 I ImeTracker: com.atmaxstudios.dropin.test:ade23d00: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser true
+12-25 01:52:48.124   626  1061 D CoreBackPreview: Window{bcf8134 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9190401, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-25 01:52:48.214  4514  4514 W FrameTracker: Missed App frame:UNKNOWN: 3, 7899, 128949536, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@com.atmaxstudios.dropin.test>
+12-25 01:52:48.219  4514  4514 W FrameTracker: Missed SF frame:UNKNOWN: 3, 7899, 128949536, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@com.atmaxstudios.dropin.test>
+12-25 01:52:50.161  4514  4514 I ImeTracker: com.atmaxstudios.dropin.test:118be446: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-25 01:52:50.161  4514  4514 I ImeTracker: com.atmaxstudios.dropin.test:118be446: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-25 01:52:50.167  1484  1484 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.atmaxstudios.dropin.test, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-25 01:52:50.168   626  1981 W PackageConfigPersister: App-specific configuration not found for packageName: com.atmaxstudios.dropin.test and userId: 0
+12-25 01:52:53.716   626  1981 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 01:52:53.718  1021  1093 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}, wasVisible=true
+12-25 01:52:56.797  5076  5076 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 01:52:56.801  5076  5076 I AndroidRuntime: Using default boot image
+12-25 01:52:56.801  5076  5076 I AndroidRuntime: Leaving lock profiling enabled
+12-25 01:52:56.867  5076  5076 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 01:52:56.903  5076  5076 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 01:52:56.939  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:56.940  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:57.947  5076  5076 D AndroidRuntime: Shutting down VM
+12-25 01:52:57.953  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:52:58.125   626   785 I ImeTracker: com.atmaxstudios.dropin.test:ade23d00: setFinished at PHASE_CLIENT_ANIMATION_CANCEL with STATUS_TIMEOUT
+12-25 01:52:59.798   626   935 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ae221ea],WorkSource{1010}, ScanSettings {  type:HIGH ACCURACY band:unspecified ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:2 6GhzPscOnlyEnabled:false channels:[ 2437  ]  } 
+12-25 01:52:59.855   626   935 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@ae221ea],results=1
+12-25 01:52:59.855   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@59632e0],results=1
+12-25 01:52:59.855   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@3b662d1],results=1
+12-25 01:52:59.855   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@4195d88],results=1
+12-25 01:52:59.855   626   935 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10146, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@6ab4f],results=1
+12-25 01:52:59.855   626   931 D WifiScanRequestProxy: Scan results received
+12-25 01:52:59.855   626   931 D WifiScanRequestProxy: Received 1 scan results
+12-25 01:52:59.856   626   931 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-25 01:53:02.261  5105  5105 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 01:53:02.264  5105  5105 I AndroidRuntime: Using default boot image
+12-25 01:53:02.264  5105  5105 I AndroidRuntime: Leaving lock profiling enabled
+12-25 01:53:02.323  5105  5105 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 01:53:02.349  5105  5105 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 01:53:02.372  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:53:02.374  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:53:03.364   626  1195 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 01:53:03.365   626  1195 E AppOps  : attributionTag  not declared in manifest of com.atmaxstudios.dropin.test
+12-25 01:53:03.385  5105  5105 D AndroidRuntime: Shutting down VM
+12-25 01:53:03.388  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:53:07.649  5130  5130 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 01:53:07.652  5130  5130 I AndroidRuntime: Using default boot image
+12-25 01:53:07.652  5130  5130 I AndroidRuntime: Leaving lock profiling enabled
+12-25 01:53:07.710  5130  5130 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 01:53:07.738  5130  5130 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 01:53:07.768  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:53:07.770  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:53:08.768  5130  5130 D AndroidRuntime: Shutting down VM
+12-25 01:53:08.774  1021  1021 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-25 01:53:10.214  4793  5172 W chromium: [1225/015310.214582:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 01:53:10.214  4793  5172 W chromium: 
