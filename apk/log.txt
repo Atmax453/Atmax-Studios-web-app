@@ -1,4 +1,4 @@
-> Task :capacitor-share:extractDeepLinksForAarRelease
+> Task :capacitor-share:copyReleaseJniLibsProjectAndLocalJars
 > Task :capacitor-share:extractReleaseAnnotations
 > Task :capacitor-share:mergeReleaseGeneratedProguardFiles
 > Task :capacitor-share:mergeReleaseConsumerProguardFiles
@@ -95,37 +95,37 @@
 > Task :capacitor-cordova-android-plugins:bundleReleaseAar
 > Task :capacitor-cordova-android-plugins:mapReleaseSourceSetPaths
 > Task :capacitor-cordova-android-plugins:mergeReleaseResources
-> Task :capacitor-app:lintVitalAnalyzeRelease
 > Task :capacitor-community-text-to-speech:verifyReleaseResources
 > Task :capacitor-community-text-to-speech:assembleRelease
 > Task :capacitor-geolocation:bundleReleaseAar
 > Task :capacitor-geolocation:mapReleaseSourceSetPaths
-> Task :capacitor-cordova-android-plugins:verifyReleaseResources
-> Task :capacitor-browser:lintVitalAnalyzeRelease
 > Task :capacitor-geolocation:mergeReleaseResources
+> Task :capacitor-cordova-android-plugins:verifyReleaseResources
 > Task :capacitor-cordova-android-plugins:assembleRelease
 > Task :capacitor-local-notifications:bundleReleaseAar
 > Task :capacitor-local-notifications:mapReleaseSourceSetPaths
+> Task :capacitor-app:lintVitalAnalyzeRelease
 > Task :capacitor-local-notifications:mergeReleaseResources
-> Task :capacitor-community-background-geolocation:lintVitalAnalyzeRelease
 > Task :capacitor-geolocation:verifyReleaseResources
 > Task :capacitor-geolocation:assembleRelease
 > Task :capacitor-share:bundleReleaseAar
 > Task :capacitor-share:mapReleaseSourceSetPaths
-> Task :capacitor-community-keep-awake:lintVitalAnalyzeRelease
-> Task :capacitor-share:mergeReleaseResources
 > Task :capacitor-local-notifications:verifyReleaseResources
+> Task :capacitor-share:mergeReleaseResources
 > Task :capacitor-local-notifications:assembleRelease
 > Task :capacitor-splash-screen:bundleReleaseAar
 > Task :capacitor-splash-screen:mapReleaseSourceSetPaths
-> Task :capacitor-android:lintVitalAnalyzeRelease
 > Task :capacitor-splash-screen:mergeReleaseResources
-> Task :capacitor-community-text-to-speech:lintVitalAnalyzeRelease
-> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease
+> Task :capacitor-browser:lintVitalAnalyzeRelease
 > Task :capacitor-share:verifyReleaseResources
 > Task :capacitor-share:assembleRelease
 > Task :capacitor-splash-screen:verifyReleaseResources
 > Task :capacitor-splash-screen:assembleRelease
+> Task :capacitor-android:lintVitalAnalyzeRelease
+> Task :capacitor-community-background-geolocation:lintVitalAnalyzeRelease
+> Task :capacitor-community-keep-awake:lintVitalAnalyzeRelease
+> Task :capacitor-community-text-to-speech:lintVitalAnalyzeRelease
+> Task :capacitor-cordova-android-plugins:lintVitalAnalyzeRelease
 > Task :capacitor-geolocation:lintVitalAnalyzeRelease
 > Task :capacitor-share:lintVitalAnalyzeRelease
 > Task :capacitor-splash-screen:lintVitalAnalyzeRelease
@@ -146,5 +146,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 45s
+BUILD SUCCESSFUL in 1m 55s
 486 actionable tasks: 486 executed
