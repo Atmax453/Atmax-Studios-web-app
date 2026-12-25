@@ -2,7 +2,7 @@ name: Dropin Android test app
 on:
   push:
     branches: [dropin-android]
-    paths-ignore: ["apk/**"]
+    paths: ["android/**", "src/**", "web/**", "*.json", "*.mjs"]
 permissions: { contents: write }
 concurrency: { group: dropin-android, cancel-in-progress: true }
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - name: Keep the result on this branch
         if: always()
         run: |
-          rm -rf apk && mkdir -p apk && tail -n 150 "$RUNNER_TEMP/log.txt" > apk/log.txt
+          mkdir -p apk && tail -n 150 "$RUNNER_TEMP/log.txt" > apk/log.txt
           cp android/app/build/outputs/apk/release/app-release-unsigned.apk apk/ 2>/dev/null || true
           git config user.name "atmax-bot"; git config user.email "atmax-bot@users.noreply.github.com"
           git add -A apk && git commit -m "Build ${{ github.run_number }}: ${{ job.status }}" && git pull -q --rebase && git push
