@@ -71,3 +71,4 @@ document.addEventListener('DOMContentLoaded', () => { setTimeout(() => quiet(Spl
 
 /* iPhone: Apple asks for "Sign in with Apple" next to Google, so version 1 uses email there */
 window.DropinNative = { platform: Capacitor.getPlatform(), ready: READY, google: READY && !ios, site: SITE, scheme: SCHEME, open: url => Browser.open({ url }), voice, notify };
+/* build 5 */
