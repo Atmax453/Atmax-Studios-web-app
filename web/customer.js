@@ -67,7 +67,7 @@ async function home(){
   function openLink(){ const i=el("input",{placeholder:"Paste the link or the whole message","aria-label":"Tracking link"}), m=el("div"); const d=openDialog("Track a package",el("div",{class:"db stack"},i,m),el("div",{class:"foot"},el("button",{class:"primary",type:"button",onclick:()=>{ const t=i.value.match(/#t=(\w{32})(?!\w)/); if(!t) return m.replaceChildren(el("p",{class:"msg"},"That is not a complete tracking link. Copy the whole message you were sent.")); location.hash="t="+t[1]; }},"Open"))); }
   const load=async()=>{ if(!live||!store.has("g2g-account")) return; try{ const o=await rpc("dl_orders",{},true); const k=JSON.stringify(o); if(k!==load.k){ load.k=k; orders=o; if(D.step===1&&!(D.from&&D.to)) draw(); } if(!D.my_phone){ const me=(await rpc("dl_me",{},true)).me; if(me&&me.phone){ D.my_phone="0"+me.phone.replace(/^233/,""); keep(); } } }catch{ if(orders===null){ orders=[]; draw(); } } };
   if(D.from&&D.to) sh.set(D.step===2?.93:.66); draw(); const P=poll(async()=>{ if(!live||!sh.root.isConnected) return P.end(); looks(); await load(); },12000);
-  map=await makeMap(sh.host,{center:D.from||GH}); map.pad=sh.pad; if(!D.from||!D.to) map.areas(); if(D.from&&D.to) price(); else if(D.from||D.to) pin(); else map.focus(HERE&&areaOf(HERE)?HERE:GH,14); placesReady.catch(()=>{});
+  map=await makeMap(sh.host,{center:D.from||GH}); map.pad=sh.pad; if(!D.from||!D.to) map.areas(); if(D.from&&D.to) price(); else if(D.from||D.to) pin(); else map.focus(HERE&&areaOf(HERE)?HERE:GH,14); placesReady().catch(()=>{});
 }
 /* ---------- one delivery, seen by the sender and by the person receiving it ---------- */
 async function track(token){
