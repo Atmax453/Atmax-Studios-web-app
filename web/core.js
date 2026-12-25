@@ -6,7 +6,7 @@
 
 "use strict";
 const NAME="Dropin";
-const PLACES_V="32";
+const PLACES_V="33";
 /* ====== YOUR SETTINGS. When the app moves to its own domain, change these. ====== */
 const CONFIG = {
   googleKey: "",        // Google Maps key. Restrict it to your website in Google Cloud.
@@ -432,6 +432,7 @@ const auth={ c:null, load:null,
   /* leaves nothing personal on the phone: saved trips, drafts and places go too */
   async out(){ try{ await (await this.client()).auth.signOut({scope:"local"}); }catch{} try{ localStorage.removeItem(authKey()); if(authKey()!=="g2g-office") for(const k of Object.keys(localStorage)) if(/^g2g\.(ride\.|draft|recent|back)/.test(k)) localStorage.removeItem(k); }catch{} } };
 store.has=k=>{ try{ return !!localStorage.getItem(k); }catch{ return false; } };
+window.dropinAuth=()=>auth.client(); // for the phone app, when Google sends the person back
 /* sign in or create an account; role is business, rider or customer */
 function accountForm(role,done){
   let mode="in"; const box=el("form",{class:"stack",novalidate:true}), msg=el("div",{class:"stack","aria-live":"polite"});

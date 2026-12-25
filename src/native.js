@@ -10,6 +10,8 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 const Background = registerPlugin('BackgroundGeolocation');
+/* The same file serves two apps: the full app carries the pages inside (BUNDLED), the light app opens the live website and is always the newest version */
+const home = BUNDLED ? '/' : location.pathname.replace(/((rider|office)\/)?(index\.html)?$/, ''), riderPage = home + (BUNDLED ? 'rider/index.html' : 'rider/');
 const ios = Capacitor.getPlatform() === 'ios', driver = () => document.body.classList.contains('rider');
 const quiet = p => Promise.resolve(p).catch(() => {});
 
@@ -53,10 +55,13 @@ window.fetch = async (u, o = {}) => { const url = typeof u === 'string' ? u : u.
   return new Response(typeof r.data === 'string' ? r.data : JSON.stringify(r.data), { status: r.status, headers: { 'Content-Type': 'application/json' } }); };
 
 /* ---- app life ---- */
-App.addListener('appStateChange', ({ isActive }) => { away = !isActive; });
+let left = 0;
+App.addListener('appStateChange', ({ isActive }) => { away = !isActive; if (away) left = Date.now(); else if (!BUNDLED && Date.now() - left > 6e5) fresh(); });
+/* Light app, back after ten minutes or more: if the website has a newer version, load it. Never during a trip, while a driver is online, or with a window open. */
+async function fresh() { try { const now = (document.querySelector('script[src*="core.js?v="]') || {}).src, t = await (await webFetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text(), v = (t.match(/core\.js\?v=(\w+)/) || [])[1]; if (v && now && !now.endsWith('v=' + v) && !document.querySelector('dialog[open]') && !(driver() && watches.size) && !location.hash) location.reload(); } catch {} }
 App.addListener('backButton', () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) return void d.dispatchEvent(new Event('cancel', { cancelable: true })) || (d.open && !d._c && d.close());
   const b = document.querySelector('.over [aria-label="Back"]:not([hidden])'); if (b) return b.click();
-  if (/index\.html$/.test(location.pathname) && driver()) return void location.assign('/'); if (location.hash) return void location.assign('/'); App.minimizeApp(); });
+  if (driver()) return void location.assign(home); if (location.hash) { if (BUNDLED) return void location.assign('/'); history.replaceState(null, '', home); return void location.reload(); } App.minimizeApp(); });
 /* clock and battery icons stay readable: light on the dark look, dark on the light look. Phones with an older web engine (before 140) keep a dark strip */
 const strip = !ios && +(navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] < 140;
 const bars = () => quiet(SystemBars.setStyle({ style: strip || !document.documentElement.classList.contains('light') ? 'DARK' : 'LIGHT' }));
@@ -64,8 +69,8 @@ new MutationObserver(bars).observe(document.documentElement, { attributes: true,
 const SITE = 'https://atmaxstudios.com/delivery/', SCHEME = 'com.atmaxstudios.dropin://';
 async function opened(url) { if (!url) return;
   if (url.startsWith(SCHEME + 'auth')) { quiet(Browser.close()); let page = ''; try { page = localStorage.getItem('dropin.page'); localStorage.removeItem('dropin.page'); } catch {} const q = new URL(url.replace(SCHEME, 'https://x/')), code = q.searchParams.get('code'); if (!code) { location.hash = '#error=cancelled'; return location.reload(); }
-    try { const { error } = await (await window.dropinAuth()).auth.exchangeCodeForSession(code); if (error) throw error; if (page === 'rider' && !driver()) return location.assign('/rider/index.html#access_token=app'); location.hash = '#access_token=app'; } catch { location.hash = '#error=signin'; } return location.reload(); }
-  const m = url.match(/#([st]=\w{32})$/); if (m) location.assign('/#' + m[1]); }
+    try { const { error } = await (await window.dropinAuth()).auth.exchangeCodeForSession(code); if (error) throw error; if (page === 'rider' && !driver()) return location.assign(riderPage + '#access_token=app'); location.hash = '#access_token=app'; } catch { location.hash = '#error=signin'; } return location.reload(); }
+  const m = url.match(/#([st]=\w{32})$/); if (m) { location.assign(home + '#' + m[1]); if (!BUNDLED && !driver()) location.reload(); } }
 App.addListener('appUrlOpen', e => opened(e.url));
 document.addEventListener('DOMContentLoaded', () => { setTimeout(() => quiet(SplashScreen.hide()), 350); document.addEventListener('click', askNotices, { once: true, capture: true }); });
 

@@ -2,7 +2,7 @@ name: Dropin Android test app
 on:
   push:
     branches: [dropin-android]
-    paths: ["android/**", "src/**", "web/**", "*.json", "*.mjs"]
+    paths: ["android/**", "src/**", "web/**", "*.json", "*.mjs", "shell/**"]
 permissions: { contents: write }
 concurrency: { group: dropin-android, cancel-in-progress: true }
 jobs:
@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          { npm ci && node build-web.mjs web && npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon assembleRelease; } 2>&1 | tee "$RUNNER_TEMP/log.txt"
+          { npm ci && node build-shell.mjs && npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon assembleRelease; } 2>&1 | tee "$RUNNER_TEMP/log.txt"
       - name: Keep the result on this branch
         if: always()
         run: |
