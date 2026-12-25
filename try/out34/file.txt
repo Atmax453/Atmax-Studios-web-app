@@ -1,1 +1,1 @@
-fe51074c522b44455f825ad72aadd6feeb33cbdba9a99eb4192807741278830d  apk/Dropin-test.apk
+3bb07d3ddf3b7d05d81d0c828a210bfe93df22c8481d752fceba1c812e94adba  apk/Dropin-test.apk
