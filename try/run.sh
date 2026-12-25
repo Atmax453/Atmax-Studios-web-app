@@ -3,9 +3,9 @@ O=try/out$1; rm -rf $O; mkdir -p $O; P=com.atmaxstudios.dropin.test
 $(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner verify --verbose --print-certs apk/Dropin-test.apk > $O/apksigner.txt 2>&1
 adb install apk/Dropin-test.apk > $O/install.txt 2>&1
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || true; done
-adb emu geo fix -0.625618 5.346752; adb logcat -c
+sleep 90; adb shell input keyevent 3; sleep 3; adb emu geo fix -0.625618 5.346752; adb logcat -c
 S() { adb exec-out screencap -p > $O/$1.png; }
-adb shell am start -W -n $P/com.atmaxstudios.dropin.MainActivity > $O/start.txt; sleep 2; S 0-splash; sleep 18; S 1-home
+adb shell am start -W -n $P/com.atmaxstudios.dropin.MainActivity > $O/start.txt; sleep 2; S 0-splash; sleep 18; S 1-home; adb shell uptime > $O/load.txt; adb shell dumpsys package com.google.android.webview | grep -m1 versionName >> $O/load.txt
 adb shell uiautomator dump /sdcard/u.xml && adb pull /sdcard/u.xml $O/home.xml
 T() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull /sdcard/u.xml u.xml >/dev/null; python3 - "$1" <<'PY' | xargs -r adb shell input tap
 import re,sys
@@ -22,5 +22,5 @@ adb shell input text "Winneba%smarket"; sleep 6; S 3-typed
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; S 4-back
 adb shell am start -W -n $P/com.atmaxstudios.dropin.MainActivity; sleep 3
 T "Account"; sleep 3; S 5-account; T "Light"; sleep 3; S 5b-light; T "Drive with us"; sleep 6; S 6-driver
-adb logcat -d | grep -iE "Capacitor|chromium|AndroidRuntime|FATAL|$P" | tail -300 > $O/log.txt
+adb logcat -d | grep -iE "ANR|CPU usage|TOTAL|Capacitor|chromium|AndroidRuntime|FATAL|$P" | tail -300 > $O/log.txt
 true

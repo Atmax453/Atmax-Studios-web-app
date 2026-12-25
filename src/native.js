@@ -57,8 +57,8 @@ App.addListener('appStateChange', ({ isActive }) => { away = !isActive; });
 App.addListener('backButton', () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) return void d.dispatchEvent(new Event('cancel', { cancelable: true })) || (d.open && !d._c && d.close());
   const b = document.querySelector('.over [aria-label="Back"]:not([hidden])'); if (b) return b.click();
   if (/index\.html$/.test(location.pathname) && driver()) return void location.assign('/'); if (location.hash) return void location.assign('/'); App.minimizeApp(); });
-/* clock and battery icons stay readable: light on the dark look, dark on the light look. Android 14 and older keep a dark strip */
-const strip = !ios && +(navigator.userAgent.match(/Android (\d+)/) || [])[1] < 15;
+/* clock and battery icons stay readable: light on the dark look, dark on the light look. Phones with an older web engine (before 140) keep a dark strip */
+const strip = !ios && +(navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] < 140;
 const bars = () => quiet(SystemBars.setStyle({ style: strip || !document.documentElement.classList.contains('light') ? 'DARK' : 'LIGHT' }));
 new MutationObserver(bars).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); bars();
 const SITE = 'https://atmaxstudios.com/delivery/', SCHEME = 'com.atmaxstudios.dropin://';
@@ -71,4 +71,3 @@ document.addEventListener('DOMContentLoaded', () => { setTimeout(() => quiet(Spl
 
 /* iPhone: Apple asks for "Sign in with Apple" next to Google, so version 1 uses email there */
 window.DropinNative = { platform: Capacitor.getPlatform(), ready: READY, google: READY && !ios, site: SITE, scheme: SCHEME, open: url => Browser.open({ url }), voice, notify };
-/* build 5 */
