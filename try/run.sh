@@ -31,3 +31,4 @@ adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disab
 adb logcat -d | grep -iE "ANR|CPU usage|TOTAL|Capacitor|chromium|AndroidRuntime|FATAL|$P" | tail -300 > $O/log.txt
 true
 sha256sum apk/Dropin-test.apk > $O/file.txt; true
+# old phones 1
