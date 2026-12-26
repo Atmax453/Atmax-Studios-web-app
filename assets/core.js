@@ -614,7 +614,7 @@ async function picker(add, msg) {
   }
 }
 async function browse() {
-  const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills";
+  const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills,title_sub";
   let [r, t, m, h, ra] = await Promise.all([sb.from("rows").select("*").order("position"), sb.from("titles").select(g ? C : "*").order("id"), g ? E : sb.from("my_list").select("title_id").eq("sub_id", S.sub.id), g ? E : sb.from("watch_history").select("*").eq("sub_id", S.sub.id), sb.from("ratings").select("title_id,user_id,stars")]);
   let tt = t;
   if (t.error) {
@@ -1571,7 +1571,7 @@ function searchHTML(q) {
   let h = chips;
   const has = (a) => String(a || "").toLowerCase().includes(q);
   const genres = [...new Set(S.T.flatMap((t) => String(t.genre || "").split(/[,/]/).map((x) => x.trim()).filter(Boolean)))].filter((g) => has(g));
-  const films = S.T.filter((t) => f == "genre" ? genres.some((g) => String(t.genre || "").toLowerCase().includes(g.toLowerCase())) : has(t.title) || has(t.genre) || has(t.director) || has(t.series_name) || has(t.year));
+  const films = S.T.filter((t) => f == "genre" ? genres.some((g) => String(t.genre || "").toLowerCase().includes(g.toLowerCase())) : has(t.title) || has(t.title_sub) || has(t.title + " " + t.title_sub) || has(t.genre) || has(t.director) || has(t.series_name) || has(t.year));
   const ppl = [...peopleIdx().values()].filter((e) => (e.n.toLowerCase().includes(q) || has(e.l)) && (f == "all" || f == "cast" && e.cast || f == "crew" && [...e.roles].some((r) => !isCast(r))));
   if (f == "genre" && genres.length) h += '<div class="sfg">'.concat(genres.map((g) => '<button data-g="'.concat(esc(g), '">').concat(esc(g), "</button>")).join(""), "</div>");
   if ((f == "all" || f == "films" || f == "genre") && films.length) h += rail(f == "genre" ? "Films in this genre" : "Films", films);
@@ -1642,7 +1642,7 @@ const cardNote = (t) => {
 /* film cards in rows: an upright poster that opens into a wide picture when it is pointed at or picked with a remote */
 const xcard = (t) => {
   const p = pick(t, "poster"), w = pick(t, "pc"), im = (o) => o.src ? "url('".concat(esc(o.src.replace(/'/g, "%27")), "')") : artf(t);
-  return '<div class="xc"><button class="xb" data-id="'.concat(t.id, '" aria-label="').concat(esc(t.title + ", " + cardNote(t)), '"><i class="xp" style="background-image:').concat(im(p), ";background-position:").concat(p.pos, '"></i><i class="xw" style="background-image:').concat(im(w), ";background-position:").concat(w.pos, '"></i><span class="xt">').concat(titleH(t), "</span>").concat(cdHTML(t)).concat(bar(t), '</button><div class="xi"><b>').concat(esc(t.title), '</b><span class="xm">').concat(factLine(t), '</span><span class="xs">').concat(esc(cardNote(t)), '</span><span class="xd">').concat(esc(t.description || ""), "</span></div></div>");
+  return '<div class="xc"><button class="xb" data-id="'.concat(t.id, '" aria-label="').concat(esc([t.title, t.title_sub, cardNote(t)].filter(Boolean).join(", ")), '"><i class="xp" style="background-image:').concat(im(p), ";background-position:").concat(p.pos, '"></i><i class="xw" style="background-image:').concat(im(w), ";background-position:").concat(w.pos, '"></i><span class="xt">').concat(titleH(t), "</span>").concat(cdHTML(t)).concat(bar(t), '</button><div class="xi"><b>').concat(esc(t.title), "</b>", t.title_sub ? '<span class="xsb">'.concat(esc(t.title_sub), "</span>") : "", '<span class="xm">').concat(factLine(t), '</span><span class="xs">').concat(esc(cardNote(t)), '</span><span class="xd">').concat(esc(t.description || ""), "</span></div></div>");
 };
 function xcOpen(c) {
   const rl = c.closest(".rail");
@@ -1813,7 +1813,7 @@ function draw() {
 }
 const bn = (f) => pick(f, isPhone() ? "phone" : "pc");
 /* the film's title: the uploaded title picture if there is one, otherwise the words */
-const titleH = (t) => t.title_img ? '<img class="tpic" src="'.concat(esc(dimg(t.title_img)), '" alt="').concat(esc(t.title), '" onerror="this.replaceWith(this.alt)">') : esc(t.title);
+const titleH = (t) => t.title_img ? '<img class="tpic" src="'.concat(esc(dimg(t.title_img)), '" alt="').concat(esc(t.title), '" onerror="this.replaceWith(this.alt)">') : esc(t.title) + (t.title_sub ? '<small class="tsub">'.concat(esc(t.title_sub), "</small>") : "");
 const making = (t) => !!t.in_production, soonOnly = (t) => t.status === "soon" && !making(t), outNow = (t) => t.status !== "soon" && !making(t);
 const dLong = (x) => new Date(x).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const isNew = (t) => outNow(t) && t.created_at && Date.now() - new Date(t.publish_at || t.created_at) < 60 * 864e5;
