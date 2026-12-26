@@ -34,7 +34,7 @@
   const flat = (a, f) => [].concat(...a.map(f));
   const card = (t, note) => {
     const h = "/films/" + slug(t.title) + "-" + t.id + "/", p = pic(t.poster_url), f = (t.focus || {}).poster;
-    return '<li class="fc"><a class="fp" href="' + h + '" tabindex="-1" aria-hidden="true">' + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" width="200" height="300"' + (Array.isArray(f) ? ' style="object-position:' + +f[0] + "% " + +f[1] + '%"' : "") + ">" : '<span class="ph">' + esc(String(t.title).charAt(0)) + "</span>") + '</a><div class="fb"><a class="ft" href="' + h + '">' + esc(t.title) + "</a>" + (t.title_sub ? '<span class="fsub">' + esc(t.title_sub) + "</span>" : "") + "<small>" + esc([t.year, note].filter(Boolean).join(" \u00b7 ")) + "</small>" + (soon(t) ? '<span class="fsoon">' + (t.in_production ? "In the making" : "Coming soon") + "</span>" : '<a class="btn sm" href="/?film=' + t.id + '" aria-label="Watch ' + esc(t.title) + '">\u25b6 Watch</a>') + "</div></li>";
+    return '<li class="fc"><a class="fp" href="' + h + '" tabindex="-1" aria-hidden="true">' + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" width="200" height="300"' + (Array.isArray(f) ? ' style="object-position:' + +f[0] + "% " + +f[1] + '%"' : "") + ">" : '<span class="ph">' + esc(String(t.title).charAt(0)) + "</span>") + '</a><div class="fb"><a class="ft" href="' + h + '">' + esc(t.title) + "</a>" + (t.title_sub ? '<span class="fsub">' + esc(t.title_sub) + "</span>" : "") + "<small>" + esc([t.year, note].filter(Boolean).join(" \u00b7 ")) + "</small>" + (soon(t) ? '<span class="fsoon">' + (t.in_production ? "In the making" : "Coming soon") + "</span>" : '<a class="btn sm" href="/?film=' + t.id + '" aria-label="Watch ' + esc(t.title) + '"><svg class="ypi" viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;fill:currentColor;vertical-align:-.17em;margin:0 .3em 0 -.15em"><path d="M7 4.5L20.1 12 7 19.5v-4.43L12.37 12 7 8.93z"/></svg>Watch</a>') + "</div></li>";
   };
   const face = (p, note, v) => {
     const u = pic(p.photo_url), f = p.photo_focus, w = String(p.name).trim().split(/\s+/), last = w.pop(), at = typeof f === "string" && /^[\d.]+%? [\d.]+%?$/.test(f) ? f.replace(/(\d)(?= |$)/g, "$1%") : Array.isArray(f) ? +f[0] + "% " + +f[1] + "%" : "";
@@ -122,7 +122,7 @@
       const b = ac && ac.querySelector(".btn:not(.g)"), out = F.filter((t) => !soon(t));
       if (b) {
         b.href = F.length > 1 || !out.length ? "#watch" : "/?film=" + out[0].id;
-        b.textContent = F.length > 1 || !out.length ? "See all films" : "\u25b6 Watch film";
+        b.innerHTML = F.length > 1 || !out.length ? "See all films" : '<svg class="ypi" viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;fill:currentColor;vertical-align:-.17em;margin:0 .3em 0 -.15em"><path d="M7 4.5L20.1 12 7 19.5v-4.43L12.37 12 7 8.93z"/></svg>Watch film';
         b.hidden = !F.length;
       }
     }
