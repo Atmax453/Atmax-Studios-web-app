@@ -1,0 +1,1 @@
+-- applied 26 Dec 2026 as migration house_stats_same_views: views = greatest(titles.plays, play_log count)
