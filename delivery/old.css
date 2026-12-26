@@ -1,0 +1,134 @@
+/* only for older phones, loaded before core.css */
+.leaflet-marker-icon>*+*{margin-left:0}
+.leaflet-marker-shadow>*+*{margin-left:0}
+.lvml>*+*{margin-left:0}
+.leaflet-bar a>*+*{margin-left:0}
+.leaflet-bar a>*+*{margin-left:0}
+.leaflet-control-layers-toggle>*+*{margin-left:0}
+.leaflet-control-layers-expanded .leaflet-control-layers-list>*+*{margin-left:0}
+.leaflet-control-layers label>*+*{margin-left:0}
+.cut>*+*{margin-left:0}
+.row>*{margin:calc(10px/2) 10px calc(10px/2) 0}
+.row>*:last-child{margin-right:0}
+.two>*+*{margin-left:0}
+.stack>*+*{margin-left:0}
+button>*+*{margin-left:8px}
+a.btn>*+*{margin-left:8px}
+.ic>*+*{margin-left:0}
+.ic svg>*+*{margin-left:0}
+.vi svg>*+*{margin-left:0}
+.vi>*+*{margin-left:0}
+label>*+*{margin-left:0}
+label > .hint>*+*{margin-left:0}
+.or>*+*{margin-left:12px}
+.seg>*+*{margin-left:0}
+.tabs>*+*{margin-left:0}
+.chipsrow>*{margin:calc(8px/2) 8px calc(8px/2) 0}
+.chipsrow>*:last-child{margin-right:0}
+.spin>*+*{margin-left:0}
+.plate>*+*{margin-left:10px}
+.sheet>*+*{margin-left:0}
+.panel>*+*{margin-left:0}
+.foot>*+*{margin-left:10px}
+.over>*+*{margin-left:0}
+.mapbtns>*+*{margin-left:8px}
+@media (min-width: 860px){.shell .leaflet-control-zoom>*+*{margin-left:0}}
+.pin>*+*{margin-left:0}
+.pin.van>*+*{margin-left:0}
+.pin.free>*+*{margin-left:0}
+.tv>*+*{margin-left:0}
+.tv svg>*+*{margin-left:0}
+.art svg>*+*{margin-left:0}
+.meloc>*+*{margin-left:0}
+.aim .beam>*+*{margin-left:0}
+dialog[open]>*+*{margin-left:0}
+.dh>*+*{margin-left:8px}
+dialog.pop .in>*+*{margin-left:0}
+.pop .acts>*+*{margin-left:0}
+.toasts>*+*{margin-left:0}
+.toasts>*+*{margin-top:8px}
+.toast>*+*{margin-left:12px}
+.toast small>*+*{margin-left:0}
+.chip>*+*{margin-left:8px}
+.home::before>*+*{margin-left:0}
+.home .hint>*+*{margin-left:0}
+.loc>*+*{margin-left:0}
+.empty>*+*{margin-left:0}
+.ab small>*+*{margin-left:0}
+.near>*+*{margin-left:8px}
+.found>*+*{margin-left:0}
+.links>*+*{margin-left:0}
+.hit .hint>*+*{margin-left:0}
+.hi>*+*{margin-left:0}
+.rides>*+*{margin-left:0}
+.ride>*+*{margin-left:0}
+.ride .nm_>*+*{margin-left:0}
+.ride .hint>*+*{margin-left:0}
+.facts>*+*{margin-left:18px}
+.trip>*+*{margin-left:12px}
+.nav>*+*{margin-left:0}
+.nav button>*+*{margin-left:0}
+.post>*+*{margin-left:0}
+.face>*+*{margin-left:0}
+.steps>*+*{margin-left:0}
+.drv>*+*{margin-left:10px}
+.idcard>*+*{margin-left:0}
+.codebox>*+*{margin-left:16px}
+.paybox>*+*{margin-left:0}
+.momo>*+*{margin-left:0}
+.a_>*+*{margin-left:0}
+.route>*+*{margin-left:0}
+.route p>*+*{margin-left:14px}
+.route small>*+*{margin-left:0}
+.bill>*+*{margin-left:0}
+.bill div>*+*{margin-left:12px}
+.shots>*{margin:calc(10px/2) 10px calc(10px/2) 0}
+.shots>*:last-child{margin-right:0}
+.shot img>*+*{margin-left:0}
+.full>*+*{margin-left:0}
+.turn>*+*{margin-left:14px}
+.turn b>*+*{margin-left:0}
+.prog>*+*{margin-left:0}
+.goal>*+*{margin-left:14px}
+.pack>*+*{margin-left:0}
+.offer>*+*{margin-left:0}
+.bar i>*+*{margin-left:0}
+.do>*+*{margin-left:0}
+.do > i>*+*{margin-left:0}
+.figs>*+*{margin-left:0}
+.figs b>*+*{margin-left:0}
+.waitbox>*+*{margin-left:14px}
+.askbox>*+*{margin-left:0}
+.list>*+*{margin-left:0}
+.item>*+*{margin-left:0}
+dialog.talk .db>*+*{margin-left:0}
+.chat>*+*{margin-left:0}
+.log>*+*{margin-left:0}
+.log>*+*{margin-top:3px}
+.bub .by>*+*{margin-left:0}
+.ev>*+*{margin-left:8px}
+.quick>*+*{margin-left:8px}
+.say>*+*{margin-left:8px}
+dialog.callbox[open]>*+*{margin-left:8px}
+.cbtns>*+*{margin-left:56px}
+.cb>*+*{margin-left:0}
+.doc>*+*{margin-left:14px}
+.doc b>*+*{margin-left:0}
+.doc .hint>*+*{margin-left:0}
+.dpic>*+*{margin-left:0}
+.way>*+*{margin-left:0}
+.way b>*+*{margin-left:0}
+.way .hint>*+*{margin-left:0}
+.cmp>*+*{margin-left:16px}
+.dbig>*+*{margin-left:0}
+.dbig img>*+*{margin-left:0}
+.cq>*+*{margin-left:12px}
+.face>*+*{margin-left:0}
+.face img>*+*{margin-left:0}
+.okd>*+*{margin-left:6px}
+.old .nav button>*+*{margin-left:0}
+.old .ride>*+*{margin-left:0}
+.old .offer>*+*{margin-left:0}
+.old .ride > .grid_>*+*{margin-left:0}
+.old .offer > .grid_>*+*{margin-left:0}
+.hit>*+*,.links>*>*+*,a.btn.card>*+*,.ab button>*+*{margin-left:14px}
