@@ -645,3 +645,21 @@ html.light .primary,html.light a.btn.primary{box-shadow:0 4px 12px rgba(199, 143
 details[open] summary::after{transform:translate(-4px, 2px) rotate(225deg)}}
 @media (max-width: 700px){.old dialog[open]{position:fixed;top:auto;bottom:0}}
 .old .toasts{z-index:30}
+.seemap{flex:none;min-height:44px;padding:8px 14px;font-size:15px}
+.facts{align-items:center}
+.shell.peek .sheet{transform:translateY(104%);visibility:hidden;transition:transform .3s var(--ease), visibility 0s .3s}
+.sheet{transition:height .3s var(--ease), transform .3s var(--ease)}
+.shell.peek .leaflet-bottom{bottom:212px}
+.peekbar{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:5;background:var(--paper);border-radius:22px;padding:16px;display:grid;grid-gap:12px;gap:12px;grid-template-columns:minmax(0, 1fr);box-shadow:0 8px 28px var(--lift), inset 0 1px 0 var(--edge);animation:rise_ .25s var(--ease)}
+.peekbar[hidden]{display:none}
+.peekbar p{margin:0}
+.pr_{display:grid;grid-gap:8px;gap:8px}
+.pr_ p{display:flex;grid-gap:12px;gap:12px;align-items:center;min-width:0}
+@keyframes rise_{from {
+    transform: translateY(24px);
+    opacity: 0;
+  }}
+@media (prefers-reduced-motion: reduce){.peekbar{animation:none}
+.sheet,.shell.peek .sheet{transition:none}}
+@media (min-width: 860px){.seemap{display:none}}
+@media (max-width: 359px){.trip .art{display:none}}

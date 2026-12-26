@@ -82,13 +82,38 @@ async function home() {
     else choose(k === "from" ? "to" : "from");
   };
   const ab = () => el("div", { class: "ab" }, el("button", { type: "button", onclick: () => choose("from") }, el("i", { class: "dot a" }), el("span", { class: "grow" }, el("small", {}, ride() ? "Pick me up at" : "Pick up from"), el("b", { class: "cut" + (D.from ? "" : " ph") }, D.from ? D.from.place : ride() ? "Where are you?" : "Where is the package?"))), el("button", { type: "button", onclick: () => choose("to") }, el("i", { class: "dot b" }), el("span", { class: "grow" }, el("small", {}, ride() ? "Take me to" : "Deliver to"), el("b", { class: "cut" + (D.to ? "" : " ph") }, D.to ? D.to.place : ride() ? "Where to?" : "Where is it going?"))));
+  let seen = false;
+  const peek = el("div", { class: "peekbar", role: "region", "aria-label": "Your trip on the map", hidden: true }), seeBtn = () => el("button", { class: "seemap", type: "button", onclick: () => see(true) }, ic("map"), "See map");
+  function see(on) {
+    var _a;
+    seen = on;
+    if (on && document.activeElement) document.activeElement.blur();
+    if (!peek.isConnected) sh.root.append(peek);
+    sh.root.classList.toggle("peek", on);
+    peek.hidden = !on;
+    locme.hidden = !on && D.step === 2;
+    if (on) peekDraw();
+    pin();
+    (_a = on ? peek.querySelector("button") : sh.panel.querySelector(".seemap")) == null ? void 0 : _a.focus({ preventScroll: true });
+  }
+  function peekDraw() {
+    const q = quote && !quote.error && quote[D.vehicle];
+    peek.replaceChildren(el("div", { class: "pr_" }, el("p", {}, el("i", { class: "dot a" }), el("b", { class: "cut" }, D.from.place)), el("p", {}, el("i", { class: "dot b" }), el("b", { class: "cut" }, D.to.place))), el("p", { class: "facts num" }, q ? [el("span", {}, q.km.toFixed(1) + " km"), el("span", {}, "About " + fmtT(Math.max(60, q.s))), el("b", {}, money(q.fee))] : el("span", {}, quote && quote.error ? "The route did not load. Go back to your booking to try again." : "Finding the route…")), el("button", { class: "primary big1", type: "button", onclick: () => see(false) }, "Continue booking"));
+  }
   function draw(force) {
     if (!live) return;
+    if (seen) {
+      if (D.from && D.to) {
+        const t = peek.contains(document.activeElement);
+        peekDraw();
+        if (t) peek.querySelector("button").focus({ preventScroll: true });
+      } else see(false);
+    }
     if (tab === "account" && !force && !(D.from && D.to)) return;
     if (!back.isConnected) sh.over.append(back);
     back.hidden = !(D.from && D.to);
     mode.hidden = mark.hidden = !back.hidden;
-    locme.hidden = D.step === 2 && D.from && D.to;
+    locme.hidden = !seen && D.step === 2 && D.from && D.to;
     const at = sh.panel.scrollTop;
     (D.step === 2 && D.from && D.to ? ride() ? rideDetails : details : where_)();
     sh.panel.scrollTop = at;
@@ -143,6 +168,7 @@ async function home() {
     }
   };
   const back = el("button", { class: "round", type: "button", "aria-label": "Back", hidden: true, onclick: () => {
+    if (seen) return see(false);
     if (D.step === 2) {
       D.step = 1;
       keep();
@@ -177,7 +203,7 @@ async function home() {
             draw();
             pin();
           } }, art(v), el("span", {}, el("b", { class: "nm_" }, t), el("span", { class: "hint" }, h), el("span", { class: "hint" }, closest(v) == null ? "" : closest(v) ? fmtT(closest(v)) + " away" : "None free now")), el("b", { class: "disp num" }, money(quote[v].fee))))) : el("div", { class: "rides" }, el("div", { class: "ride wait" }), el("div", { class: "ride wait" })),
-          q && el("p", { class: "facts num" }, el("span", {}, q.km.toFixed(1) + " km"), el("span", {}, "About " + fmtT(Math.max(60, q.s)) + " on the road"))
+          el("div", { class: "facts num" }, el("span", { class: "grow" }, q ? q.km.toFixed(1) + " km, about " + fmtT(Math.max(60, q.s)) : ""), seeBtn())
         ),
         el("div", { class: "foot" }, el("button", { class: "primary big1", type: "button", disabled: !q, onclick: () => {
           D.step = 2;
@@ -250,7 +276,7 @@ async function home() {
       "div",
       { class: "body stack", style: "align-content:start" },
       el("h1", {}, "Confirm your ride"),
-      el("p", { class: "trip" }, art(D.vehicle, "sm"), el("span", { class: "cut grow" }, D.from.place + " to " + D.to.place)),
+      el("p", { class: "trip" }, art(D.vehicle, "sm"), el("span", { class: "cut grow" }, D.from.place + " to " + D.to.place), seeBtn()),
       D.vehicle === "car" && el("h2", {}, "How many people?"),
       D.vehicle === "car" && el("div", { class: "chipsrow" }, ["1", "2", "3", "4"].map((n) => el("button", { type: "button", "aria-pressed": String(D.people === n), onclick: () => {
         D.people = n;
@@ -331,7 +357,7 @@ async function home() {
       "div",
       { class: "body stack", style: "align-content:start" },
       el("h1", {}, "Package details"),
-      el("p", { class: "trip" }, art(D.vehicle, "sm"), el("span", { class: "cut grow" }, D.from.place + " to " + D.to.place)),
+      el("p", { class: "trip" }, art(D.vehicle, "sm"), el("span", { class: "cut grow" }, D.from.place + " to " + D.to.place), seeBtn()),
       el("h2", {}, "Who receives it?"),
       el("div", { class: "two" }, f("name", "Name", { autocomplete: "off" }), f("phone", "Phone", { type: "tel", autocomplete: "off" })),
       f("landmark", "What will the rider see there?", { placeholder: "Blue gate, opposite the pharmacy" }),
