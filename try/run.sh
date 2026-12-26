@@ -32,3 +32,4 @@ adb logcat -d | grep -iE "ANR|CPU usage|TOTAL|Capacitor|chromium|AndroidRuntime|
 true
 sha256sum apk/Dropin-test.apk > $O/file.txt; true
 # old phones 1
+# old phones 2
