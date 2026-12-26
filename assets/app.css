@@ -702,3 +702,15 @@ body.tv #app>nav .npan button{display:block;width:100%;min-height:58px;margin:0!
 body.tv #app>nav .tabs button:focus-visible,body.tv #tmo:focus-visible{background:#fff;color:#141012}
 /* phone: room above the words so they do not cover faces */
 @media(max-width:700px){html body.fr .frm .hero[data-bp]{padding-top:11rem}}
+
+/* rounded watch buttons with the price in a red tag */
+.xi .wpill,.pyw{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:0;border-radius:999px;background:#fff;color:#141012;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.xi .wpill{margin-top:.55rem;min-height:44px;padding:.3rem .95rem;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.28);transition:transform .15s}
+.xi .wpill:hover{transform:scale(1.04)}.xi .wpill:active{transform:scale(.97)}.xi .wpill:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.xi .wpill span{display:inline}.wpill .pi,.pyw .pi{width:18px;height:18px;flex:none;margin-left:-.15rem}
+.wpr{font-style:normal;font-weight:700;background:#e30000;color:#fff;border-radius:999px;padding:.2rem .6rem;margin-right:-.45rem;font-size:.92em}
+.pyw[hidden]{display:none}@media(prefers-reduced-motion:reduce){.xi .wpill{transition:none}}
+.wpr,.wpr *{color:#fff!important}
+/* long prices: the button never gets wider than its film card. If the price does not fit beside the word, it moves to its own line */
+.xi .wpill{max-width:100%;flex-wrap:wrap;border-radius:24px;row-gap:.25rem}.wpr{white-space:nowrap}.xi .wpill .wpr{margin:0 -.2rem}.wpr i{font-style:normal}
+@media(max-width:700px){.xi .wpill{padding:.4rem .8rem}.xi .wpill .wpr{font-size:.86em;padding:.2rem .5rem}}
