@@ -700,3 +700,5 @@ body.tv #tmo{display:inline-flex;align-items:center;gap:.5rem;min-height:52px;pa
 body.tv #app>nav .npan{display:none}body.tv #app>nav.open .npan{display:flex;flex-direction:column;gap:.3rem;position:absolute;top:calc(100% + .5rem);right:0;min-width:330px;padding:.6rem;border-radius:20px;background:#1c0a0f;border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:30}
 body.tv #app>nav .npan button{display:block;width:100%;min-height:58px;margin:0!important;padding:.6rem 1.1rem!important;border:0!important;border-radius:13px!important;background:none;color:#fff;text-align:left;font:inherit;font-weight:600}body.tv #app>nav .npan button:focus{background:#fff;color:#141012;outline:0}body.tv #app>nav .tabs button:focus,body.tv #tmo:focus{outline-offset:2px}
 body.tv #app>nav .tabs button:focus-visible,body.tv #tmo:focus-visible{background:#fff;color:#141012}
+/* phone: room above the words so they do not cover faces */
+@media(max-width:700px){html body.fr .frm .hero[data-bp]{padding-top:11rem}}
