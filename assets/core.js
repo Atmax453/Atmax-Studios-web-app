@@ -1860,6 +1860,44 @@ function navPhone() {
     if (!nv.contains(e.target)) nv.classList.remove("open");
   });
 }
+/* on a TV the account buttons live in one menu under the profile name, so the bar stays on one line and the remote has less to pass */
+function navTV() {
+  const nv = document.querySelector("nav");
+  if (!nv || !TV || !S.user || nv.querySelector(".npan")) return;
+  const pan = document.createElement("div"), mo = document.createElement("button"), sw = nv.querySelector("#sw");
+  pan.className = "npan";
+  pan.id = "tvp";
+  mo.id = "tmo";
+  mo.type = "button";
+  mo.className = "btn ghost";
+  mo.innerHTML = "<span>".concat(esc(S.sub.name), '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>');
+  mo.setAttribute("aria-label", "Menu for " + S.sub.name);
+  mo.setAttribute("aria-expanded", "false");
+  mo.setAttribute("aria-controls", "tvp");
+  sw.textContent = "Change profile";
+  ["#sw", "#tohs", "#tocr", "#rgb", "#toadm", "#out"].forEach((i) => {
+    const b = nv.querySelector(i);
+    if (b) pan.appendChild(b);
+  });
+  nv.appendChild(mo);
+  nv.appendChild(pan);
+  const set = (o, back) => {
+    nv.classList.toggle("open", o);
+    mo.setAttribute("aria-expanded", o);
+    if (o) pan.querySelector("button").focus({ preventScroll: true });
+    else if (back) mo.focus({ preventScroll: true });
+    if (TVO.sync) TVO.sync();
+  };
+  nv.__shut = () => set(false, true);
+  mo.onclick = () => set(!nv.classList.contains("open"), true);
+  pan.addEventListener("click", () => set(false, true));
+  document.addEventListener("focusin", (e) => {
+    if (nv.isConnected && nv.classList.contains("open") && !pan.contains(e.target) && e.target !== mo) set(false);
+  });
+  document.addEventListener("click", (e) => {
+    if (nv.isConnected && nv.classList.contains("open") && !nv.contains(e.target)) set(false);
+  });
+}
 function draw() {
   if (PAGE === "home" && !document.documentElement.classList.contains("hi")) filmTab(true);
   document.body.classList.add("dk");
@@ -1921,6 +1959,7 @@ function draw() {
     body();
   };
   navPhone();
+  navTV();
   body();
   runDeep();
 }
@@ -3793,12 +3832,27 @@ if (TV) {
         if (top.__back && top.__back()) return;
         const c = top.querySelector("#cl,.x,#g3,#cancel,.fclose");
         c ? c.click() : top.remove();
+      } else {
+        const n = document.querySelector("nav.open");
+        if (n && n.__shut) {
+          e.preventDefault();
+          S.bk = Date.now();
+          n.__shut();
+        }
       }
       return;
     }
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
     if (!d) return;
     if (document.querySelector(".atx-ov,.pld")) return e.preventDefault();
+    /* inside the open menu, up and down stay in the menu */
+    const mn = !top && document.querySelector("nav.open .npan");
+    if (mn && mn.contains(a)) {
+      const l = [...mn.querySelectorAll("button")].filter(vis), i = l.indexOf(a) + d[1];
+      e.preventDefault();
+      if (d[0] || i < 0) return mn.parentNode.__shut && mn.parentNode.__shut();
+      return l[i] && l[i].focus({ preventScroll: true });
+    }
     if (top && top.__ctl && !top.querySelector(".donend")) {
       const sc = top.__ctl.key(d);
       e.preventDefault();
@@ -3812,6 +3866,15 @@ if (TV) {
         els[0].focus();
       }
       return;
+    }
+    /* down from the top menu goes to the banner's first button, wherever it sits */
+    if (d[1] === 1 && !top && from.closest("#app>nav")) {
+      const h = document.querySelector(".hero .b .btn"), hr = h && vis(h) && h.getBoundingClientRect();
+      if (hr && hr.top > 0 && hr.top < innerHeight * 1.2) {
+        e.preventDefault();
+        h.focus({ preventScroll: true });
+        return h.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
     }
     const r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let best = null, bs = 1e9;
@@ -3836,7 +3899,7 @@ if (TV) {
   TVO.sync = () => {
     clearTimeout(bt);
     bt = setTimeout(() => {
-      const open = document.querySelector(".mod,.player,.fov");
+      const open = document.querySelector(".mod,.player,.fov,nav.open");
       if (open && !pushed) {
         pushed = 1;
         history.pushState({ ov: 1 }, "");
@@ -3849,7 +3912,8 @@ if (TV) {
   addEventListener("popstate", () => {
     if (!pushed) return;
     pushed = 0;
-    const top = [...document.querySelectorAll(".player,.mod,.fov")].pop();
+    const top = [...document.querySelectorAll(".player,.mod,.fov")].pop(), mn = document.querySelector("nav.open");
+    if (!top && mn && mn.__shut && Date.now() - (S.bk || 0) > 600) mn.__shut();
     if (top && Date.now() - (S.bk || 0) > 600 && !(top.__back && top.__back())) {
       const c = top.querySelector("#cl,.x,#g3,#cancel,.fclose");
       c ? c.click() : top.remove();
