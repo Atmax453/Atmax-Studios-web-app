@@ -4,7 +4,7 @@ Status: ok
 LaunchState: UNKNOWN (0)
 Activity: com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
 TotalTime: 0
-WaitTime: 3
+WaitTime: 4
 Complete
 Starting: Intent { act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth?code=wrong }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
@@ -12,5 +12,5 @@ Status: ok
 LaunchState: UNKNOWN (0)
 Activity: com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
 TotalTime: 0
-WaitTime: 5
+WaitTime: 7
 Complete

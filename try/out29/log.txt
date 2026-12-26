@@ -1,178 +1,186 @@
-12-26 07:39:52.306  6708  6708 I AndroidRuntime: Using default boot image
-12-26 07:39:52.307  6708  6708 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:39:52.451  6708  6708 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:39:52.464  6708  6708 D AndroidRuntime: Shutting down VM
-12-26 07:39:55.540  1909  2147 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:39:55.727  1909  1936 I ActivityManager: Start proc 6728:com.atmaxstudios.dropin.test/u0a146 for activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
-12-26 07:39:55.940  6728  6728 W RenderThread: type=1400 audit(0.0:35): avc: denied { write } for name="property_service" dev="tmpfs" ino=6977 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.atmaxstudios.dropin.test
-12-26 07:39:56.292  6728  6728 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:39:56.294  1909  1936 I ActivityManager: Start proc 6756:com.google.android.webview:webview_service/u0a130 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
-12-26 07:39:56.315  6728  6728 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
-12-26 07:39:56.333  1909  2966 I ActivityManager: Start proc 6776:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0ai9000 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}
-12-26 07:39:56.361  6728  6728 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
-12-26 07:39:56.361  6728  6728 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
-12-26 07:39:56.607  6728  6728 D Capacitor: Starting BridgeActivity
-12-26 07:39:56.794  1909  2990 I ActivityManager: Start proc 6839:com.android.chrome/u0a135 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
-12-26 07:39:56.834  6776  6796 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:39:57.663  6728  6836 I chatty  : uid=10146(com.atmaxstudios.dropin.test) identical 2 lines
-12-26 07:39:59.777  1909  1934 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +4s226ms
-12-26 07:40:02.216  6728  6893 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
-12-26 07:40:20.537  6917  6917 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:20.539  6917  6917 I AndroidRuntime: Using default boot image
-12-26 07:40:20.539  6917  6917 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:20.711  6917  6917 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:40:21.809  6917  6917 D AndroidRuntime: Shutting down VM
-12-26 07:40:21.932  6934  6934 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:21.934  6934  6934 I AndroidRuntime: Using default boot image
-12-26 07:40:21.935  6934  6934 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:22.001  6934  6934 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:40:23.050  6934  6934 D AndroidRuntime: Shutting down VM
-12-26 07:40:27.462  6956  6956 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:27.463  6956  6956 I AndroidRuntime: Using default boot image
-12-26 07:40:27.464  6956  6956 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:27.526  6956  6956 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:40:27.614  6956  6956 D AndroidRuntime: Shutting down VM
-12-26 07:40:33.927  6972  6972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:33.929  6972  6972 I AndroidRuntime: Using default boot image
-12-26 07:40:33.930  6972  6972 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:33.992  6972  6972 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:40:34.002  6972  6972 D AndroidRuntime: Shutting down VM
-12-26 07:40:36.080  6984  6984 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:36.082  6984  6984 I AndroidRuntime: Using default boot image
-12-26 07:40:36.082  6984  6984 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:36.147  6984  6984 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:40:36.155  6984  6984 D AndroidRuntime: Shutting down VM
-12-26 07:40:39.420  1909  2004 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:40:42.531  7008  7008 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:42.533  7008  7008 I AndroidRuntime: Using default boot image
-12-26 07:40:42.533  7008  7008 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:42.599  7008  7008 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:40:43.633  7008  7008 D AndroidRuntime: Shutting down VM
-12-26 07:40:47.000  7027  7027 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:47.002  7027  7027 I AndroidRuntime: Using default boot image
-12-26 07:40:47.002  7027  7027 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:47.068  7027  7027 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:40:48.101  7027  7027 D AndroidRuntime: Shutting down VM
-12-26 07:40:51.466  7047  7047 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:51.468  7047  7047 I AndroidRuntime: Using default boot image
-12-26 07:40:51.469  7047  7047 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:51.529  7047  7047 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:40:52.560  7047  7047 D AndroidRuntime: Shutting down VM
-12-26 07:40:58.974  7068  7068 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:40:58.977  7068  7068 I AndroidRuntime: Using default boot image
-12-26 07:40:58.977  7068  7068 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:40:59.045  7068  7068 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:41:00.092  7068  7068 D AndroidRuntime: Shutting down VM
-12-26 07:41:12.473  1909  2797 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=com.atmaxstudios.dropin://auth?error=access_denied flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:41:17.737  1909  1980 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth?code=wrong flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:41:23.004  1909  3101 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=0: from pid 7128
-12-26 07:41:23.007  1909  3101 I ActivityManager: Killing 6728:com.atmaxstudios.dropin.test/u0a146 (adj 0): stop com.atmaxstudios.dropin.test
-12-26 07:41:23.022  1909  3101 W ActivityTaskManager: Force removing ActivityRecord{3ff565 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t6 f}: app died, no saved state
-12-26 07:41:23.028  6776  6776 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
-12-26 07:41:23.047  1909  3101 I ActivityManager: Killing 6776:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i0 (adj 0): isolated not needed
-12-26 07:41:23.314  1909  2959 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=0: clear data
-12-26 07:41:23.403  1909  1935 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=-1: clearApplicationUserData
-12-26 07:41:23.404  1909  2959 I ConditionProviders: Disallowing condition provider com.atmaxstudios.dropin.test
-12-26 07:41:23.500  2055  2055 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.atmaxstudios.dropin.test]
-12-26 07:41:24.086  2869  7184 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.atmaxstudios.dropin.test flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
-12-26 07:41:24.096  2869  7184 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.atmaxstudios.dropin.test flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
-12-26 07:41:24.285  7200  7200 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:41:24.295  7200  7200 I AndroidRuntime: Using default boot image
-12-26 07:41:24.295  7200  7200 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:41:24.373  7200  7200 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:41:24.377  7200  7200 D AndroidRuntime: Shutting down VM
-12-26 07:41:24.387  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: false
-12-26 07:41:24.389  1909  2010 I WifiScanRequestProxy: Scanning is disabled
-12-26 07:41:24.419  7200  7239 I AndroidRuntime: NOTE: attach of thread 'Binder:7200_2' failed
-12-26 07:41:24.651  7244  7244 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:41:24.653  7244  7244 I AndroidRuntime: Using default boot image
-12-26 07:41:24.653  7244  7244 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:41:24.721  2210  2337 I Icing   : doRemovePackageData com.atmaxstudios.dropin.test
-12-26 07:41:25.148  7244  7244 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:41:25.244  7244  7244 D AndroidRuntime: Shutting down VM
-12-26 07:41:25.487  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: true
-12-26 07:41:25.488  1909  2010 I WifiScanRequestProxy: Scanning is enabled
-12-26 07:41:25.488  1909  2010 I WifiScanRequestProxy: Scanning for hidden networks is disabled
-12-26 07:41:30.300  1909  3104 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:41:30.357  1909  1936 I ActivityManager: Start proc 7366:com.atmaxstudios.dropin.test/u0a146 for activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
-12-26 07:41:30.570  7366  7366 W RenderThread: type=1400 audit(0.0:69): avc: denied { write } for name="property_service" dev="tmpfs" ino=6977 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.atmaxstudios.dropin.test
-12-26 07:41:30.870  7366  7366 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:41:30.894  7366  7366 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
-12-26 07:41:30.902  7366  7366 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
-12-26 07:41:30.902  7366  7366 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
-12-26 07:41:30.908  1909  1936 I ActivityManager: Start proc 7401:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i1 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}
-12-26 07:41:31.026  7366  7366 D Capacitor: Starting BridgeActivity
-12-26 07:41:31.157  7401  7432 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:41:31.922  7366  7445 I chatty  : uid=10146(com.atmaxstudios.dropin.test) identical 4 lines
-12-26 07:41:33.780  7366  7445 I chatty  : uid=10146(com.atmaxstudios.dropin.test) identical 2 lines
-12-26 07:41:34.023  1909  1934 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s721ms
-12-26 07:41:36.700  7366  7472 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
-12-26 07:41:46.338  7497  7497 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:41:46.341  7497  7497 I AndroidRuntime: Using default boot image
-12-26 07:41:46.341  7497  7497 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:41:46.433  7497  7497 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:41:46.439  7497  7497 D AndroidRuntime: Shutting down VM
-12-26 07:41:46.442  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: false
-12-26 07:41:46.443  1909  2010 I WifiScanRequestProxy: Scanning is disabled
-12-26 07:41:46.568  7511  7511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:41:46.570  7511  7511 I AndroidRuntime: Using default boot image
-12-26 07:41:46.570  7511  7511 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:41:46.631  7511  7511 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:41:46.640  7511  7511 D AndroidRuntime: Shutting down VM
-12-26 07:41:46.747  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: true
-12-26 07:41:46.747  1909  2010 I WifiScanRequestProxy: Scanning is enabled
-12-26 07:41:46.747  1909  2010 I WifiScanRequestProxy: Scanning for hidden networks is enabled
-12-26 07:41:47.608  2210  2221 I gle.android.gm: Background concurrent copying GC freed 30898(1691KB) AllocSpace objects, 4(208KB) LOS objects, 35% free, 10MB/16MB, paused 1.273ms total 145.453ms
-12-26 07:42:11.943  1909  3103 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=0: from pid 7596
-12-26 07:42:11.945  1909  3103 I ActivityManager: Killing 7366:com.atmaxstudios.dropin.test/u0a146 (adj 0): stop com.atmaxstudios.dropin.test
-12-26 07:42:11.967  1909  1998 W InputDispatcher: channel 'f0f7e70 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
-12-26 07:42:11.968  1909  1998 E InputDispatcher: channel 'f0f7e70 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
-12-26 07:42:11.972  1909  3103 W ActivityTaskManager: Force removing ActivityRecord{e42bc7c u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7 f}: app died, no saved state
-12-26 07:42:11.986  1909  2797 E InputDispatcher: Window handle Window{f0f7e70 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} has no registered input channel
-12-26 07:42:11.990  1909  3103 W InputDispatcher: Attempted to unregister already unregistered input channel 'f0f7e70 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity (server)'
-12-26 07:42:12.016  1909  3103 I ActivityManager: Killing 7401:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i1 (adj 0): isolated not needed
-12-26 07:42:12.130  1909  1920 I system_server: Background young concurrent copying GC freed 81069(3654KB) AllocSpace objects, 25(1092KB) LOS objects, 25% free, 12MB/17MB, paused 5.316ms total 91.437ms
-12-26 07:42:12.494  7602  7602 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:42:12.505  7602  7602 I AndroidRuntime: Using default boot image
-12-26 07:42:12.505  7602  7602 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:42:12.829  7602  7602 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:42:12.856  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: false
-12-26 07:42:12.859  1909  2010 I WifiScanRequestProxy: Scanning is disabled
-12-26 07:42:12.863  7602  7602 D AndroidRuntime: Shutting down VM
-12-26 07:42:13.019  3569  3582 I earchbox:searc: Background young concurrent copying GC freed 20281(1042KB) AllocSpace objects, 0(0B) LOS objects, 10% free, 8772KB/9811KB, paused 614us total 120.245ms
-12-26 07:42:13.202  7618  7618 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:42:13.207  7618  7618 I AndroidRuntime: Using default boot image
-12-26 07:42:13.207  7618  7618 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:42:13.219  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: true
-12-26 07:42:13.233  1909  2010 I WifiScanRequestProxy: Scanning is enabled
-12-26 07:42:13.233  1909  2010 I WifiScanRequestProxy: Scanning for hidden networks is disabled
-12-26 07:42:13.355  7618  7618 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:42:13.378  7618  7618 D AndroidRuntime: Shutting down VM
-12-26 07:42:18.561  1909  2797 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:42:18.648  1909  1936 I ActivityManager: Start proc 7675:com.atmaxstudios.dropin.test/u0a146 for activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
-12-26 07:42:18.750  7675  7675 W RenderThread: type=1400 audit(0.0:86): avc: denied { write } for name="property_service" dev="tmpfs" ino=6977 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.atmaxstudios.dropin.test
-12-26 07:42:18.911  7675  7675 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:42:18.921  7675  7675 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
-12-26 07:42:19.047  1909  1936 I ActivityManager: Start proc 7710:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i2 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}
-12-26 07:42:19.174  7675  7675 D Capacitor: Starting BridgeActivity
-12-26 07:42:19.316  7710  7734 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:42:19.770  7675  7745 I chatty  : uid=10146(com.atmaxstudios.dropin.test) Chrome_InProcGp identical 4 lines
-12-26 07:42:21.915  7675  7745 I chatty  : uid=10146(com.atmaxstudios.dropin.test) Chrome_InProcGp identical 2 lines
-12-26 07:42:22.106  1909  1934 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s537ms
-12-26 07:42:25.056  7675  7767 D ProfileInstaller: Skipping profile installation for com.atmaxstudios.dropin.test
-12-26 07:42:34.426  7792  7792 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:42:34.435  7792  7792 I AndroidRuntime: Using default boot image
-12-26 07:42:34.435  7792  7792 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:42:34.504  7792  7792 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:42:34.508  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: false
-12-26 07:42:34.509  1909  2010 I WifiScanRequestProxy: Scanning is disabled
-12-26 07:42:34.509  7792  7792 D AndroidRuntime: Shutting down VM
-12-26 07:42:34.607  7805  7805 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:42:34.609  7805  7805 I AndroidRuntime: Using default boot image
-12-26 07:42:34.609  7805  7805 I AndroidRuntime: Leaving lock profiling enabled
-12-26 07:42:34.673  7805  7805 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:42:34.712  7805  7805 D AndroidRuntime: Shutting down VM
-12-26 07:42:34.742  1909  2010 D WifiScanRequestProxy: Sending scan available broadcast: true
-12-26 07:42:34.743  1909  2010 I WifiScanRequestProxy: Scanning is enabled
-12-26 07:42:34.743  1909  2010 I WifiScanRequestProxy: Scanning for hidden networks is enabled
-12-26 07:42:34.798  2395  2406 I m.android.phon: Background young concurrent copying GC freed 8797(1250KB) AllocSpace objects, 0(0B) LOS objects, 29% free, 2517KB/3565KB, paused 8.862ms total 15.147ms
+12-26 08:07:18.993  6420  6420 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:07:18.999  6420  6420 I AndroidRuntime: Using default boot image
+12-26 08:07:18.999  6420  6420 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:07:19.144  6420  6420 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:07:19.153  6420  6420 D AndroidRuntime: Shutting down VM
+12-26 08:07:22.206  1913  2170 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:07:22.268  1913  1942 I ActivityManager: Start proc 6440:com.atmaxstudios.dropin.test/u0a146 for activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
+12-26 08:07:22.420  6440  6440 W RenderThread: type=1400 audit(0.0:33): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.atmaxstudios.dropin.test
+12-26 08:07:22.712  6440  6440 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:07:22.735  6440  6440 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 08:07:22.747  1913  3703 I ActivityManager: Start proc 6472:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0ai9000 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}
+12-26 08:07:22.769  6440  6440 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
+12-26 08:07:22.769  6440  6440 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
+12-26 08:07:22.902  6440  6440 D Capacitor: Starting BridgeActivity
+12-26 08:07:23.004  6472  6490 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:07:23.007  1913  1942 I ActivityManager: Start proc 6526:com.android.chrome/u0a136 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-26 08:07:24.316  6440  6523 I chatty  : uid=10146(com.atmaxstudios.dropin.test) identical 2 lines
+12-26 08:07:24.747  1913  1940 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +2s431ms
+12-26 08:07:25.042  6507  6544 I gle.android.tt: Background concurrent copying GC freed 20309(1857KB) AllocSpace objects, 5(128KB) LOS objects, 49% free, 1605KB/3210KB, paused 443us total 109.856ms
+12-26 08:07:28.631  6440  6589 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-26 08:07:45.716  6605  6605 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:07:45.718  6605  6605 I AndroidRuntime: Using default boot image
+12-26 08:07:45.718  6605  6605 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:07:45.779  6605  6605 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:07:46.861  6605  6605 D AndroidRuntime: Shutting down VM
+12-26 08:07:46.943  6623  6623 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:07:46.945  6623  6623 I AndroidRuntime: Using default boot image
+12-26 08:07:46.945  6623  6623 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:07:46.986  6623  6623 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:07:48.021  6623  6623 D AndroidRuntime: Shutting down VM
+12-26 08:07:48.169  6639  6639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:07:48.170  6639  6639 I AndroidRuntime: Using default boot image
+12-26 08:07:48.170  6639  6639 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:07:48.213  6639  6639 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:07:48.223  6639  6639 D AndroidRuntime: Shutting down VM
+12-26 08:07:48.230  6472  6490 I chromium: [INFO:audio_latency.cc(136)] audioHardwareBufferSize = 2116
+12-26 08:07:50.076  2517  2517 I AndroidIME: LatinIme.onActivate() : EditorInfo = Package = com.atmaxstudios.dropin.test : Type = Text : Learning = Enable : Suggestion = Hide : AutoCorrection = Enable : Microphone = Show : NoPersonalizedLearning = Disable
+12-26 08:07:50.424  2517  2517 I Conv2QueryExtension: Conv2Query not enabled due to current app [com.atmaxstudios.dropin.test] not in whitelist
+12-26 08:07:51.903  2517  2530 I putmethod.lati: NativeAlloc concurrent copying GC freed 122746(5397KB) AllocSpace objects, 5(232KB) LOS objects, 46% free, 6982KB/12MB, paused 423us total 292.156ms
+12-26 08:07:53.189  1913  1924 I system_server: Background young concurrent copying GC freed 77476(3792KB) AllocSpace objects, 31(1208KB) LOS objects, 23% free, 15MB/20MB, paused 15.783ms total 190.917ms
+12-26 08:07:53.214  6671  6671 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:07:53.216  6671  6671 I AndroidRuntime: Using default boot image
+12-26 08:07:53.216  6671  6671 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:07:53.259  6671  6671 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:07:53.749  6671  6671 D AndroidRuntime: Shutting down VM
+12-26 08:08:00.220  6700  6700 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:00.222  6700  6700 I AndroidRuntime: Using default boot image
+12-26 08:08:00.222  6700  6700 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:00.270  6700  6700 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:08:00.349  6700  6700 D AndroidRuntime: Shutting down VM
+12-26 08:08:02.614  6712  6712 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:02.616  6712  6712 I AndroidRuntime: Using default boot image
+12-26 08:08:02.616  6712  6712 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:02.660  6712  6712 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:08:02.668  6712  6712 D AndroidRuntime: Shutting down VM
+12-26 08:08:05.649  2517  2530 I putmethod.lati: Background young concurrent copying GC freed 26503(1268KB) AllocSpace objects, 4(208KB) LOS objects, 0% free, 12MB/12MB, paused 1.192ms total 155.652ms
+12-26 08:08:06.242  1913  4989 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:08:09.306  6742  6742 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:09.308  6742  6742 I AndroidRuntime: Using default boot image
+12-26 08:08:09.308  6742  6742 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:09.351  6742  6742 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:08:10.377  6742  6742 D AndroidRuntime: Shutting down VM
+12-26 08:08:13.985  6789  6789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:13.986  6789  6789 I AndroidRuntime: Using default boot image
+12-26 08:08:13.986  6789  6789 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:14.030  6789  6789 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:08:15.053  6789  6789 D AndroidRuntime: Shutting down VM
+12-26 08:08:18.635  6809  6809 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:18.640  6809  6809 I AndroidRuntime: Using default boot image
+12-26 08:08:18.640  6809  6809 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:18.743  6809  6809 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:08:19.766  6809  6809 D AndroidRuntime: Shutting down VM
+12-26 08:08:26.357  6831  6831 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:26.359  6831  6831 I AndroidRuntime: Using default boot image
+12-26 08:08:26.359  6831  6831 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:26.404  6831  6831 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:08:27.437  6831  6831 D AndroidRuntime: Shutting down VM
+12-26 08:08:39.962  1913  1929 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=com.atmaxstudios.dropin://auth?error=access_denied flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:08:45.403  1913  1929 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth?code=wrong flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:08:50.884  1913  1929 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=0: from pid 6884
+12-26 08:08:50.885  1913  1929 I ActivityManager: Killing 6440:com.atmaxstudios.dropin.test/u0a146 (adj 0): stop com.atmaxstudios.dropin.test
+12-26 08:08:50.896  1913  1929 W ActivityTaskManager: Force removing ActivityRecord{cb5e707 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t6 f}: app died, no saved state
+12-26 08:08:50.901  6472  6472 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 08:08:50.910  1913  1929 I ActivityManager: Killing 6472:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i0 (adj 0): isolated not needed
+12-26 08:08:51.223  1913  4989 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=0: clear data
+12-26 08:08:51.227  1913  1941 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=-1: clearApplicationUserData
+12-26 08:08:51.229  1913  4989 I ConditionProviders: Disallowing condition provider com.atmaxstudios.dropin.test
+12-26 08:08:51.305  1913  1924 I system_server: Background concurrent copying GC freed 125375(5613KB) AllocSpace objects, 17(4140KB) LOS objects, 33% free, 11MB/17MB, paused 1.001ms total 384.462ms
+12-26 08:08:51.308  2060  2060 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.atmaxstudios.dropin.test]
+12-26 08:08:51.737  3250  6943 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.atmaxstudios.dropin.test flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-26 08:08:51.742  3250  6943 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.atmaxstudios.dropin.test flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-26 08:08:51.814  6942  6942 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:51.816  6942  6942 I AndroidRuntime: Using default boot image
+12-26 08:08:51.817  6942  6942 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:51.968  6942  6942 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:08:51.986  6942  6942 D AndroidRuntime: Shutting down VM
+12-26 08:08:51.990  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: false
+12-26 08:08:51.990  1913  2020 I WifiScanRequestProxy: Scanning is disabled
+12-26 08:08:52.012  2316  3763 I Icing   : doRemovePackageData com.atmaxstudios.dropin.test
+12-26 08:08:52.403  7006  7006 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:08:52.408  7006  7006 I AndroidRuntime: Using default boot image
+12-26 08:08:52.408  7006  7006 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:08:52.423  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: true
+12-26 08:08:52.434  1913  2020 I WifiScanRequestProxy: Scanning is enabled
+12-26 08:08:52.434  1913  2020 I WifiScanRequestProxy: Scanning for hidden networks is disabled
+12-26 08:08:52.626  7006  7006 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:08:52.643  7006  7006 D AndroidRuntime: Shutting down VM
+12-26 08:08:52.827  2060  2071 I .gms.persisten: Background young concurrent copying GC freed 59584(3308KB) AllocSpace objects, 14(440KB) LOS objects, 15% free, 13MB/16MB, paused 2.365ms total 295.763ms
+12-26 08:08:57.752  1913  2814 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:08:57.774  1913  1942 I ActivityManager: Start proc 7135:com.atmaxstudios.dropin.test/u0a146 for activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
+12-26 08:08:57.870  7135  7135 W RenderThread: type=1400 audit(0.0:71): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.atmaxstudios.dropin.test
+12-26 08:08:58.007  7135  7135 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:08:58.151  7135  7135 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 08:08:58.161  7135  7135 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
+12-26 08:08:58.161  7135  7135 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crashpad: No such file or directory (2)
+12-26 08:08:58.168  1913  1942 I ActivityManager: Start proc 7167:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i1 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}
+12-26 08:08:58.256  7135  7135 D Capacitor: Starting BridgeActivity
+12-26 08:08:58.354  7167  7184 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:08:58.634  7135  7205 I chatty  : uid=10146(com.atmaxstudios.dropin.test) identical 2 lines
+12-26 08:09:00.938  7135  7205 I chatty  : uid=10146(com.atmaxstudios.dropin.test) identical 2 lines
+12-26 08:09:01.578  1913  1940 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s703ms
+12-26 08:09:03.728  7135  7246 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-26 08:09:13.705  7260  7260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:09:13.706  7260  7260 I AndroidRuntime: Using default boot image
+12-26 08:09:13.706  7260  7260 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:09:13.748  7260  7260 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:09:13.751  7260  7260 D AndroidRuntime: Shutting down VM
+12-26 08:09:13.751  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: false
+12-26 08:09:13.752  1913  2020 I WifiScanRequestProxy: Scanning is disabled
+12-26 08:09:13.841  7274  7274 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:09:13.842  7274  7274 I AndroidRuntime: Using default boot image
+12-26 08:09:13.842  7274  7274 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:09:13.883  7274  7274 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:09:13.887  7274  7274 D AndroidRuntime: Shutting down VM
+12-26 08:09:13.991  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: true
+12-26 08:09:13.991  1913  2020 I WifiScanRequestProxy: Scanning is enabled
+12-26 08:09:13.991  1913  2020 I WifiScanRequestProxy: Scanning for hidden networks is enabled
+12-26 08:09:39.375  1913  2195 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10146 user=0: from pid 7457
+12-26 08:09:39.375  1913  2195 I ActivityManager: Killing 7135:com.atmaxstudios.dropin.test/u0a146 (adj 0): stop com.atmaxstudios.dropin.test
+12-26 08:09:39.381  1913  2195 W ActivityTaskManager: Force removing ActivityRecord{357421e u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7 f}: app died, no saved state
+12-26 08:09:39.382  7167  7167 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 08:09:39.387  1913  2195 I ActivityManager: Killing 7167:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i1 (adj 0): isolated not needed
+12-26 08:09:39.733  7464  7464 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:09:39.739  7464  7464 I AndroidRuntime: Using default boot image
+12-26 08:09:39.739  7464  7464 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:09:39.930  7464  7464 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:09:39.944  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: false
+12-26 08:09:39.944  1913  2020 I WifiScanRequestProxy: Scanning is disabled
+12-26 08:09:39.980  7464  7464 D AndroidRuntime: Shutting down VM
+12-26 08:09:40.145  2946  2970 I earchbox:searc: Background young concurrent copying GC freed 20672(1056KB) AllocSpace objects, 0(0B) LOS objects, 10% free, 8531KB/9568KB, paused 67.544ms total 190.661ms
+12-26 08:09:40.250  7483  7483 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:09:40.253  7483  7483 I AndroidRuntime: Using default boot image
+12-26 08:09:40.253  7483  7483 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:09:40.294  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: true
+12-26 08:09:40.298  1913  2020 I WifiScanRequestProxy: Scanning is enabled
+12-26 08:09:40.298  1913  2020 I WifiScanRequestProxy: Scanning for hidden networks is disabled
+12-26 08:09:40.387  7483  7483 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:09:40.393  7483  7483 D AndroidRuntime: Shutting down VM
+12-26 08:09:40.521  2060  2071 I .gms.persisten: Background concurrent copying GC freed 100466(5009KB) AllocSpace objects, 48(1812KB) LOS objects, 40% free, 9046KB/14MB, paused 2.014ms total 325.909ms
+12-26 08:09:45.445  1913  3342 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:09:45.463  1913  1942 I ActivityManager: Start proc 7534:com.atmaxstudios.dropin.test/u0a146 for activity {com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity}
+12-26 08:09:45.580  7534  7534 W RenderThread: type=1400 audit(0.0:88): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.atmaxstudios.dropin.test
+12-26 08:09:45.755  7534  7534 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:09:45.794  7534  7534 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 08:09:45.806  1913  1942 I ActivityManager: Start proc 7563:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i2 for  {com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}
+12-26 08:09:45.907  7534  7534 D Capacitor: Starting BridgeActivity
+12-26 08:09:45.995  7563  7587 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:09:46.306  7534  7605 I chatty  : uid=10146(com.atmaxstudios.dropin.test) Chrome_InProcGp identical 4 lines
+12-26 08:09:48.585  7534  7605 I chatty  : uid=10146(com.atmaxstudios.dropin.test) Chrome_InProcGp identical 2 lines
+12-26 08:09:48.751  1913  1940 I ActivityTaskManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s244ms
+12-26 08:09:51.172  7534  7635 D ProfileInstaller: Skipping profile installation for com.atmaxstudios.dropin.test
+12-26 08:10:00.951  7648  7648 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:10:00.953  7648  7648 I AndroidRuntime: Using default boot image
+12-26 08:10:00.953  7648  7648 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:10:00.995  7648  7648 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:10:00.996  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: false
+12-26 08:10:00.997  1913  2020 I WifiScanRequestProxy: Scanning is disabled
+12-26 08:10:00.997  7648  7648 D AndroidRuntime: Shutting down VM
+12-26 08:10:01.073  7662  7662 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:10:01.075  7662  7662 I AndroidRuntime: Using default boot image
+12-26 08:10:01.075  7662  7662 I AndroidRuntime: Leaving lock profiling enabled
+12-26 08:10:01.116  7662  7662 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:10:01.124  7662  7662 D AndroidRuntime: Shutting down VM
+12-26 08:10:01.192  1913  2020 D WifiScanRequestProxy: Sending scan available broadcast: true
+12-26 08:10:01.193  1913  2020 I WifiScanRequestProxy: Scanning is enabled
+12-26 08:10:01.193  1913  2020 I WifiScanRequestProxy: Scanning for hidden networks is enabled
