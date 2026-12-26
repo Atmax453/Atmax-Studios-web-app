@@ -55,7 +55,7 @@
     '.atx-ov.atx-embed{position:absolute;z-index:0;border-radius:inherit;cursor:inherit}' +
     '.atx-embed .atx-skip{display:none}' +
     '.atx-skip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));' +
-    'font:500 14px/1 "Albert Sans",system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.28);' +
+    'font:500 14px/1 "Albert Sans",system-ui,sans-serif;letter-spacing:.04em;color:#fff!important;background:rgba(0,0,0,.28);' +
     'border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:11px 18px;cursor:pointer;opacity:0;' +
     'transition:opacity .4s,background .2s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
     '.atx-skip.on{opacity:1}.atx-skip:hover,.atx-skip:focus-visible{background:rgba(255,255,255,.2);outline:none}';
