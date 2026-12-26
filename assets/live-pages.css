@@ -10,3 +10,5 @@
 .lmore{display:block;margin:.9rem auto 0;min-height:48px;padding:.6rem 2rem;border:0;border-radius:99px;background:#fff;color:#141012;font:inherit;font-weight:700;cursor:pointer}.lmore[hidden],.acts .btn[hidden]{display:none}
 #watch{scroll-margin-top:7rem}@media(max-width:640px){.ltools input{flex:1 1 100%}}
 .hsub{margin:-.1rem 0 .7rem!important;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;line-height:1.3}
+/* a logo is shown whole, never cropped */
+.hero.bh>img.av:not(.bb){aspect-ratio:1;height:auto;object-fit:contain;background:#fff}

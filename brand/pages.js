@@ -3,7 +3,7 @@
    - counts and words that fit 1 film or 100
    Safe to run many times. Run: node brand/pages.js */
 const fs = require("fs"), path = require("path");
-const V = "1", short = (r) => r.replace(/\s*\([^)]*\)\s*$/, ""), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const V = "2", short = (r) => r.replace(/\s*\([^)]*\)\s*$/, ""), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 /* join list items that point at the same page; the last <small> of the first one gets all the roles */
 function merge(html, re, key, note) {
   return html.replace(re, (all, open, items, close) => {
