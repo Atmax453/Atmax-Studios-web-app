@@ -6,7 +6,7 @@ MENU = [("/films/", "Films"), ("/films/top-rated/", "Top rated"), ("/people/", "
 SUB = [("/filmmakers/", "Overview"), ("/filmmakers/roles/", "Open Roles"), ("/filmmakers/fund/", "Fund a film"), ("/filmmakers/raise/", "Raise money")]
 FOOT = MENU + [("/filmmakers/roles/", "Open Roles"), ("/filmmakers/fund/", "Fund a film"), ("/book/", "Book a shoot"), ("/about.html", "About"), ("/privacy.html", "Privacy"), ("/terms.html", "Terms")]
 HOUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>'
-CSS = '<link rel="stylesheet" href="/assets/frame.css?v=1">'
+CSS = '<link rel="stylesheet" href="/assets/frame.css?v=2">'
 row = lambda L, cur=None: "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in L)
 def head(at):
     c = at.startswith("/filmmakers/")

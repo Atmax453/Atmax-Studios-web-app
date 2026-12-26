@@ -81,7 +81,7 @@ window.filmTab = (on) => {
   });
 };
 const studioMark = () => {
-  const d = S.set, nm = d.nostudio ? "" : esc(d.studio || "by ATMAX STUDIOS"), lg = d.logo ? '<img class="sm-img" src="'.concat(esc(dimg(d.logo)), '" alt="').concat(esc(d.brand || "YAABA"), '" onerror="this.style.display=\'none\'">') : "";
+  const d = S.set, nm = d.nostudio ? "" : esc(d.studio || "powered by ATMAX STUDIOS"), lg = d.logo ? '<img class="sm-img" src="'.concat(esc(dimg(d.logo)), '" alt="').concat(esc(d.brand || "YAABA"), '" onerror="this.style.display=\'none\'">') : "";
   return lg + (nm ? '<div class="sm-t">'.concat(nm, "</div>") : "");
 };
 const homeMark = () => {
@@ -1212,7 +1212,7 @@ function houseSheet(id) {
   d.style.zIndex = 1e5;
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-modal", "true");
-  d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: h.logo_url, name: h.name, sq: true, sub: "Production house", chips: [fl.length + " film" + (fl.length == 1 ? "" : "s")] })).concat(h.about ? '<p style="margin:.6rem 0 0;font-size:.88rem;line-height:1.5;opacity:.85;text-align:left;white-space:pre-wrap">'.concat(esc(h.about), "</p>") : "").concat(l.length ? '<p style="margin:.5rem 0 0;font-size:.82rem">'.concat(l.map((u) => '<a href="'.concat(esc(u), '" target="_blank" rel="noopener nofollow" style="color:var(--acc,#e50914);margin:0 .4rem">').concat(esc(hostOf(u)), "</a>")).join(""), "</p>") : "", '\n <h4 style="margin:1rem 0 .4rem">').concat(fl.length, " film").concat(fl.length == 1 ? "" : "s", "</h4>").concat(fl.map((t) => {
+  d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: h.logo_url, name: h.name, sq: true, sub: "Production house", chips: [fl.length + " film" + (fl.length == 1 ? "" : "s")] })).concat(h.about ? '<p style="margin:.6rem 0 0;font-size:.88rem;line-height:1.5;opacity:.85;text-align:left;white-space:pre-wrap">'.concat(esc(h.about), "</p>") : "").concat(l.length ? '<p style="margin:.5rem 0 0;font-size:.82rem">'.concat(l.map((u) => '<a href="'.concat(esc(u), '" target="_blank" rel="noopener nofollow" style="color:var(--acc,#c8101e);margin:0 .4rem">').concat(esc(hostOf(u)), "</a>")).join(""), "</p>") : "", '\n <h4 style="margin:1rem 0 .4rem">').concat(fl.length, " film").concat(fl.length == 1 ? "" : "s", "</h4>").concat(fl.map((t) => {
     const po = pick(t, "poster").src;
     return '<div class="pfm"><button class="pfo" data-f="'.concat(t.id, '"><i style="').concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(t.title), "</b><small>").concat(esc([t.year, t.genre].filter(Boolean).join(" \xB7 ")), "</small></span></button></div>");
   }).join("") || '<p class="empty">No films yet.</p>', '<div class="acts" style="justify-content:center">').concat(fl.length ? '<button class="btn ghost" id="hshare">Share</button>' : "").concat(S.user && !S.isAdmin && !S.mh ? '<button class="btn" id="hclaim">This is our production house \u2013 claim it</button>' : "", '<button class="btn ghost" id="hsx">Close</button></div><div class="ok" id="hcm" role="status"></div></div></div>');
@@ -1350,7 +1350,7 @@ const hostOf = (u) => {
 const bioHTML = (e) => {
   const p = e.id && window.PPL && window.PPL[e.id] || {};
   const b = p.bio, l = linksOf(p);
-  return (b ? '<p style="margin:.6rem 0 0;font-size:.88rem;line-height:1.5;opacity:.85;text-align:left;white-space:pre-wrap">'.concat(esc(b), "</p>") : "") + (l.length ? '<p style="margin:.5rem 0 0;font-size:.82rem">'.concat(l.map((u) => '<a href="'.concat(esc(u), '" target="_blank" rel="noopener nofollow" style="color:var(--acc,#e50914);margin:0 .4rem">').concat(esc(hostOf(u)), "</a>")).join(""), "</p>") : "");
+  return (b ? '<p style="margin:.6rem 0 0;font-size:.88rem;line-height:1.5;opacity:.85;text-align:left;white-space:pre-wrap">'.concat(esc(b), "</p>") : "") + (l.length ? '<p style="margin:.5rem 0 0;font-size:.82rem">'.concat(l.map((u) => '<a href="'.concat(esc(u), '" target="_blank" rel="noopener nofollow" style="color:var(--acc,#c8101e);margin:0 .4rem">').concat(esc(hostOf(u)), "</a>")).join(""), "</p>") : "");
 };
 const claimBtn = (e) => S.user && !S.isAdmin && !S.me && e.id && !(window.PPL[e.id] && window.PPL[e.id].taken) ? '<button class="btn" id="pclaim">This is me \u2013 claim profile</button>' : "";
 async function claimProfile(e, d) {
@@ -2165,7 +2165,7 @@ function frSync() {
   b.classList.toggle("frlow", on && (isPhone() || typeof TV !== "undefined" && TV || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2));
   let e = document.getElementById("frbg");
   if (on) {
-    b.style.setProperty("--fr", /^#[0-9a-f]{6}$/i.test(S.set.ac2 || "") ? S.set.ac2 : /^#[0-9a-f]{6}$/i.test(S.set.accent || "") ? S.set.accent : "#c0182f");
+    b.style.setProperty("--fr", /^#[0-9a-f]{6}$/i.test(S.set.ac2 || "") ? S.set.ac2 : /^#[0-9a-f]{6}$/i.test(S.set.accent || "") ? S.set.accent : "#c8101e");
     if (!e) {
       e = document.createElement("div");
       e.id = "frbg";

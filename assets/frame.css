@@ -1,6 +1,6 @@
 /* The white pages of the film side (Creator Program, About, Privacy, Terms, not found).
    Same frame as the red film pages made by seo/build_seo.js: menu bar, widths, panels, buttons and footer. Only the colours differ. */
-:root{--act:#e21d1d;--red:#e21d1d;--deep:#b81414;--line:#e4e0e1;--pale:#f5f3f3;--soft:#5d5659;--pad:0px}
+:root{--act:#c8101e;--red:#c8101e;--deep:#b81414;--line:#e4e0e1;--pale:#f5f3f3;--soft:#5d5659;--pad:0px}
 html{background:#fff}body{background:#fff;color:#141012;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 .wrap{width:94%;max-width:1280px;margin-inline:auto;padding-inline:0}
 .tp{position:sticky;top:max(.6rem,env(safe-area-inset-top,0px));z-index:20;box-sizing:border-box;width:94%;max-width:1280px;margin:.7rem auto 0;padding:.55rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;border-radius:22px;background:rgba(255,255,255,.9);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 26px rgba(20,16,18,.08)}
