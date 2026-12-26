@@ -330,7 +330,7 @@ const ADMIN = (() => {
     const v = (x) => esc(x == null ? "" : x), stv = e.in_production ? "making" : e.status === "draft" || e.status === "soon" ? e.status : "published", AG = ["All ages", "7+", "12+", "16+", "18+"];
     const pz = ([k, , ar, , un, fn]) => `<section class="pz" data-k="${k}"><h4>${SW[k][0]}</h4><p>${SW[k][1]} Best size ${SW[k][2]}.</p><div class="fp" data-slot="${k}" style="aspect-ratio:${ar.replace(":", "/")};max-width:${k === "phone" ? 200 : k === "poster" ? 170 : 360}px"><i></i><span class="pze">${ic("pics")}Add a picture</span></div><small class="pzf">Tap the most important spot, like a face. It will never be cut off.</small><div class="pza">${fbtn(fn, "Choose picture", "image/*")}<button type="button" class="dbn" data-lk>Use a link</button><button type="button" class="dbn quiet" data-rm>Remove</button></div><div class="pzl" hidden><input name="${un}" value="${v(e[un])}" placeholder="Paste the picture link" aria-label="${SW[k][0]} link" inputmode="url"></div><input type="hidden" name="fx_${k}" value="${v(((e.focus || {})[k] || [50, 50]).join(" "))}"></section>`;
     const P = {
-      about: `${fld("Main title", `<input name="title" value="${v(e.title)}" autocomplete="off" placeholder="LEFT IN THE DARK">`)}${fld("Supporting title", `<input name="title_sub" maxlength="80" value="${v(e.title_sub)}" autocomplete="off" placeholder="A DAYASAW CRISIS">`, "Optional. Shown smaller, under the main title.")}<div class="f2">${fld("Year", `<input name="year" type="number" inputmode="numeric" value="${v(e.year)}">`)}${fld("Age", `<select name="age_rating"><option value="">Not shown</option>${AG.map((x) => `<option ${e.age_rating === x ? "selected" : ""}>${x}</option>`).join("")}</select>`)}</div>
+      about: `${fld("Main title", `<input name="title" value="${v(e.title)}" autocomplete="off" placeholder="Example: LEFT IN THE DARK">`)}${fld("Supporting title", `<input name="title_sub" maxlength="80" value="${v(e.title_sub)}" autocomplete="off" placeholder="Example: A DAYASAW CRISIS">`, "Optional. Shown smaller, under the main title.")}<div class="f2">${fld("Year", `<input name="year" type="number" inputmode="numeric" value="${v(e.year)}">`)}${fld("Age", `<select name="age_rating"><option value="">Not shown</option>${AG.map((x) => `<option ${e.age_rating === x ? "selected" : ""}>${x}</option>`).join("")}</select>`)}</div>
 ${fld("Genre", `<input name="genre" value="${v(e.genre)}" placeholder="Tap below or type">`)}<div class="gch">${GEN.map((g) => `<button type="button" data-g="${g}">${g}</button>`).join("")}</div>
 ${fld("What is it about?", `<textarea name="description" rows="4">${v(e.description)}</textarea>`, "Two or three sentences. People see this first.")}
 ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v(e.hook)}" placeholder="They should have stayed home">`, "Optional, up to 60 letters.")}
@@ -1955,4 +1955,30 @@ ${p.banner ? `<img class="fapb" data-fsrc="${esc(p.banner)}" alt="Wide picture">
     load();
   }
   return { start };
+})();
+/* the dashboard stays open for hours. When a newer version of it is out, say so, because an old page can save over newer details */
+(() => {
+  const me = [...document.scripts].map((s) => (s.src.match(/admin\.js\?v=(\d+)/) || [])[1]).find(Boolean);
+  if (!me || !window.fetch) return;
+  let last = 0, shown = 0;
+  const look = async () => {
+    if (shown || document.hidden || Date.now() - last < 6e4) return;
+    last = Date.now();
+    try {
+      const h = await (await fetch(location.pathname + "?n=" + last, { cache: "no-store" })).text(), v = (h.match(/admin\.js\?v=(\d+)/) || [])[1];
+      if (!v || +v <= +me) return;
+    } catch (e) {
+      return;
+    }
+    shown = 1;
+    const d = document.createElement("div");
+    d.className = "newv";
+    d.setAttribute("role", "status");
+    d.innerHTML = "<span><b>The dashboard has been updated.</b> Refresh before you save anything.</span><button type=\"button\">Refresh</button>";
+    d.querySelector("button").onclick = () => location.reload();
+    document.body.appendChild(d);
+  };
+  document.addEventListener("visibilitychange", look);
+  addEventListener("focus", look);
+  setInterval(look, 3e5);
 })();

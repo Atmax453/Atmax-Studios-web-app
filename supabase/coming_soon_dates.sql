@@ -1,0 +1,3 @@
+-- applied 26 Dec 2026 as migration coming_soon_dates
+-- 1. policy "titles visible": status = 'soon' films are listed even when publish_at is in the future
+-- 2. get_video and can_watch_file: a 'soon' film opens by itself once publish_at has passed

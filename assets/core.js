@@ -1631,9 +1631,19 @@ const tile = (t) => '<button class="tile" data-id="'.concat(t.id, '" style="back
 const cap1 = (x) => String(x || "").trim().replace(/^./, (c) => c.toUpperCase());
 const rtime = (t) => t.runtime > 0 ? (t.runtime >= 3600 ? Math.floor(t.runtime / 3600) + "h " : "") + Math.max(1, Math.round(t.runtime % 3600 / 60)) + "m" : "";
 const factLine = (t) => [t.series_name ? "Series" : "Film", cap1(t.genre), t.year, rtime(t), t.age_rating].filter(Boolean).map(esc).join('<i class="dt"></i>');
+/* how many days until a film comes out: 0 is today */
+const daysTo = (x) => {
+  const a = new Date(x), b = new Date();
+  return Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
+};
+const comeOn = (t) => {
+  if (!t.publish_at) return "Coming soon";
+  const n = daysTo(t.publish_at), d = new Date(t.publish_at);
+  return "Coming " + (n < 1 ? "today" : n === 1 ? "tomorrow" : n < 7 ? "on " + d.toLocaleDateString("en-GB", { weekday: "long" }) : dLong(t.publish_at));
+};
 const cardNote = (t) => {
   if (making(t)) return "In the making";
-  if (soonOnly(t)) return t.publish_at ? "Coming " + dLong(t.publish_at) : "Coming soon";
+  if (soonOnly(t)) return comeOn(t);
   const h = S.H.find((x) => x.title_id == t.id);
   if (h && h.duration > 0 && h.position > 5) return Math.max(1, Math.round((h.duration - h.position) / 60)) + "m left";
   const a = access(t.id), p = opts(t.id).filter((o) => +o.price > 0).map((o) => +o.price);
@@ -1676,26 +1686,30 @@ const rail = (n, a) => {
 const typed = () => S.T.filter((t) => outNow(t) || soonOnly(t));
 const typesOf = (L) => [...new Set([].concat(...L.map(genreSet)))].sort((a, b) => (b === "action") - (a === "action") || a.localeCompare(b));
 const typeFilms = (k) => typed().filter((t) => genreSet(t).includes(k)).sort((a, b) => outNow(b) - outNow(a) || b.id - a.id);
-const typeCards = () => typeFilms(S.ty).map(xcard).join("");
 function typeRow(L) {
   const ts = typesOf(typed());
   if (ts.length < 2) return "";
   if (!ts.includes(S.ty)) S.ty = typesOf(L)[0] === "action" ? "action" : (genreSet([...L].sort((a, b) => b.id - a.id).find((t) => genreSet(t).length) || {})[0] || ts[0]);
-  return '<section class="rw xr2 tyw"><h3 class="rowt">Browse by type</h3><div class="tyb" role="group" aria-label="Type of film">'.concat(ts.map((k) => '<button type="button" data-ty="'.concat(esc(k), '" aria-pressed="').concat(k === S.ty, '">').concat(esc(cap1(k)), "</button>")).join(""), '</div><div class="rc xr1"><button class="ar l" aria-label="Scroll left">\u2039</button><div class="rail xr" aria-live="polite">').concat(typeCards(), '</div><button class="ar r" aria-label="Scroll right">\u203A</button></div></section>');
+  return tabWin("tyw", "Browse by type", "Type of film", ts.map((k) => [k, cap1(k)]), S.ty, typeFilms(S.ty));
 }
-function typeWire() {
-  const w = document.querySelector(".tyw");
-  if (!w) return;
+/* a window with a row of buttons on top; the chosen button decides which films are inside */
+const tabWin = (c, title, label, tabs, on, films) => '<section class="rw xr2 '.concat(c, '"><h3 class="rowt">').concat(title, '</h3><div class="tyb" role="group" aria-label="').concat(label, '">').concat(tabs.map(([k, n]) => '<button type="button" data-ty="'.concat(esc(k), '" aria-pressed="').concat(k === on, '">').concat(esc(n), "</button>")).join(""), '</div><div class="rc xr1"><button class="ar l" aria-label="Scroll left">\u2039</button><div class="rail xr" aria-live="polite">').concat(films.map(xcard).join(""), '</div><button class="ar r" aria-label="Scroll right">\u203A</button></div></section>');
+function tabWire(c, pick2) {
+  const w = document.querySelector("." + c);
+  if (!w || !w.querySelector(".tyb")) return;
   w.querySelectorAll("[data-ty]").forEach((b) => b.onclick = () => {
-    if (S.ty === b.dataset.ty) return;
-    S.ty = b.dataset.ty;
+    if (b.getAttribute("aria-pressed") === "true") return;
     w.querySelectorAll("[data-ty]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    const c = w.querySelector(".rail");
-    c.innerHTML = typeCards();
-    c.scrollLeft = 0;
-    c.querySelectorAll("[data-id]").forEach((x) => x.onclick = () => detail(+x.dataset.id));
+    const r = w.querySelector(".rail");
+    r.innerHTML = pick2(b.dataset.ty).map(xcard).join("");
+    r.scrollLeft = 0;
+    r.querySelectorAll("[data-id]").forEach((x) => x.onclick = () => detail(+x.dataset.id));
     b.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
+}
+function typeWire() {
+  tabWire("tyw", (k) => typeFilms(S.ty = k));
+  tabWire("sow", (k) => soonIn(S.wn = k));
 }
 /* the top menu is see-through at the top of the page and solid once the page moves under it */
 {
@@ -1856,7 +1870,7 @@ const htag = (k, t) => '<span><svg viewBox="0 0 24 24" aria-hidden="true">'.conc
 const heroHTML = (f) => {
   const avg = heroMeta(f).match(/([\d.]+) \u2605 \((\d+) rating/), tags = [];
   if (making(f)) tags.push(htag("film", "In the making"));
-  else if (soonOnly(f)) tags.push(htag("cal", "Coming " + (f.publish_at ? dLong(f.publish_at) : "soon")));
+  else if (soonOnly(f)) tags.push(htag("cal", comeOn(f)));
   else if (isNew(f)) tags.push(htag("new", "Recently added"));
   if (f.hook) tags.push("<span>".concat(esc(f.hook), "</span>"));
   else if (avg) tags.push(htag("star", avg[1] + " from " + avg[2] + (avg[2] === "1" ? " rating" : " ratings")));
@@ -2059,7 +2073,19 @@ const makeRow = () => {
   const l = S.T.filter(making);
   return l.length ? '<section class="rw hfr"><h3 class="rowt">Films in production</h3><p class="hfp">These films are still being made. See the whole story and choose what you want to support.</p><div class="hfs">'.concat(l.map((t) => '<div class="hf" data-hf="'.concat(t.id, '"><button class="hfi" data-id="').concat(t.id, '" aria-label="About ').concat(esc(t.title), '" style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"></button><div><b>').concat(esc(t.title), "</b><small>").concat(esc(t.genre || ""), '</small><div class="hfx"></div></div></div>')).join(""), "</div></section>") : "";
 };
-const soonRow = () => rail("Coming soon", S.T.filter(soonOnly).sort((a, b) => (a.publish_at ? +new Date(a.publish_at) : 9e15) - (b.publish_at ? +new Date(b.publish_at) : 9e15)));
+const soonAll = () => S.T.filter(soonOnly).sort((a, b) => (a.publish_at ? +new Date(a.publish_at) : 9e15) - (b.publish_at ? +new Date(b.publish_at) : 9e15));
+/* "Coming soon" has buttons for when films come out. A button shows only when a film falls in it; films without a date are under All */
+const WHEN = [["Today", 0, 0], ["Tomorrow", 1, 1], ["This week", 0, 7], ["In 2 weeks", 8, 14], ["In 1 month", 15, 31], ["Later", 32, 1e6]];
+const soonIn = (w) => {
+  const x = WHEN.find((y) => y[0] === w);
+  return x ? soonAll().filter((t) => t.publish_at && Math.max(0, daysTo(t.publish_at)) >= x[1] && daysTo(t.publish_at) <= x[2]) : soonAll();
+};
+const soonRow = () => {
+  const L = soonAll(), ws = WHEN.map((x) => x[0]).filter((w) => soonIn(w).length);
+  if (!ws.length) return rail("Coming soon", L);
+  if (!ws.includes(S.wn)) S.wn = "All";
+  return tabWin("sow", "Coming soon", "When it comes out", ["All"].concat(ws).map((w) => [w, w]), S.wn, soonIn(S.wn));
+};
 async function helpRow() {
   if (!document.querySelector("[data-hf]")) return;
   try {
