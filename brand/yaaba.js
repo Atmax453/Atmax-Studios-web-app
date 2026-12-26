@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path");
 /* the production house keeps its own name */
 const HOUSE = [/ATMAX STUDIOS(?= is a production house)/g, /ATMAX STUDIOS(?= – production house)/g, /› ATMAX STUDIOS(?=<)/g, /alt="ATMAX STUDIOS logo"/g, /<h1>ATMAX STUDIOS/g, /\/production-houses\/atmax-studios-\d+\/"[^>]*>ATMAX STUDIOS/g];
-const KEEP = [/Follow ATMAX STUDIOS/g, /© \d{4} ATMAX STUDIOS/g, /owned by ATMAX STUDIOS/g, /"name": ?"ATMAX STUDIOS"/g, /founder of ATMAX STUDIOS/gi, /the company ATMAX STUDIOS/g];
+const KEEP = [/Follow ATMAX STUDIOS/g, /© \d{4} ATMAX STUDIOS/g, /powered by ATMAX STUDIOS/gi, /owned by ATMAX STUDIOS/g, /"name": ?"ATMAX STUDIOS"/g, /founder of ATMAX STUDIOS/gi, /the company ATMAX STUDIOS/g];
 const mark = "\u0001";
 function brand(html, file) {
   const white = /filmmakers/.test(file) ? "red" : "white";
@@ -15,7 +15,7 @@ function brand(html, file) {
   s = s.replace(/ATMAX STUDIOS/g, "YAABA").replace(/\| ATMAX<\/title>/g, "| YAABA</title>");
   if (/filmmakers/.test(file)) s = s.replace(/(signed by|agreement with) ATMAX\b(?! STUDIOS)/g, "$1 A" + mark + "TMAX STUDIOS").replace(/\bATMAX\b(?! STUDIOS)/g, "YAABA");
   s = s.split(mark).join("");
-  s = s.replace(/<p>(© \d{4} ATMAX STUDIOS\. Made in Ghana\.)<\/p>/g, "<p>YAABA is owned by ATMAX STUDIOS. $1</p>");
+  s = s.replace(/<p>(© \d{4} ATMAX STUDIOS\. Made in Ghana\.)<\/p>/g, "<p>Powered by ATMAX STUDIOS. $1</p>");
   s = s.replace(/href="\/favicon\.ico"( sizes="48x48")?/g, 'href="/yaaba-48.png" type="image/png" sizes="48x48"').replace(/\/icon-(48|192|512)\.png/g, "/yaaba-$1.png").replace(/\/apple-touch-icon\.png/g, "/yaaba-180.png").replace(/\/assets\/og\.jpg/g, "/assets/yaaba-og.jpg");
   return s;
 }
