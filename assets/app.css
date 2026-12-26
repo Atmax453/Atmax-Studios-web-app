@@ -669,8 +669,8 @@ body main.pk,.pkc.frc{animation:none}.pkc form input:focus{outline:3px solid #ff
 .pyss div{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.2s ease!important}
 .pyss div.on{opacity:1}
 /* taller than its box, so words burned into the bottom of a still are cut off */
-.pyss img{position:absolute;top:0;left:0;width:100%;height:62%;object-fit:cover;object-position:65% center;-webkit-mask-image:linear-gradient(#000 62%,transparent 90%);mask-image:linear-gradient(#000 62%,transparent 90%)}
-@media(min-width:760px){.pyss img{height:114%;object-position:center;-webkit-mask-image:none;mask-image:none}}
+.pyss img{position:absolute;top:0;left:0;width:100%;height:62%;object-fit:cover;object-position:65% center;-webkit-mask-image:linear-gradient(#000 58%,transparent 83%);mask-image:linear-gradient(#000 58%,transparent 83%)}
+@media(min-width:760px){.pyss img{height:119%;object-position:center;-webkit-mask-image:none;mask-image:none}}
 .pysp{position:fixed;top:max(14px,env(safe-area-inset-top));right:66px;z-index:5;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,8,9,.8);color:#fff;display:grid;place-items:center;cursor:pointer}
 .pysp svg{width:20px;height:20px;fill:currentColor}
 .pysp:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
