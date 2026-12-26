@@ -361,9 +361,9 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       pics: `<section class="pz wide" id="stz"><h4>Stills</h4><p>Photos from the film. They show on the film page, where people can tap to see them big. Choose as many as you like.</p><div class="stl" id="stl"></div><input type="hidden" name="stills_json" value="${v(JSON.stringify(e.stills || []))}"><div class="pza">${fbtn("stills_file", "Add stills", "image/*", "multiple")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" hidden><div class="lka"><input id="stu" placeholder="Paste the picture link" aria-label="Still picture link" inputmode="url"><button type="button" class="dbn" id="stadd">Add</button></div></div></section>
 <div class="pzg">${SLOTS.map(pz).join("")}<section class="pz" data-k="title"><h4>Title picture</h4><p>Your film's name as artwork. Use a PNG with a see-through background. It replaces the plain letters.</p><div class="tpv" id="tpv"></div><div class="pza">${fbtn("title_file", "Choose PNG", "image/png,image/webp")}<button type="button" class="dbn" data-lk>Use a link</button><button type="button" class="dbn quiet" data-rm>Remove</button></div><div class="pzl" hidden><input name="title_img" value="${v(e.title_img)}" placeholder="Paste the picture link" aria-label="Title picture link" inputmode="url"></div></section></div>
 <section class="fs"><h4>How the banner will look</h4><div class="seg"><label><input type="radio" name="_pw" value="pc" checked><span>Laptop</span></label><label><input type="radio" name="_pw" value="ph"><span>Phone</span></label></div><div id="pv"></div></section>`,
-      cast: crewEditor(e) + houseEditor(e),
+      cast: crewEditor(e),
       price: `${poEditor(e)}<section class="fs"><h4>Donations</h4>${sw("donate_on", e.donate_on !== false, "Show the Donate button on this film")}</section><section class="fs" data-if="making"><h4>Raising money for this film</h4>${fld("Goal in GH\u20B5", `<input type="number" name="fund_goal" min="0" step="1" inputmode="numeric" value="${v(e.fund_goal || "")}">`, "Viewers see a bar filling up.")}<div class="f2">${fld("Executive Producer places", `<input type="number" name="ep_slots" min="0" max="100" inputmode="numeric" value="${v(e.ep_slots || 0)}">`)}${fld("Price of one place (GH\u20B5)", `<input type="number" name="ep_price" min="1" step="1" inputmode="numeric" value="${v(e.ep_price || "")}">`)}</div></section>`,
-      owner: finEditor(e),
+      owner: houseEditor(e) + finEditor(e),
       more: `${fld("Row on the home page", `<select name="row_id"><option value="">None</option>${opts}</select>`)}${sw("featured", e.featured, "Show in the big banner at the top of the home page")}${sw("allow_rate", e.allow_rate !== false, "Let people rate it")}${sw("allow_comment", e.allow_comment !== false, "Let people comment")}
 <section class="fs"><h4>Help Google find it</h4>${fld("The longer story", `<textarea name="synopsis" rows="5" maxlength="4000">${v(e.synopsis)}</textarea>`, "Optional. No need to give away the ending.")}${fld("Behind the film", `<textarea name="behind" rows="4" maxlength="4000">${v(e.behind)}</textarea>`, "Optional. Where it was filmed, languages spoken, awards.")}</section>
 <section class="fs"><h4>Part of a series?</h4><div class="f2">${fld("Series name", `<input name="series_name" value="${v(e.series_name)}">`, "Spell it the same way on every episode.")}${fld("Episode number", `<input name="episode_no" type="number" min="1" inputmode="numeric" value="${v(e.episode_no)}">`)}</div></section>`
@@ -383,6 +383,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
       q("#fnext").hidden = k === FT[FT.length - 1][0];
     };
     f.querySelectorAll("[data-ft]").forEach((b) => b.onclick = () => tab(b.dataset.ft));
+    houseUI(f);
     q("#fnext").onclick = () => tab(FT[FT.findIndex((x) => x[0] === S.ftab) + 1][0]);
     tab(FT.some((x) => x[0] === S.ftab) ? S.ftab : "about");
     if (el.rel_time) {
@@ -714,10 +715,55 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     return '<fieldset class="slot"><legend>Paying the film owner</legend><p style="color:var(--mute);margin:0 0 .5rem;font-size:.85rem">ATMAX STUDIOS keeps a share of every payment. The rest goes to the film owner, sent from Payments. Only admins see this.'.concat(S.FINOK ? "" : " (Payouts are not set up yet.)", '</p><label>Your share (%)<input name="fin_pct" type="number" min="0" max="100" step="0.5" value="').concat(f.house_pct != null ? f.house_pct : 20, '"></label><label>Owner\'s name, as on the account<input name="fin_name" value="').concat(esc(f.payee_name), '"></label><label>Pay the owner by<select name="fin_type"><option value="mobile_money" ').concat(ty == "mobile_money" ? "selected" : "", '>Mobile Money</option><option value="bank" ').concat(ty == "bank" ? "selected" : "", '>Bank account</option></select></label><label>Mobile Money network<select name="fin_net"><option value="">Choose\u2026</option>').concat(NETS.map(([c, l]) => '<option value="'.concat(c, '" ').concat(f.payee_network == c ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label><label>Mobile Money number or bank account number<input name="fin_acct" inputmode="numeric" value="').concat(esc(f.payee_account), '"></label><label>Paystack bank code<input name="fin_bank" value="').concat(esc(f.payee_bank_code), '" placeholder="e.g. 030100"></label></fieldset>');
   };
   const crewRow = (c) => '<div class="crw" data-pid="'.concat(c.pid || "", '"><div class="crp" style="background-image:').concat(c.p ? "url('".concat(esc(c.p), "')") : "none", '">').concat(c.p ? "" : "+", '<input type="file" accept="image/*" class="crf" title="Photo"></div><div class="crb"><input class="crn" placeholder="Start typing a name\u2026" autocomplete="off" value="').concat(esc(c.n), '"').concat(c.pid ? " readonly" : "", '><div class="sug" style="display:none"></div><div class="crm"></div><input class="crl" placeholder="Short label to tell them apart (e.g. born 1990, from Kumasi)" style="display:none" value="').concat(esc(c.l), '"><select class="crr"><option value="">Choose a role\u2026</option>').concat(ROLE_OPTS, '<option value="__other">Other (type your own)\u2026</option></select><input class="cro" placeholder="Type the role" style="display:none" value=""><input type="hidden" class="crph" value="').concat(esc(c.p), '"><input type="hidden" class="crrv" value="').concat(esc(c.r), '"></div><button type="button" class="btn del crx" title="Remove">\xD7</button></div>');
-  const houseEditor = (e) => {
-    const hs = Object.values(window.HS || {}).sort((a, b) => a.name.localeCompare(b.name)), on = new Set(e.id ? window.TH[e.id] || [] : []);
-    return '<fieldset class="slot"><legend>Production houses</legend><div class="hint">Tick every production house that worked on this film. Add or edit houses and logos in the \u201CProduction houses\u201D tab.</div>'.concat(hs.length ? hs.map((h) => '<label class="chk"><input type="checkbox" name="hs_'.concat(h.id, '" ').concat(on.has(h.id) ? "checked" : "", '> <span class="crp" style="width:26px;height:26px;margin:0 .4rem 0 0;display:inline-flex;font-size:.8rem;background-image:').concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : esc(h.name.charAt(0).toUpperCase()), "</span>").concat(esc(h.name), "</label>")).join("") : '<p style="color:var(--mute)">No production houses yet.</p>', "</fieldset>");
+  /* the production houses to tick, on = the ones already chosen */
+  const houseRows = (on) => {
+    const hs = Object.values(window.HS || {}).sort((a, b) => a.name.localeCompare(b.name));
+    return hs.length ? hs.map((h) => `<label class="hpk"><input type="checkbox" name="hs_${h.id}" ${on.has(+h.id) ? "checked" : ""}><i style="background-image:${h.logo_url ? "url('" + esc(h.logo_url.replace(/'/g, "%27")) + "')" : "none"}">${h.logo_url ? "" : esc(h.name.charAt(0).toUpperCase())}</i><b>${esc(h.name)}</b></label>`).join("") : '<p class="dh0">No production houses yet. Add the first one below.</p>';
   };
+  const houseEditor = (e) => `<section class="fs" id="hpick"><h4>Which production house owns this film?</h4><p class="dh0">Tap to choose. Choose more than one if they made it together. Viewers see the name and logo on the film page.</p><div class="hpl" id="hpl" role="group" aria-label="Production houses">${houseRows(new Set((e.id ? window.TH[e.id] || [] : []).map(Number)))}</div><div class="hpn"><input id="hpn" maxlength="120" autocomplete="off" placeholder="Not on the list? Type its name" aria-label="Name of a new production house"><button type="button" class="dbn" id="hpa">Add</button></div><p class="reln bad" id="hpe" role="alert"></p></section>`;
+  function houseUI(f) {
+    const l = f.querySelector("#hpl"), n = f.querySelector("#hpn"), b = f.querySelector("#hpa"), er = f.querySelector("#hpe");
+    if (!l) return;
+    const on = () => new Set([...l.querySelectorAll("input:checked")].map((x) => +x.name.slice(3)));
+    /* a house added in another tab or window shows up here too */
+    const sync = async () => {
+      const q = await sb.from("houses").select("id,name,logo_url,about,links").order("name");
+      if (q.error || !q.data || !l.isConnected) return;
+      const key = (o) => JSON.stringify(Object.values(o).map((h) => [h.id, h.name, h.logo_url]).sort((a, c) => a[0] - c[0])), was = key(window.HS), m = {};
+      q.data.forEach((h) => m[h.id] = h);
+      if (key(m) === was) return;
+      window.HS = m;
+      l.innerHTML = houseRows(on());
+    };
+    f.querySelector('[data-ft="owner"]').addEventListener("click", sync);
+    const back = () => f.isConnected ? sync() : removeEventListener("focus", back);
+    addEventListener("focus", back);
+    sync();
+    const add = async () => {
+      const t = n.value.trim().replace(/\s+/g, " ");
+      er.textContent = "";
+      if (!t) return n.focus();
+      const old = Object.values(window.HS).find((h) => h.name.trim().toLowerCase() === t.toLowerCase());
+      let id = old && +old.id;
+      if (!old) {
+        b.disabled = true;
+        const q = await sb.from("houses").insert({ name: t }).select("id,name,logo_url,about,links").single();
+        b.disabled = false;
+        if (q.error || !q.data) return er.textContent = "It was not added. Check your internet, then try again.";
+        window.HS[q.data.id] = q.data;
+        id = +q.data.id;
+      }
+      l.innerHTML = houseRows(on().add(id));
+      n.value = "";
+    };
+    b.onclick = add;
+    n.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        add();
+      }
+    };
+  }
   async function saveHouses(tid, v) {
     const ids = Object.keys(v).filter((k) => /^hs_\d+$/.test(k)).map((k) => +k.slice(3));
     const d = await sb.from("title_houses").delete().eq("title_id", tid);
@@ -1455,7 +1501,7 @@ ${card("Payments", p.length ? `<div class="scroll"><table class="dpt"><tr><th>Vi
   function housesTab() {
     const all = Object.values(window.HS || {}).sort((a, b) => a.name.localeCompare(b.name)), e = S.hedit, nf = (id) => Object.keys(window.TH).filter((t) => window.TH[t].includes(+id)).length;
     const form = e ? '<div class="fov"><form id="hf" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit production house" : "Add production house", '</h3><button type="button" class="fclose" id="hcx" aria-label="Close">\xD7</button></div>\n <div style="display:flex;align-items:center;margin:.6rem 0"><div class="crp" style="width:90px;height:90px;border-radius:18px;margin-right:1rem;background-image:').concat(e.logo_url ? "url('".concat(esc(e.logo_url), "')") : "none", '">').concat(e.logo_url ? "" : "+", '<input type="file" name="logo" accept="image/*"></div><small style="color:var(--mute)">Tap the square to ').concat(e.logo_url ? "replace" : "add", ' the logo. It shows on every film this house worked on.</small></div>\n <label>Name<input name="name" required maxlength="120" value="').concat(esc(e.name), '"></label>\n <label>About (optional)<textarea name="about" rows="4" maxlength="1500">').concat(esc(e.about || ""), '</textarea></label>\n <label>Links, one per line (website, Instagram\u2026)<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(e).join("\n")), '</textarea></label>\n <label class="chk"><input type="checkbox" name="unlocked" ').concat(e.id && window.HPRIV[e.id] && window.HPRIV[e.id].unlocked ? "checked" : "", '> Allow this house to upload films now (skips the film count)</label><label>House login email (optional, used when the house claims its profile)<input name="lemail" type="email" value="').concat(esc(e.id && window.HPRIV[e.id] ? window.HPRIV[e.id].link_email || "" : ""), '"></label>\n <div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" id="hcx2">Cancel</button></div>').concat(note(), "</form></div>") : "";
-    return form + hsubHTML() + hclaimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">Production houses ('.concat(all.length, ')</h3><button class="btn" id="hadd">Add production house</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">Companies that made or co-produced films. A film can have more than one. Tick them inside each film\'s form.</p>').concat(all.length ? "<table><tr><th></th><th>Name</th><th>Films</th><th></th></tr>".concat(all.map((h) => '<tr><td><span class="crp" style="width:38px;height:38px;margin:0;border-radius:8px;display:inline-flex;font-size:1rem;background-image:'.concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : esc(h.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(h.name)).concat(window.HPRIV[h.id] && window.HPRIV[h.id].user_id ? '<br><small style="color:var(--mute)">Account linked \u2713 '.concat(esc(window.HPRIV[h.id].user_email || ""), "</small>") : window.HPRIV[h.id] && window.HPRIV[h.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.HPRIV[h.id].link_email), "</small>") : "", "</td><td>").concat(nf(h.id), '</td><td><button class="btn ghost" data-he="').concat(h.id, '">Edit</button> <button class="btn del" data-hd="').concat(h.id, '">Delete</button></td></tr>')).join(""), "</table>") : '<p class="empty">No production houses yet. Tap \u201CAdd production house\u201D.</p>', "</div>");
+    return form + hsubHTML() + hclaimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">Production houses ('.concat(all.length, ')</h3><button class="btn" id="hadd">Add production house</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">Companies that made or co-produced films. A film can have more than one. Choose them in the Owner tab of each film.</p>').concat(all.length ? "<table><tr><th></th><th>Name</th><th>Films</th><th></th></tr>".concat(all.map((h) => '<tr><td><span class="crp" style="width:38px;height:38px;margin:0;border-radius:8px;display:inline-flex;font-size:1rem;background-image:'.concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : esc(h.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(h.name)).concat(window.HPRIV[h.id] && window.HPRIV[h.id].user_id ? '<br><small style="color:var(--mute)">Account linked \u2713 '.concat(esc(window.HPRIV[h.id].user_email || ""), "</small>") : window.HPRIV[h.id] && window.HPRIV[h.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.HPRIV[h.id].link_email), "</small>") : "", "</td><td>").concat(nf(h.id), '</td><td><button class="btn ghost" data-he="').concat(h.id, '">Edit</button> <button class="btn del" data-hd="').concat(h.id, '">Delete</button></td></tr>')).join(""), "</table>") : '<p class="empty">No production houses yet. Tap \u201CAdd production house\u201D.</p>', "</div>");
   }
   function housesBind() {
     const go = () => shell();
