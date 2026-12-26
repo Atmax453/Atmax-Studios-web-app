@@ -1604,19 +1604,25 @@ const cdHTML = (t, big) => {
   const d = new Date(t.publish_at), f = d.toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" });
   return '<div class="cd'.concat(big ? " big" : "", '" data-cd="').concat(esc(t.publish_at), '" data-cid="').concat(t.id, '"><span class="cdl">Releases in</span><div class="cdb">').concat([["d", "days"], ["h", "hrs"], ["m", "min"], ["s", "sec"]].map(([u, l]) => '<i><b data-u="'.concat(u, '">--</b><small>').concat(l, "</small></i>")).join(""), '</div><span class="cdd">').concat(f, "</span></div>");
 };
+let cdFlip = 0, cdDay = new Date().toDateString();
 function cdTick() {
   const now = Date.now();
-  let flip = 0;
-  document.querySelectorAll("[data-cd]").forEach((e) => {
-    let r = Math.floor((new Date(e.dataset.cd) - now) / 1e3);
-    if (!(r > 0)) {
-      const t = (S.T || []).find((x) => x.id == e.dataset.cid);
-      if (t && t.status === "soon") {
-        t.status = "published";
-        flip = 1;
-      }
-      return;
+  /* the time has come: the film is out, wherever it is on the page */
+  (S.T || []).forEach((t) => {
+    if (t.status === "soon" && !t.in_production && t.publish_at && new Date(t.publish_at) <= now) {
+      t.status = "published";
+      cdFlip = 1;
     }
+  });
+  /* a new day: "in 3 days" becomes "in 2 days" */
+  const day = new Date().toDateString();
+  if (day !== cdDay) {
+    cdDay = day;
+    if ((S.T || []).some(soonOnly)) cdFlip = 1;
+  }
+  document.querySelectorAll("[data-cd]").forEach((e) => {
+    const r = Math.floor((new Date(e.dataset.cd) - now) / 1e3);
+    if (!(r > 0)) return;
     const v = { d: Math.floor(r / 86400), h: Math.floor(r % 86400 / 3600), m: Math.floor(r % 3600 / 60), s: r % 60 };
     e.querySelectorAll("[data-u]").forEach((b) => {
       const x = v[b.dataset.u], tx = b.dataset.u === "d" ? String(x) : String(x).padStart(2, "0");
@@ -1624,8 +1630,32 @@ function cdTick() {
     });
     e.classList.toggle("far", v.d >= 60);
   });
-  if (flip) draw();
+  /* never redraw under a film that is playing or an open page: only that film's own page is opened fresh */
+  if (!cdFlip || document.querySelector(".player")) return;
+  const m = document.querySelector(".mod[data-film]"), t = m && S.T.find((x) => x.id == m.dataset.film);
+  if (m && t && outNow(t) && m.querySelector("[data-cd]")) return detail(t.id);
+  if (document.querySelector(".mod")) return;
+  cdFlip = 0;
+  if (PAGE !== "admin" && document.querySelector("#body")) body();
 }
+/* a page left open for a while asks again if a film got a new time or came out */
+async function soonSync() {
+  if (document.hidden || PV || !S.T || !S.T.length || PAGE === "admin" || !document.querySelector("#body")) return;
+  const q = await sb.from("titles").select("id,status,publish_at,in_production").neq("status", "draft");
+  if (q.error || !q.data) return;
+  let c = 0;
+  q.data.forEach((n) => {
+    const t = S.T.find((x) => x.id == n.id);
+    if (!t) return;
+    const st = n.status === "soon" && !n.in_production && n.publish_at && new Date(n.publish_at) <= Date.now() ? "published" : n.status;
+    if (t.status !== st || (t.publish_at || "") !== (n.publish_at || "")) c = 1;
+    t.status = st;
+    t.publish_at = n.publish_at;
+    t.in_production = n.in_production;
+  });
+  if (c) cdFlip = 1;
+}
+if (!window.__sST) window.__sST = setInterval(soonSync, 12e4);
 if (!window.__cdT) window.__cdT = setInterval(cdTick, 1e3);
 const tile = (t) => '<button class="tile" data-id="'.concat(t.id, '" style="background-image:').concat(artf(t), ";background-position:").concat(pick(t, "poster").pos, '"><div class="gl"><b>').concat(esc(t.title), "</b><small>").concat(esc([t.year, t.genre, t.plays > 0 ? "\u{1F441} " + t.plays : ""].filter(Boolean).join(" \xB7 ")), "</small><em>").concat(t.in_production ? "In the making" : t.status === "soon" ? "Coming soon" : "\u25B6 View details", "</em></div>").concat(cdHTML(t)).concat(chip(t)).concat(pbadge(t)).concat(bar(t)).concat(t.in_production && donOn(t) ? '<span class="fundc" role="button" tabindex="0" data-fund="'.concat(t.id, '">Fund this film</span>') : "", "</button>");
 const cap1 = (x) => String(x || "").trim().replace(/^./, (c) => c.toUpperCase());
@@ -1636,10 +1666,12 @@ const daysTo = (x) => {
   const a = new Date(x), b = new Date();
   return Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
 };
+/* counts down: 1 month, 3 weeks, 2 weeks, 7 days to 2 days, tomorrow, today */
 const comeOn = (t) => {
   if (!t.publish_at) return "Coming soon";
-  const n = daysTo(t.publish_at), d = new Date(t.publish_at);
-  return "Coming " + (n < 1 ? "today" : n === 1 ? "tomorrow" : n < 7 ? "on " + d.toLocaleDateString("en-GB", { weekday: "long" }) : dLong(t.publish_at));
+  const n = daysTo(t.publish_at);
+  if (n > 31) return "Coming " + dLong(t.publish_at);
+  return "Coming " + (n < 1 ? "today at " + new Date(t.publish_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : n === 1 ? "tomorrow" : n < 8 ? "in " + n + " days" : n < 15 ? "in 2 weeks" : n < 22 ? "in 3 weeks" : "in 1 month");
 };
 const cardNote = (t) => {
   if (making(t)) return "In the making";
@@ -2075,7 +2107,7 @@ const makeRow = () => {
 };
 const soonAll = () => S.T.filter(soonOnly).sort((a, b) => (a.publish_at ? +new Date(a.publish_at) : 9e15) - (b.publish_at ? +new Date(b.publish_at) : 9e15));
 /* "Coming soon" has buttons for when films come out. A button shows only when a film falls in it; films without a date are under All */
-const WHEN = [["Today", 0, 0], ["Tomorrow", 1, 1], ["This week", 0, 7], ["In 2 weeks", 8, 14], ["In 1 month", 15, 31], ["Later", 32, 1e6]];
+const WHEN = [["Today", 0, 0], ["Tomorrow", 1, 1], ["This week", 0, 7], ["In 2 weeks", 8, 14], ["In 3 weeks", 15, 21], ["In 1 month", 22, 31], ["Later", 32, 1e6]];
 const soonIn = (w) => {
   const x = WHEN.find((y) => y[0] === w);
   return x ? soonAll().filter((t) => t.publish_at && Math.max(0, daysTo(t.publish_at)) >= x[1] && daysTo(t.publish_at) <= x[2]) : soonAll();
@@ -2888,7 +2920,7 @@ function pyHTML(t, has, id) {
   }, pst = (x) => lite && pick(x, "poster").src ? "" : ' style="background-image:'.concat(artf(x, "poster"), '"'), strip = (ttl, a, cur) => {
     a = lite ? a.slice(0, 6) : a;
     return a.length || cur ? '<div class="pyr"><div class="pyrt">'.concat(ttl, '</div><div class="pyrs">').concat(cur ? '<span class="pyp on"'.concat(pst(t), ' title="').concat(esc(t.title), '">').concat(pimg(t), "</span>") : "").concat(a.map((x) => '<button class="pyp" data-py="'.concat(x.id, '" aria-label="').concat(esc(x.title), '" title="').concat(esc(x.title), '"').concat(pst(x), ">").concat(pimg(x), "</button>")).join(""), "</div></div>") : "";
-  }, dk = pick(t, "pc"), ph2 = pick(t, "phone"), bg = (u) => u.src ? "url('".concat(esc(u.src.replace(/'/g, "%27")), "')") : artf(t, "pc"), meta = [making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre].filter(Boolean).map(esc).join(" &nbsp;\u2022&nbsp; ");
+  }, dk = pick(t, "pc"), ph2 = pick(t, "phone"), bg = (u) => u.src ? "url('".concat(esc(u.src.replace(/'/g, "%27")), "')") : artf(t, "pc"), meta = [making(t) ? "In the making" : soonOnly(t) ? comeOn(t) : "", t.year, t.genre].filter(Boolean).map(esc).join(" &nbsp;\u2022&nbsp; ");
   return '<div class="mbox pyb"><div class="pyh" style="--bd:'.concat(bg(dk), ";--bp:").concat(bg(ph2), ";--pd:").concat(dk.pos, ";--pp:").concat(ph2.pos, '"><button class="x" aria-label="Close">\u2715</button><div class="pyc">').concat(meta ? '<div class="pym">'.concat(meta, "</div>") : "", '<h3 class="pyt'.concat(t.title_img ? " tp" : "", '">')).concat(titleH(t), '</h3><div class="pys">').concat([dir ? "Directed by " + esc(dir.n) : "", rt].filter(Boolean).join(" &nbsp;\u2022&nbsp; "), "</div>").concat(lite ? cdOn(t) ? '<div class="pys">Releases '.concat(esc(new Date(t.publish_at).toLocaleDateString(void 0, { day: "numeric", month: "short", year: "numeric" })), "</div>") : "" : cdHTML(t, 1), t.status !== "soon" && lapsed(t.id) ? '<p class="pyend">'.concat(esc(endNote(t.id)), "</p>") : "", '<div class="pya"><button class="pyw" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(!canPlay(t.id) && t.status !== "soon" ? payWord(t.id) : "\u25B6 Watch now", "</button>").concat(t.trailer_url ? '<button class="pyg" id="tr">Trailer</button>' : "", '<button class="pyg" id="ls">').concat(has ? "\u2713 In my list" : "+ My list", '</button><button class="pyg" id="fsh">Share</button></div>').concat(t.description ? '<p class="pyd0">'.concat(esc(t.description), "</p>") : "", "</div>").concat(df.length ? strip("More from " + esc(dir.n), df, 1) : "").concat(hf.length ? strip("More from " + esc(hs[0].name) + (hs.length > 1 ? " and partners" : ""), hf, !df.length) : "").concat(strip("More like this", sim, !df.length && !hf.length && sim.length), '</div><div class="mbody pyl">').concat(stillsH(t)).concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.95rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t)).concat(t.in_production ? "" : '<div class="acts">'.concat(donBtn(t), "</div>")).concat(rc(t), "</div></div>");
 }
 function detail(id) {
@@ -2899,7 +2931,7 @@ function detail(id) {
   m.className = "mod sheetp" + (py ? " py" + (S.set.fpage === "lite" ? " lite" : "") : "");
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
-  m.innerHTML = py ? pyHTML(t, has, id) : '<div class="mbox"><div class="mart" style="background-image:'.concat(artf(t, "head"), ";background-position:").concat(pick(t, "head").pos, '"><button class="x" aria-label="Close">\u2715</button><h3>').concat(titleH(t), '</h3></div><div class="mbody"><div class="mchips" style="margin:.1rem 0 .9rem">').concat([making(t) ? "In the making" : soonOnly(t) ? "Coming soon" : "", t.year, t.genre, t.runtime ? Math.floor(t.runtime / 3600) + "h " + Math.round(t.runtime % 3600 / 60) + "m" : ""].filter(Boolean).map((x) => "<em>".concat(esc(x), "</em>")).join(""), "</div>").concat(cdHTML(t, 1), "<p>").concat(esc(t.description), "</p>").concat(stillsH(t)).concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t), '<div class="acts"><button class="btn" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && t.status !== "soon" ? canPlay(t.id) ? "Watch now" : payWord(t.id) : "Play", '</button><button class="btn ghost" id="ls">').concat(has ? "Remove from list" : "Add to list", '</button><button class="btn ghost" id="fsh">Share</button>').concat(t.trailer_url ? '<button class="btn ghost" id="tr">Watch trailer</button>' : "").concat(t.in_production ? "" : donBtn(t), "</div>").concat(rc(t), "</div></div>");
+  m.innerHTML = py ? pyHTML(t, has, id) : '<div class="mbox"><div class="mart" style="background-image:'.concat(artf(t, "head"), ";background-position:").concat(pick(t, "head").pos, '"><button class="x" aria-label="Close">\u2715</button><h3>').concat(titleH(t), '</h3></div><div class="mbody"><div class="mchips" style="margin:.1rem 0 .9rem">').concat([making(t) ? "In the making" : soonOnly(t) ? comeOn(t) : "", t.year, t.genre, t.runtime ? Math.floor(t.runtime / 3600) + "h " + Math.round(t.runtime % 3600 / 60) + "m" : ""].filter(Boolean).map((x) => "<em>".concat(esc(x), "</em>")).join(""), "</div>").concat(cdHTML(t, 1), "<p>").concat(esc(t.description), "</p>").concat(stillsH(t)).concat(t.synopsis ? '<p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.synopsis), "</p>") : "").concat(t.behind ? '<details style="margin:.4rem 0 .8rem"><summary style="cursor:pointer;font-weight:700">Behind the film</summary><p style="white-space:pre-wrap;opacity:.88;font-size:.92rem">'.concat(esc(t.behind), "</p></details>") : "").concat(houseHTML(t)).concat(crewHTML(t)).concat(pricePanel(t)).concat(fundBox(t), '<div class="acts"><button class="btn" id="pl"'.concat(t.status === "soon" || making(t) ? " hidden" : "", ">")).concat(isPaid(t.id) && t.status !== "soon" ? canPlay(t.id) ? "Watch now" : payWord(t.id) : "Play", '</button><button class="btn ghost" id="ls">').concat(has ? "Remove from list" : "Add to list", '</button><button class="btn ghost" id="fsh">Share</button>').concat(t.trailer_url ? '<button class="btn ghost" id="tr">Watch trailer</button>' : "").concat(t.in_production ? "" : donBtn(t), "</div>").concat(rc(t), "</div></div>");
   document.body.appendChild(m);
   const close = () => m.remove();
   /* a long description shows three lines, then a More button opens the rest */

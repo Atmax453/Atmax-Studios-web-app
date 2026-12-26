@@ -1,0 +1,2 @@
+-- applied 26 Dec 2026 as migration release_films_on_time
+-- film_private.release_due() runs every minute (cron job "release-films"): status 'soon' becomes 'published' once publish_at has passed

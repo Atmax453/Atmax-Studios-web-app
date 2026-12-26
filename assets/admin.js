@@ -326,6 +326,25 @@ const ADMIN = (() => {
   const fld = (l, inp, h) => `<label class="fl"><b>${l}</b>${h ? `<small>${h}</small>` : ""}${inp}</label>`;
   const fbtn = (nm, tx, acc, more) => `<label class="dbn fpkb">${tx}<input type="file" name="${nm}" accept="${acc}" ${more || ""}></label>`;
   const DRV = `<details class="hlp"><summary>How to get a Google Drive link</summary><ol><li>Open the file in Google Drive and tap <b>Share</b>.</li><li>Under General access choose <b>Anyone with the link</b>.</li><li>Tap <b>Copy link</b> and paste it here.</li></ol></details>`;
+  /* release time: two boxes, Ghana time (the same as UTC). relAt says when, or what is missing */
+  const relOf = (e) => e.publish_at ? [new Date(e.publish_at).toISOString().slice(0, 10), new Date(e.publish_at).toISOString().slice(11, 16)] : ["", ""];
+  const relAt = (f) => {
+    const d = f.elements.rel_date, t = f.elements.rel_time;
+    if (d.validity.badInput) return { bad: "The release date is not complete. Fill in the day, month and year.", el: d };
+    if (t.validity.badInput) return { bad: "The release time is not complete. Fill in the hour, the minutes and AM or PM.", el: t };
+    if (!d.value && t.value) return { bad: "Choose the release date too.", el: d };
+    if (d.value && !t.value) return { bad: "Choose the release time too.", el: t };
+    if (!d.value) return { at: null };
+    const x = new Date(d.value + "T" + t.value + ":00Z");
+    return isNaN(x) || x.getUTCFullYear() < 2000 || x.getUTCFullYear() > 2100 ? { bad: "Check the year in the release date.", el: d } : { at: x };
+  };
+  const relSay = (f) => {
+    const n = f.querySelector("#reln"), x = relAt(f), soon = f.elements.status.value === "soon";
+    if (!n) return;
+    const w = x.at && x.at.toLocaleString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    n.classList.toggle("bad", !!x.bad);
+    n.textContent = x.bad || (!x.at ? soon ? "No release time yet. The film stays in Coming soon until you change it." : "Optional. Leave empty if it is out now." : x.at <= new Date() ? soon ? "That time has passed, so the film comes out as soon as you save." : "Came out on " + w + "." : "Stays in Coming soon, then comes out by itself on " + w + ", Ghana time.");
+  };
   function filmForm(e, opts) {
     const v = (x) => esc(x == null ? "" : x), stv = e.in_production ? "making" : e.status === "draft" || e.status === "soon" ? e.status : "published", AG = ["All ages", "7+", "12+", "16+", "18+"];
     const pz = ([k, , ar, , un, fn]) => `<section class="pz" data-k="${k}"><h4>${SW[k][0]}</h4><p>${SW[k][1]} Best size ${SW[k][2]}.</p><div class="fp" data-slot="${k}" style="aspect-ratio:${ar.replace(":", "/")};max-width:${k === "phone" ? 200 : k === "poster" ? 170 : 360}px"><i></i><span class="pze">${ic("pics")}Add a picture</span></div><small class="pzf">Tap the most important spot, like a face. It will never be cut off.</small><div class="pza">${fbtn(fn, "Choose picture", "image/*")}<button type="button" class="dbn" data-lk>Use a link</button><button type="button" class="dbn quiet" data-rm>Remove</button></div><div class="pzl" hidden><input name="${un}" value="${v(e[un])}" placeholder="Paste the picture link" aria-label="${SW[k][0]} link" inputmode="url"></div><input type="hidden" name="fx_${k}" value="${v(((e.focus || {})[k] || [50, 50]).join(" "))}"></section>`;
@@ -335,7 +354,7 @@ ${fld("Genre", `<input name="genre" value="${v(e.genre)}" placeholder="Tap below
 ${fld("What is it about?", `<textarea name="description" rows="4">${v(e.description)}</textarea>`, "Two or three sentences. People see this first.")}
 ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v(e.hook)}" placeholder="They should have stayed home">`, "Optional, up to 60 letters.")}
 <fieldset class="rds"><legend>Who can see it?</legend>${[["published", "Everyone", "People can watch it now."], ["soon", "Coming soon", "Finished, waiting for its date."], ["making", "In the making", "Still being funded or filmed."], ["draft", "Only you", "Hidden until you are ready."]].map((o) => `<label><input type="radio" name="status" value="${o[0]}" ${stv === o[0] ? "checked" : ""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")}</fieldset>
-<div data-if="published soon">${fld("Release date and time", `<input type="datetime-local" name="publish_at" value="${e.publish_at ? v(String(e.publish_at).slice(0, 16)) : ""}">`, "Optional, Ghana time. The film opens by itself at that time.")}</div>`,
+<div data-if="published soon"><div class="f2">${fld("Release date", `<input type="date" name="rel_date" value="${v(relOf(e)[0])}">`)}${fld("Release time", `<input type="time" name="rel_time" value="${v(relOf(e)[1])}">`)}</div><p class="reln" id="reln" role="status"></p></div>`,
       video: `<section class="fs"><h4>The film</h4><div class="seg"><label><input type="radio" name="source" value="link" checked><span>Use a link</span></label><label><input type="radio" name="source" value="upload"><span>Upload a file</span></label></div><div id="vl">${fld("Film link", `<input name="video_url" value="${v(e.video_url)}" placeholder="Paste the link here" inputmode="url">`, "From Google Drive, YouTube or Vimeo. Best for full films.")}${DRV}</div><div id="vf" style="display:none"><p class="dh0">Good for short films. Very big files may be refused, so use a link for those.</p>${fbtn("video_file", "Choose the film", "video/*")}</div></section>
 <section class="fs"><h4>The trailer</h4><p class="dh0">Upload it as a file and it also plays in the banner on the home page. A link only plays when people tap Trailer.</p><div class="pza">${fbtn("trailer_file", "Upload a trailer", "video/*")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.trailer_url ? "" : "hidden"}><input name="trailer_url" value="${v(e.trailer_url)}" placeholder="Paste the trailer link" aria-label="Trailer link" inputmode="url"></div></section>
 <section class="fs"><h4>Subtitles</h4><p class="dh0">Optional. They work with uploaded films, not YouTube or Drive links.</p><div class="pza">${fbtn("subtitles_file", "Choose subtitles file", ".vtt,.srt,text/vtt")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.subtitles_url ? "" : "hidden"}><input name="subtitles_url" value="${v(e.subtitles_url)}" placeholder="Paste the subtitles link" aria-label="Subtitles link" inputmode="url"></div></section>`,
@@ -366,6 +385,17 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     f.querySelectorAll("[data-ft]").forEach((b) => b.onclick = () => tab(b.dataset.ft));
     q("#fnext").onclick = () => tab(FT[FT.findIndex((x) => x[0] === S.ftab) + 1][0]);
     tab(FT.some((x) => x[0] === S.ftab) ? S.ftab : "about");
+    if (el.rel_time) {
+      el.rel_time.addEventListener("change", () => {
+        if (!el.rel_time.value || el.rel_date.value || el.rel_date.validity.badInput) return;
+        const n = new Date(), x = new Date(n.toISOString().slice(0, 10) + "T" + el.rel_time.value + ":00Z");
+        if (x <= n) x.setUTCDate(x.getUTCDate() + 1);
+        el.rel_date.value = x.toISOString().slice(0, 10);
+        relSay(f);
+      });
+      ["input", "change", "blur"].forEach((k) => f.addEventListener(k, () => relSay(f), true));
+      relSay(f);
+    }
     /* fields that only matter for some choices */
     const show = () => {
       f.querySelectorAll("[data-if]").forEach((x) => x.hidden = !x.dataset.if.split(" ").includes(el.status.value));
@@ -1681,6 +1711,14 @@ ${p.banner ? `<img class="fapb" data-fsrc="${esc(p.banner)}" alt="Wide picture">
         f.elements.title.focus();
         return toast("Give the film a title first.", 1);
       }
+      const rel = v.status === "published" || v.status === "soon" ? relAt(f) : { at: null };
+      if (rel.bad) {
+        f.__tab("about");
+        rel.el.focus();
+        relSay(f);
+        return toast(rel.bad, 1);
+      }
+      if (rel.at) v.status = rel.at > new Date() ? "soon" : "published";
       if (f.__busy()) return toast("Your stills are still being added. Try again in a moment.", 1);
       ok.textContent = "Saving\u2026";
       btn.disabled = true;
@@ -1727,7 +1765,7 @@ ${p.banner ? `<img class="fapb" data-fsrc="${esc(p.banner)}" alt="Wide picture">
         const had = S.edit && Array.isArray(S.edit.credits) ? S.edit.credits.length : 0;
         if (had && !cr.length && !confirm("This will remove all " + had + " cast and crew from the film. Is that what you want?")) throw new Error("Nothing was saved. The cast and crew are still there.");
         const dp = cr.find((x) => /^director$/i.test(x.r || ""));
-        const row = { donate_on: !!v.donate_on, in_production: v.status === "making", fund_goal: v.fund_goal ? +v.fund_goal : null, ep_slots: Math.max(0, Math.min(100, +v.ep_slots || 0)), ep_price: v.ep_price ? +v.ep_price : null, trailer_url: trailer || null, allow_rate: !!v.allow_rate, allow_comment: !!v.allow_comment, runtime: rt, title: v.title.trim(), title_sub: (v.title_sub || "").trim() || null, year: v.year ? +v.year : null, genre: v.genre || null, director: dp && window.PPL[dp.pid] ? window.PPL[dp.pid].name : null, series_name: (v.series_name || "").trim() || null, episode_no: v.episode_no ? +v.episode_no : null, subtitles_url: subs || null, credits: cr, stills: JSON.parse(v.stills_json || "[]"), description: v.description || null, synopsis: (v.synopsis || "").trim() || null, behind: (v.behind || "").trim() || null, poster_url: poster || null, video_url: S.FF ? null : video || null, row_id: v.row_id ? +v.row_id : null, featured: !!v.featured, status: v.status === "making" ? "soon" : v.status || "published", title_img: tpic || null, age_rating: v.age_rating || null, hook: (v.hook || "").trim() || null, banner_pc: imgs.pc, banner_phone: imgs.phone, header_img: imgs.head, focus, publish_at: v.publish_at && v.status !== "making" ? (/* @__PURE__ */ new Date(v.publish_at + ":00Z")).toISOString() : null };
+        const row = { donate_on: !!v.donate_on, in_production: v.status === "making", fund_goal: v.fund_goal ? +v.fund_goal : null, ep_slots: Math.max(0, Math.min(100, +v.ep_slots || 0)), ep_price: v.ep_price ? +v.ep_price : null, trailer_url: trailer || null, allow_rate: !!v.allow_rate, allow_comment: !!v.allow_comment, runtime: rt, title: v.title.trim(), title_sub: (v.title_sub || "").trim() || null, year: v.year ? +v.year : null, genre: v.genre || null, director: dp && window.PPL[dp.pid] ? window.PPL[dp.pid].name : null, series_name: (v.series_name || "").trim() || null, episode_no: v.episode_no ? +v.episode_no : null, subtitles_url: subs || null, credits: cr, stills: JSON.parse(v.stills_json || "[]"), description: v.description || null, synopsis: (v.synopsis || "").trim() || null, behind: (v.behind || "").trim() || null, poster_url: poster || null, video_url: S.FF ? null : video || null, row_id: v.row_id ? +v.row_id : null, featured: !!v.featured, status: v.status === "making" ? "soon" : v.status || "published", title_img: tpic || null, age_rating: v.age_rating || null, hook: (v.hook || "").trim() || null, banner_pc: imgs.pc, banner_phone: imgs.phone, header_img: imgs.head, focus, publish_at: rel.at ? rel.at.toISOString() : null };
         let tid;
         if (S.edit) {
           r = await sb.from("titles").update(row).eq("id", S.edit.id);
