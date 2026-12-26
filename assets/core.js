@@ -3869,7 +3869,7 @@ new MutationObserver(fixHero).observe(document.body, { childList: true, subtree:
           }
         }
         if (!has) continue;
-        if (el.closest(".player,.ptoast,.ytw,script,style,svg,#adm header,#lpv")) continue;
+        if (el.closest(".ghm,.player,.ptoast,.ytw,script,style,svg,#adm header,#lpv")) continue;
         const cs = getComputedStyle(el);
         if (cs.visibility === "hidden" || cs.display === "none") continue;
         const fg = P(cs.color);
