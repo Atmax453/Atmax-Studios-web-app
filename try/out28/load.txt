@@ -1,0 +1,2 @@
+ 07:33:31 up 2 min,  0 users,  load average: 1.63, 1.41, 0.59
+    versionName=69.0.3497.100
