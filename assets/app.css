@@ -707,7 +707,7 @@ body.tv #app>nav .tabs button:focus-visible,body.tv #tmo:focus-visible{backgroun
 .xi .wpill,.pyw{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:0;border-radius:999px;background:#fff;color:#141012;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .xi .wpill{margin-top:.55rem;min-height:44px;padding:.3rem .95rem;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.28);transition:transform .15s}
 .xi .wpill:hover{transform:scale(1.04)}.xi .wpill:active{transform:scale(.97)}.xi .wpill:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.xi .wpill span{display:inline}.wpill .pi,.pyw .pi{width:18px;height:18px;flex:none;margin-left:-.15rem}
+.xi .wpill span{display:inline}.wpill .pi,.pyw .pi{width:22px;height:22px;flex:none;margin-left:-.15rem}
 .wpr{font-style:normal;font-weight:700;background:#e30000;color:#fff;border-radius:999px;padding:.2rem .6rem;margin-right:-.45rem;font-size:.92em}
 .pyw[hidden]{display:none}@media(prefers-reduced-motion:reduce){.xi .wpill{transition:none}}
 .wpr,.wpr *{color:#fff!important}

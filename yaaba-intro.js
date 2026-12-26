@@ -4,7 +4,9 @@
  * One idea: a light passed from home to home. The five letters light up
  * one after the other, from the ground to the roof, with one plucked note each.
  *   1. when someone opens the films  - silent, once per visit
- *   2. before every film             - with sound
+ *   2. before every film             - with sound. Here the letters go on: each becomes an A, like a row of
+ *                                      roofs, the five join into one, and it turns on its side inside the red
+ *                                      square. That is the YAABA icon and also its play button (buildMorph).
  *   3. before every trailer          - shorter
  * It replaces atmax-intro.js (kept in the folder). Both give the page the same
  * window.ATMAXIntro controls, so the admin's animation settings work as before.
@@ -164,7 +166,7 @@
     }
     fit();
     window.addEventListener('resize', fit);
-    return { root: root, lights: lights, line: line, draw: draw, destroy: function () { window.removeEventListener('resize', fit); } };
+    return { o: o, svg: svg, root: root, lights: lights, line: line, draw: draw, destroy: function () { window.removeEventListener('resize', fit); } };
   }
 
   // about 2.8 seconds at normal speed; the admin's speed settings make it faster or slower
@@ -183,6 +185,80 @@
     gsap.set(L.line, { opacity: 0 });
     L.draw();
     tl.to(L.line, { opacity: 1, duration: 0.6, ease: 'sine.inOut' }, 2.0);
+    return tl;
+  }
+
+  // ---------------------------------------------------------------- before a film: YAABA becomes its icon
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function seg(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
+  function ease(x) { return x * x * x * (x * (6 * x - 15) + 10); }
+  function thump(vol) {
+    var c = AC; if (!c || c.state !== 'running') return;
+    var s = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    s.frequency.setValueAtTime(84, t); s.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    s.connect(g); g.connect(c.destination); s.start(t); s.stop(t + 1);
+  }
+  var MORPH = null;
+  function shapes() {
+    if (MORPH) return MORPH;
+    var roof = [[-50, 120], [0, 0], [50, 120], [20, 120], [0, 72], [-20, 120]], i;
+    // the Y upside down, and the A it becomes, corner by corner
+    var y = [[[-50, 120], [-50, 120]], [[-13, 48], [-20, 48]], [[-13, 0], [-1, 2.4]], [[0, 0], [0, 0]], [[13, 0], [1, 2.4]], [[13, 48], [20, 48]], [[50, 120], [50, 120]], [[20, 120], [20, 120]], [[0, 78], [0, 72]], [[-20, 120], [-20, 120]]];
+    // the round side of the B, as points that move to the right leg of the A
+    var p = document.createElementNS(NS, 'path'), b = [[[-44, 120], [-50, 120]], [[-44, 0], [0, 0]]], len, q;
+    p.setAttribute('d', 'M306 0H352C376 0 388 13 388 32C388 44 382 54 372 58C386 62 394 74 394 88C394 108 380 120 356 120');
+    len = p.getTotalLength();
+    for (i = 1; i <= 60; i++) { q = p.getPointAtLength(len * i / 60); b.push([[q.x - 350, q.y], [50 * i / 60, 120 * i / 60]]); }
+    b.push([[-6, 120], [20, 120]], [[-18, 120], [0, 72]], [[-30, 120], [-20, 120]]);
+    return (MORPH = { roof: roof.map(function (v) { return [v, v]; }), y: y, b: b });
+  }
+  function outline(pts, k) { return 'M' + pts.map(function (v) { return mix(v[0][0], v[1][0], k).toFixed(2) + ' ' + mix(v[0][1], v[1][1], k).toFixed(2); }).join('L') + 'Z'; }
+  function buildMorph(gsap, L, withSound) {
+    var S = shapes(), tl = gsap.timeline({ paused: true }), c = { t: 0 }, END = 5.6;
+    var box = el('rect', { fill: CFG.red, visibility: 'hidden' }, null), bg = L.o.querySelector('.atx-bg');
+    L.root.parentNode.insertBefore(box, L.root);
+    var words = Array.prototype.slice.call(L.root.childNodes, 0, 5), g = el('g', { visibility: 'hidden' }, L.root.parentNode), five = [], holes = [];
+    for (var i = 0; i < 5; i++) { five.push(el('path', { fill: '#fff' }, g)); }
+    [[350, 35, 'M334 22V48H350C358 48 362 43 362 35S358 22 350 22Z'], [351, 84, 'M334 70V98H352C361 98 366 93 366 84S361 70 352 70Z']].forEach(function (h) { holes.push({ x: h[0] - 350, y: h[1], e: el('path', { d: h[2], fill: CFG.red }, g) }); });
+    var one = el('path', { fill: '#fff', visibility: 'hidden', d: 'M-50 120L0 0L50 120H20L0 72L-20 120Z' }, L.root.parentNode);
+    var X = [50, 136, 244, 350, 450], CX = 250, CY = 80;
+    function show(e, on) { e.setAttribute('visibility', on ? 'visible' : 'hidden'); }
+    function paint() {
+      var t = c.t, i;
+      L.lights.forEach(function (q, k) { q.v = ease(seg(t, 0.2 + 0.17 * k, 0.85 + 0.17 * k)); });
+      if (t < 2.4) L.draw();
+      L.line.setAttribute('opacity', ease(seg(t, 1.35, 1.75)) * (1 - ease(seg(t, 2.1, 2.35))));
+      var m = ease(seg(t, 2.3, 2.95)), j = ease(seg(t, 3.05, 3.75)), u = ease(seg(t, 3.72, 4.55)), press = 1 - Math.sin(Math.PI * seg(t, 5.25, 5.55)) * 0.07;
+      var part = t < 2.3 ? 0 : t < 3.72 ? 1 : 2;
+      words.forEach(function (w) { show(w, part === 0); }); show(g, part === 1); show(one, part === 2); show(box, part === 2);
+      if (part === 1) {
+        for (i = 0; i < 5; i++) {
+          var x = CX + mix(X[i] - 250, (i - 2) * 100, m) * (1 - j), f = i === 0 ? 2 * m - 1 : 1;
+          if (Math.abs(f) < 0.03) f = 0.03;
+          five[i].setAttribute('d', outline(i === 0 ? S.y : i === 3 ? S.b : S.roof, m));
+          five[i].setAttribute('transform', 'translate(' + x + ' ' + (60 + 20 * j) + ') scale(1 ' + f + ') translate(0 -60)');
+        }
+        var hs = 1 - ease(Math.min(1, m * 2.2)), bx = CX + 100 * (1 - j);
+        holes.forEach(function (h) { show(h.e, hs > 0.01); h.e.setAttribute('transform', 'translate(' + (bx + h.x) + ' ' + h.y + ') scale(' + Math.max(hs, 0.001) + ') translate(' + (-350 - h.x) + ' ' + (-h.y) + ')'); });
+      } else if (part === 2) {
+        // the red screen closes in and becomes the icon; the A turns on its side inside it
+        var vb = L.svg.getAttribute('viewBox').split(' '), VW = +vb[2], VH = +vb[3], ic = VW < VH ? 240 : 198, k = ic / 300;
+        var w = mix(VW * 1.02, ic, u), h2 = mix(VH * 1.02, ic, u);
+        box.setAttribute('x', -w / 2); box.setAttribute('y', -h2 / 2); box.setAttribute('width', w); box.setAttribute('height', h2);
+        box.setAttribute('rx', mix(0, ic * 0.22, Math.min(1, u * 1.15)));
+        box.setAttribute('transform', 'translate(' + CX + ' ' + CY + ') scale(' + press + ')');
+        one.setAttribute('transform', 'translate(' + CX + ' ' + CY + ') scale(' + press + ') translate(' + 15 * k * u + ' 0) rotate(' + 90 * u + ') scale(' + mix(1, 1.76 * k, u) + ' ' + mix(1, 1.2833 * k, u) + ') translate(0 -60)');
+      }
+      bg.style.background = part === 2 ? '#160506' : '';
+    }
+    paint();
+    tl.to(c, { t: END, duration: END, ease: 'none', onUpdate: paint }, 0);
+    function at(t, fn) { tl.call(function () { if (withSound && CFG.sound) fn(); }, null, t); }
+    NOTES.forEach(function (n, k) { at(0.42 + 0.17 * k, function () { note(D * n, 0.42, (k - 2) * 0.16); if (k === 4) note(D / 2, 0.4, 0); }); });
+    [1, 4 / 3, 1.5, 2].forEach(function (n, k) { at(3.08 + 0.11 * k, function () { note(D * n, 0.16, [-0.45, 0.45, -0.2, 0.2][k]); }); });
+    at(4.42, function () { note(D / 2, 0.42, 0); note(D, 0.26, 0); thump(0.4); });
+    at(5.4, function () { note(D * 2, 0.26, 0); thump(0.3); });
     return tl;
   }
 
@@ -240,7 +316,7 @@
       window.addEventListener('keyup', onKeyUp, true);
       o.addEventListener('click', function () { exit(true); });
 
-      setTimeout(cleanup, 9000);   // whatever happens, the logo never stays in the way
+      setTimeout(cleanup, opts.morph ? 15000 : 9000);   // whatever happens, the logo never stays in the way
 
       ready.then(function () {
         if (finished) return;
@@ -252,7 +328,7 @@
           setTimeout(cleanup, 1500);
           return;
         }
-        tl = buildTimeline(gsap, L, opts.sound);
+        try { tl = (opts.morph ? buildMorph : buildTimeline)(gsap, L, opts.sound); } catch (e) { return cleanup(); }
         tl.timeScale(opts.speed || 1);
         tl.eventCallback('onUpdate', function () { if (!o.isConnected) cleanup(); });
         tl.eventCallback('onComplete', function () { gsap.delayedCall(opts.hold || 0, function () { exit(false); }); });
@@ -269,7 +345,7 @@
   // the three versions (lengths include the curtain / fade at the end)
   var CUTS = {
     site:    { theme: 'red', speed: 1, hold: 0.35, exitTime: 0.6, sound: false, exit: 'fade' },
-    film:    { theme: 'red', speed: 1, hold: 0.45, exitTime: 0.5, sound: true, exit: 'fade' },
+    film:    { theme: 'red', morph: true, speed: 1, hold: 0, exitTime: 0.5, sound: true, exit: 'fade' },
     trailer: { theme: 'red', speed: 1.2, hold: 0.15, exitTime: 0.35, sound: true, exit: 'fade' }
   };
   function preset(name, extra) {
