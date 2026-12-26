@@ -1,169 +1,200 @@
-12-26 07:33:07.931  1876  3228 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:33:07.957  1876  1893 I ActivityManager: Start proc 5358:com.atmaxstudios.dropin.test/u0a86 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
-12-26 07:33:08.179  5358  5379 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new (No such file or directory)
-12-26 07:33:08.179  5358  5379 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed (No such file or directory)
-12-26 07:33:08.237  1876  1893 I ActivityManager: Start proc 5380:com.android.chrome:webview_service/u0a72 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
-12-26 07:33:08.269  5358  5358 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:33:08.279  5358  5358 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
-12-26 07:33:08.295  1876  1893 I ActivityManager: Start proc 5399:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
-12-26 07:33:08.451  5358  5358 D Capacitor: Starting BridgeActivity
-12-26 07:33:08.508  1876  4636 I ActivityManager: Start proc 5457:com.android.chrome/u0a72 for service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/lib/x86_64, /system/lib64]]
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/lib/x86_64, /system/lib64]]
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:33:08.519  5358  5358 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:33:08.653  5399  5416 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:33:08.674  5358  5376 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
-12-26 07:33:11.303  1876  1899 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s308ms
-12-26 07:33:11.349  1715  2309 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
-12-26 07:33:11.349  1715  2309 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
-12-26 07:33:14.158  5358  5517 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
-12-26 07:33:31.693  5534  5534 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:31.910  5534  5534 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:33:32.932  5534  5534 D AndroidRuntime: Shutting down VM
-12-26 07:33:33.004  5550  5550 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:33.032  5550  5550 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:33:34.045  5550  5550 D AndroidRuntime: Shutting down VM
-12-26 07:33:38.263  5569  5569 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:38.294  5569  5569 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:33:38.311  5569  5569 D AndroidRuntime: Shutting down VM
-12-26 07:33:44.498  5583  5583 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:44.526  5583  5583 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:33:44.528  5583  5583 D AndroidRuntime: Shutting down VM
-12-26 07:33:46.584  5593  5593 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:46.612  5593  5593 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-26 07:33:46.614  5593  5593 D AndroidRuntime: Shutting down VM
-12-26 07:33:49.763  1876  2667 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:33:52.821  5614  5614 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:52.850  5614  5614 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:33:53.861  5614  5614 D AndroidRuntime: Shutting down VM
-12-26 07:33:57.111  5633  5633 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:33:57.139  5633  5633 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:33:58.151  5633  5633 D AndroidRuntime: Shutting down VM
-12-26 07:34:01.372  5651  5651 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:34:01.402  5651  5651 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:34:02.414  5651  5651 D AndroidRuntime: Shutting down VM
-12-26 07:34:08.675  5674  5674 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:34:08.703  5674  5674 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-26 07:34:09.720  5674  5674 D AndroidRuntime: Shutting down VM
-12-26 07:34:21.917  1876  2627 I ActivityManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=com.atmaxstudios.dropin://auth?error=access_denied flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:34:27.068  1876  3677 I ActivityManager: START u0 {act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth?code=wrong flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:34:32.217  1876  3225 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=0: from pid 5725
-12-26 07:34:32.217  1876  3225 I ActivityManager: Killing 5358:com.atmaxstudios.dropin.test/u0a86 (adj 0): stop com.atmaxstudios.dropin.test
-12-26 07:34:32.222  1876  3225 W ActivityManager: Force removing ActivityRecord{7a9fa69 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t6}: app died, no saved state
-12-26 07:34:32.295  1876  2025 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=0: clear data
-12-26 07:34:32.313  1876  2025 I ConditionProviders: Disallowing condition provider com.atmaxstudios.dropin.test
-12-26 07:34:32.373  1876  1891 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=-1: clearApplicationUserData
-12-26 07:34:32.587  2029  2029 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.atmaxstudios.dropin.test]
-12-26 07:34:32.826  2772  3106 W ErrorProcessor: onFatalError, processing error from engine(4)
-12-26 07:34:32.963  5804  5804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:34:33.085  5804  5804 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:34:33.138  5804  5804 D AndroidRuntime: Shutting down VM
-12-26 07:34:33.225  2439  3371 I Icing   : doRemovePackageData com.atmaxstudios.dropin.test
-12-26 07:34:33.281  5862  5862 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:34:33.312  5862  5862 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:34:33.318  5862  5862 D AndroidRuntime: Shutting down VM
-12-26 07:34:37.927  2772  3105 W ErrorProcessor: onFatalError, processing error from engine(4)
-12-26 07:34:38.354  1876  2025 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:34:38.380  1876  1893 I ActivityManager: Start proc 5984:com.atmaxstudios.dropin.test/u0a86 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
-12-26 07:34:38.476  5984  5984 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:34:38.478  5984  6007 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new (No such file or directory)
-12-26 07:34:38.478  5984  6007 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed (No such file or directory)
-12-26 07:34:38.504  5984  5984 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
-12-26 07:34:38.522  1876  1893 I ActivityManager: Start proc 6026:com.android.chrome:sandboxed_process0/u0i1 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
-12-26 07:34:38.558  5984  5984 D Capacitor: Starting BridgeActivity
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/lib/x86_64, /system/lib64]]
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/lib/x86_64, /system/lib64]]
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:34:38.664  5984  5984 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:34:38.691  6026  6041 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:34:38.804  5984  6003 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
-12-26 07:34:41.603  1876  1899 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s231ms
-12-26 07:34:41.682  1715  1796 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
-12-26 07:34:41.682  1715  1796 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
-12-26 07:34:44.650  5984  6107 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
-12-26 07:34:53.806  6116  6116 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:34:53.837  6116  6116 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:34:53.838  6116  6116 D AndroidRuntime: Shutting down VM
-12-26 07:34:53.902  6128  6128 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:34:53.930  6128  6128 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:34:53.932  6128  6128 D AndroidRuntime: Shutting down VM
-12-26 07:35:19.097  1876  3705 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=0: from pid 6188
-12-26 07:35:19.097  1876  3705 I ActivityManager: Killing 5984:com.atmaxstudios.dropin.test/u0a86 (adj 0): stop com.atmaxstudios.dropin.test
-12-26 07:35:19.103  1876  3705 W ActivityManager: Force removing ActivityRecord{6bb8ae4 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7}: app died, no saved state
-12-26 07:35:19.386  6190  6190 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:35:19.535  6190  6190 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:35:19.566  6190  6190 D AndroidRuntime: Shutting down VM
-12-26 07:35:19.570  2772  3021 W ErrorProcessor: onFatalError, processing error from engine(4)
-12-26 07:35:19.773  6205  6205 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:35:19.788  2772  2808 I earchbox:searc: Background concurrent copying GC freed 43785(1747KB) AllocSpace objects, 1(64KB) LOS objects, 41% free, 8MB/14MB, paused 18us total 384.523ms
-12-26 07:35:19.843  6205  6205 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:35:19.844  6205  6205 D AndroidRuntime: Shutting down VM
-12-26 07:35:19.868  6205  6217 I AndroidRuntime: NOTE: attach of thread 'Binder:6205_2' failed
-12-26 07:35:24.742  2772  3021 W ErrorProcessor: onFatalError, processing error from engine(4)
-12-26 07:35:24.889  1876  3677 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
-12-26 07:35:24.927  1876  1893 I ActivityManager: Start proc 6238:com.atmaxstudios.dropin.test/u0a86 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
-12-26 07:35:25.035  6238  6238 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:35:25.046  6238  6238 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
-12-26 07:35:25.053  6238  6238 I chromium: [INFO:aw_field_trial_creator.cc(54)] First-WebView-Experiment not found
-12-26 07:35:25.062  1876  1893 I ActivityManager: Start proc 6269:com.android.chrome:sandboxed_process0/u0i2 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
-12-26 07:35:25.090  6238  6238 D Capacitor: Starting BridgeActivity
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/lib/x86_64, /system/lib64]]
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:35:25.206  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:35:25.207  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:35:25.207  6238  6238 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-d_S07y9YU7Pyn899Jqqmsw==/lib/x86_64, /system/lib64]]
-12-26 07:35:25.207  6238  6238 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
-12-26 07:35:25.207  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
-12-26 07:35:25.207  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
-12-26 07:35:25.207  6238  6238 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
-12-26 07:35:25.251  6238  6249 I ios.dropin.tes: Background concurrent copying GC freed 38362(5MB) AllocSpace objects, 22(720KB) LOS objects, 49% free, 2MB/4MB, paused 4.566ms total 106.413ms
-12-26 07:35:25.297  6269  6293 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
-12-26 07:35:25.342  6238  6256 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
-12-26 07:35:28.352  1876  1899 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s413ms
-12-26 07:35:28.399  1715  1796 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
-12-26 07:35:28.399  1715  1796 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
-12-26 07:35:30.297  6238  6329 D ProfileInstaller: Skipping profile installation for com.atmaxstudios.dropin.test
-12-26 07:35:40.543  6337  6337 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:35:40.570  6337  6337 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:35:40.572  6337  6337 D AndroidRuntime: Shutting down VM
-12-26 07:35:40.629  6349  6349 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-26 07:35:40.655  6349  6349 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
-12-26 07:35:40.655  6349  6349 D AndroidRuntime: Shutting down VM
+12-26 08:00:49.449  2890  3115 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 08:00:51.175  2008  4357 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:00:51.226  2008  2026 I ActivityManager: Start proc 5573:com.atmaxstudios.dropin.test/u0a86 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
+12-26 08:00:51.563  5573  5594 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new (No such file or directory)
+12-26 08:00:51.563  5573  5594 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed (No such file or directory)
+12-26 08:00:51.576  2008  2026 I ActivityManager: Start proc 5595:com.android.chrome:webview_service/u0a74 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-26 08:00:51.581  5573  5573 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:00:51.596  5573  5573 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 08:00:51.607  2008  2994 I ActivityManager: Start proc 5614:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
+12-26 08:00:51.760  5573  5573 D Capacitor: Starting BridgeActivity
+12-26 08:00:51.875  2008  2026 I ActivityManager: Start proc 5672:com.android.chrome/u0a74 for service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService
+12-26 08:00:51.938  5573  5573 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:00:51.938  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:00:51.938  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:00:51.938  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:00:51.939  5573  5573 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/lib/x86_64, /system/lib64]]
+12-26 08:00:51.939  5573  5573 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:00:51.939  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:00:51.939  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:00:51.939  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:00:51.940  5573  5573 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:00:51.940  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:00:51.940  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:00:51.940  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:00:51.941  5573  5573 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/lib/x86_64, /system/lib64]]
+12-26 08:00:51.941  5573  5573 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:00:51.941  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:00:51.941  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:00:51.941  5573  5573 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:00:52.121  5573  5591 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 08:00:52.169  5573  5584 I ios.dropin.tes: Background concurrent copying GC freed 11925(740KB) AllocSpace objects, 14(2MB) LOS objects, 49% free, 2MB/4MB, paused 15.432ms total 88.599ms
+12-26 08:00:52.172  5614  5631 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:00:53.249  5573  5632 W chromium: [WARNING:spdy_session.cc(3097)] Received HEADERS for invalid stream 9
+12-26 08:00:53.250  5573  5632 W chromium: [WARNING:spdy_session.cc(3097)] Received HEADERS for invalid stream 5
+12-26 08:00:53.250  5573  5632 W chromium: [WARNING:spdy_session.cc(3097)] Received HEADERS for invalid stream 13
+12-26 08:00:53.278  5573  5632 W chromium: [WARNING:spdy_session.cc(3097)] Received HEADERS for invalid stream 11
+12-26 08:00:53.280  5573  5632 W chromium: [WARNING:spdy_session.cc(3097)] Received HEADERS for invalid stream 7
+12-26 08:00:53.670  2008  2032 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +2s460ms
+12-26 08:00:53.693  1959  1963 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
+12-26 08:00:53.693  1959  1963 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
+12-26 08:00:53.695  1959  1969 W SurfaceFlinger: Attempting to set client state on removed layer: Surface(name=9caf721 Splash Screen com.atmaxstudios.dropin.test)/@0xe820b31 - animation-leash#0
+12-26 08:00:53.695  1959  1969 W SurfaceFlinger: Attempting to destroy on removed layer: Surface(name=9caf721 Splash Screen com.atmaxstudios.dropin.test)/@0xe820b31 - animation-leash#0
+12-26 08:00:58.466  5573  5740 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-26 08:01:15.775  5756  5756 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:16.056  5756  5756 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:01:17.123  5756  5756 D AndroidRuntime: Shutting down VM
+12-26 08:01:17.213  5773  5773 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:17.256  5773  5773 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:01:18.321  5773  5773 D AndroidRuntime: Shutting down VM
+12-26 08:01:18.428  5787  5787 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:18.473  5787  5787 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:01:18.484  5787  5787 D AndroidRuntime: Shutting down VM
+12-26 08:01:18.495  5614  5631 I chromium: [INFO:audio_latency.cc(136)] audioHardwareBufferSize = 2308
+12-26 08:01:20.074  3005  3005 I LatinIme: onActivate() : EditorInfo = Package = com.atmaxstudios.dropin.test : Type = Text : Learning = Enable : Suggestion = Hide : AutoCorrection = Enable : Microphone = Show : Incognito = Disable
+12-26 08:01:20.120  3005  5806 I Delight5Facilitator: Totally 0 emoji shortcuts loaded.
+12-26 08:01:20.611  3005  3026 I putmethod.lati: Background concurrent copying GC freed 20067(1355KB) AllocSpace objects, 4(208KB) LOS objects, 50% free, 5MB/11MB, paused 2.297ms total 137.121ms
+12-26 08:01:21.994  3005  3005 W Conv2QueryExtension: Conv2Query not enabled due to current app [com.atmaxstudios.dropin.test] not in whitelist
+12-26 08:01:23.911  3005  5806 I Delight5Facilitator: Totally 211 emoji shortcuts loaded.
+12-26 08:01:24.120  3005  3026 I putmethod.lati: Background concurrent copying GC freed 123864(4MB) AllocSpace objects, 8(460KB) LOS objects, 48% free, 6MB/12MB, paused 1.036ms total 329.424ms
+12-26 08:01:24.120  5818  5818 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:24.293  5818  5818 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:01:24.721  5818  5818 D AndroidRuntime: Shutting down VM
+12-26 08:01:31.187  5836  5836 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:31.249  5836  5836 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:01:31.261  5836  5836 D AndroidRuntime: Shutting down VM
+12-26 08:01:33.340  5846  5846 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:33.384  5846  5846 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 08:01:33.391  5846  5846 D AndroidRuntime: Shutting down VM
+12-26 08:01:37.168  2008  2020 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:01:38.495  3005  5806 I Delight5Facilitator: Totally 211 emoji shortcuts loaded.
+12-26 08:01:38.549  3005  5806 I Delight5Facilitator: Totally 211 emoji shortcuts loaded.
+12-26 08:01:40.253  5906  5906 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:40.295  5906  5906 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:01:41.329  5906  5906 D AndroidRuntime: Shutting down VM
+12-26 08:01:44.976  5924  5924 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:45.019  5924  5924 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:01:46.046  5924  5924 D AndroidRuntime: Shutting down VM
+12-26 08:01:49.739  5944  5944 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:49.781  5944  5944 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:01:50.823  5944  5944 D AndroidRuntime: Shutting down VM
+12-26 08:01:57.463  5965  5965 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:01:57.504  5965  5965 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 08:01:58.527  5965  5965 D AndroidRuntime: Shutting down VM
+12-26 08:02:11.163  2008  2392 I ActivityManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=com.atmaxstudios.dropin://auth?error=access_denied flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:02:16.706  2008  2392 I ActivityManager: START u0 {act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth?code=wrong flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:02:22.242  2008  2871 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=0: from pid 6012
+12-26 08:02:22.242  2008  2871 I ActivityManager: Killing 5573:com.atmaxstudios.dropin.test/u0a86 (adj 0): stop com.atmaxstudios.dropin.test
+12-26 08:02:22.249  2008  2871 W ActivityManager: Force removing ActivityRecord{8bebc96 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t6}: app died, no saved state
+12-26 08:02:22.432  2008  2703 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=0: clear data
+12-26 08:02:22.446  2008  2024 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=-1: clearApplicationUserData
+12-26 08:02:22.464  2008  2703 I ConditionProviders: Disallowing condition provider com.atmaxstudios.dropin.test
+12-26 08:02:22.656  2167  2167 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.atmaxstudios.dropin.test]
+12-26 08:02:23.107  6067  6067 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:02:23.138  2890  2951 I earchbox:searc: Background concurrent copying GC freed 37734(1555KB) AllocSpace objects, 0(0B) LOS objects, 44% free, 7MB/13MB, paused 739us total 334.334ms
+12-26 08:02:23.337  2890  3117 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 08:02:23.342  6067  6067 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:02:23.346  6067  6067 D AndroidRuntime: Shutting down VM
+12-26 08:02:23.373  6067  6130 I AndroidRuntime: NOTE: attach of thread 'Binder:6067_2' failed
+12-26 08:02:23.482  2530  3527 I Icing   : doRemovePackageData com.atmaxstudios.dropin.test
+12-26 08:02:23.624  6133  6133 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:02:23.672  6133  6133 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:02:23.678  6133  6133 D AndroidRuntime: Shutting down VM
+12-26 08:02:28.367  2890  3117 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 08:02:28.711  2008  3264 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:02:28.786  2008  2026 I ActivityManager: Start proc 6224:com.atmaxstudios.dropin.test/u0a86 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
+12-26 08:02:28.994  1959  1963 W SurfaceFlinger: Attempting to set client state on removed layer: Surface(name=AppWindowToken{25ab4be token=Token{f795f79 ActivityRecord{e6f6440 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7}}})/@0x19f0e7a - animation-leash#0
+12-26 08:02:28.995  1959  1963 W SurfaceFlinger: Attempting to destroy on removed layer: Surface(name=AppWindowToken{25ab4be token=Token{f795f79 ActivityRecord{e6f6440 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7}}})/@0x19f0e7a - animation-leash#0
+12-26 08:02:29.104  6224  6224 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:02:29.107  6224  6250 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new (No such file or directory)
+12-26 08:02:29.107  6224  6250 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed (No such file or directory)
+12-26 08:02:29.159  6224  6224 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 08:02:29.168  2008  2026 I ActivityManager: Start proc 6253:com.android.chrome:sandboxed_process0/u0i1 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
+12-26 08:02:29.234  6224  6224 D Capacitor: Starting BridgeActivity
+12-26 08:02:29.361  6224  6224 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/lib/x86_64, /system/lib64]]
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:02:29.362  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:02:29.363  6224  6224 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:02:29.363  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:02:29.363  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:02:29.363  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:02:29.363  6224  6224 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/lib/x86_64, /system/lib64]]
+12-26 08:02:29.363  6224  6224 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:02:29.364  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:02:29.364  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:02:29.364  6224  6224 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:02:29.465  6253  6278 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:02:29.509  6224  6235 I ios.dropin.tes: Background concurrent copying GC freed 35889(5MB) AllocSpace objects, 18(640KB) LOS objects, 49% free, 2MB/4MB, paused 569us total 192.890ms
+12-26 08:02:29.557  6224  6247 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 08:02:32.903  2008  2032 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s921ms
+12-26 08:02:34.990  6224  6393 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-26 08:02:45.246  6412  6412 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:02:45.287  6412  6412 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:02:45.289  6412  6412 D AndroidRuntime: Shutting down VM
+12-26 08:02:45.380  6424  6424 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:02:45.421  6424  6424 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:02:45.426  6424  6424 D AndroidRuntime: Shutting down VM
+12-26 08:02:45.925  2008  2018 I system_server: Background concurrent copying GC freed 83927(4MB) AllocSpace objects, 39(1716KB) LOS objects, 37% free, 9MB/15MB, paused 15.017ms total 369.244ms
+12-26 08:03:10.961  2008  3265 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10086 user=0: from pid 6487
+12-26 08:03:10.962  2008  3265 I ActivityManager: Killing 6224:com.atmaxstudios.dropin.test/u0a86 (adj 0): stop com.atmaxstudios.dropin.test
+12-26 08:03:10.969  2008  3265 W ActivityManager: Force removing ActivityRecord{e6f6440 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7}: app died, no saved state
+12-26 08:03:11.218  6491  6491 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:03:11.420  6491  6491 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:03:11.436  6491  6491 D AndroidRuntime: Shutting down VM
+12-26 08:03:11.753  2890  2951 I earchbox:searc: Background concurrent copying GC freed 45816(1762KB) AllocSpace objects, 0(0B) LOS objects, 43% free, 7MB/13MB, paused 8.028ms total 313.048ms
+12-26 08:03:11.937  2890  3117 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 08:03:11.974  6503  6503 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:03:12.015  6503  6503 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:03:12.020  6503  6503 D AndroidRuntime: Shutting down VM
+12-26 08:03:12.024  6503  6517 I AndroidRuntime: NOTE: attach of thread 'Binder:6503_1' failed
+12-26 08:03:16.976  2890  3117 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 08:03:17.051  2008  4789 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 08:03:17.162  2008  2026 I ActivityManager: Start proc 6539:com.atmaxstudios.dropin.test/u0a86 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
+12-26 08:03:17.327  1959  2036 W SurfaceFlinger: Attempting to set client state on removed layer: Surface(name=AppWindowToken{ad36c74 token=Token{e43ec47 ActivityRecord{8780b86 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t8}}})/@0xf66fd10 - animation-leash#0
+12-26 08:03:17.327  1959  2036 W SurfaceFlinger: Attempting to destroy on removed layer: Surface(name=AppWindowToken{ad36c74 token=Token{e43ec47 ActivityRecord{8780b86 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t8}}})/@0xf66fd10 - animation-leash#0
+12-26 08:03:17.364  6539  6539 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:03:17.413  6539  6539 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 08:03:17.431  6539  6539 I chromium: [INFO:aw_field_trial_creator.cc(54)] First-WebView-Experiment not found
+12-26 08:03:17.434  2008  2026 I ActivityManager: Start proc 6565:com.android.chrome:sandboxed_process0/u0i2 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
+12-26 08:03:17.490  6539  6539 D Capacitor: Starting BridgeActivity
+12-26 08:03:17.609  6539  6539 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:03:17.609  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:03:17.609  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:03:17.609  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/lib/x86_64, /system/lib64]]
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:03:17.610  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:03:17.611  6539  6539 I ios.dropin.tes: Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.WebViewRenderProcessClient" on path: DexPathList[[zip file "/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/base.apk"],nativeLibraryDirectories=[/data/app/com.atmaxstudios.dropin.test-zfxgeVicShoBbk_4-cPqzw==/lib/x86_64, /system/lib64]]
+12-26 08:03:17.611  6539  6539 I ios.dropin.tes:   at java.lang.Integer com.getcapacitor.plugin.SystemBars.getWebViewMajorVersion() (SystemBars.java:362)
+12-26 08:03:17.611  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.lambda$initWindowInsetsListener$4(android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:193)
+12-26 08:03:17.611  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars.$r8$lambda$9nLiK2MWiiaeRVmLIwzvApTlfsQ(com.getcapacitor.plugin.SystemBars, android.view.View, androidx.core.view.WindowInsetsCompat) (SystemBars.java:-1)
+12-26 08:03:17.611  6539  6539 I ios.dropin.tes:   at androidx.core.view.WindowInsetsCompat com.getcapacitor.plugin.SystemBars$$ExternalSyntheticLambda1.onApplyWindowInsets(android.view.View, androidx.core.view.WindowInsetsCompat) (D8$$SyntheticClass:0)
+12-26 08:03:17.736  6539  6550 I ios.dropin.tes: Background concurrent copying GC freed 34390(5MB) AllocSpace objects, 20(680KB) LOS objects, 49% free, 2MB/5MB, paused 711us total 203.549ms
+12-26 08:03:17.790  6539  6558 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 08:03:17.795  6565  6591 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 08:03:21.233  1959  1969 W SurfaceFlinger: Attempting to set client state on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
+12-26 08:03:21.233  1959  1969 W SurfaceFlinger: Attempting to destroy on removed layer: Splash Screen com.atmaxstudios.dropin.test#0
+12-26 08:03:21.237  2008  2032 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s995ms
+12-26 08:03:21.237  1959  1963 W SurfaceFlinger: Attempting to set client state on removed layer: Surface(name=46bf7d1 Splash Screen com.atmaxstudios.dropin.test)/@0x7e507da - animation-leash#0
+12-26 08:03:21.237  1959  1963 W SurfaceFlinger: Attempting to destroy on removed layer: Surface(name=46bf7d1 Splash Screen com.atmaxstudios.dropin.test)/@0x7e507da - animation-leash#0
+12-26 08:03:23.171  6539  6628 D ProfileInstaller: Skipping profile installation for com.atmaxstudios.dropin.test
+12-26 08:03:33.524  6638  6638 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:03:33.565  6638  6638 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:03:33.569  6638  6638 D AndroidRuntime: Shutting down VM
+12-26 08:03:33.648  6650  6650 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 08:03:33.689  6650  6650 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 08:03:33.693  6650  6650 D AndroidRuntime: Shutting down VM
+12-26 08:03:38.086  2167  2193 I .gms.persisten: Background concurrent copying GC freed 108237(5MB) AllocSpace objects, 22(856KB) LOS objects, 39% free, 9MB/15MB, paused 843us total 146.630ms
+12-26 08:03:38.364  2008  2018 I system_server: Background concurrent copying GC freed 92591(4MB) AllocSpace objects, 32(1472KB) LOS objects, 38% free, 9MB/15MB, paused 1.230ms total 246.543ms
