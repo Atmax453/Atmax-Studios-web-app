@@ -1672,14 +1672,15 @@ const rail = (n, a) => {
   if (!a.length) return "";
   return '<section class="rw xr2'.concat(a.length < 4 && S.view === "home" && !S.q.trim() && !FEW() ? " hr2" : "", '"><h3 class="rowt">').concat(esc(n), '</h3><div class="rc xr1').concat(a.length === 1 && FEW() ? " one" : "", '"><button class="ar l" aria-label="Scroll left">\u2039</button><div class="rail xr">').concat(a.map(xcard).join("")).concat('</div><button class="ar r" aria-label="Scroll right">\u203A</button></div></section>');
 };
-/* "Browse by type": one button for each type that has a film. It opens on Action if there is an action film, or on the type of the newest film */
+/* "Browse by type": one button for each type that has a film, films that are coming soon included. It opens on Action if an action film is out, or on the type of the newest film that is out */
+const typed = () => S.T.filter((t) => outNow(t) || soonOnly(t));
 const typesOf = (L) => [...new Set([].concat(...L.map(genreSet)))].sort((a, b) => (b === "action") - (a === "action") || a.localeCompare(b));
-const typeFilms = (k) => S.T.filter((t) => outNow(t) && genreSet(t).includes(k)).sort((a, b) => b.id - a.id);
+const typeFilms = (k) => typed().filter((t) => genreSet(t).includes(k)).sort((a, b) => outNow(b) - outNow(a) || b.id - a.id);
 const typeCards = () => typeFilms(S.ty).map(xcard).join("");
 function typeRow(L) {
-  const ts = typesOf(L);
+  const ts = typesOf(typed());
   if (ts.length < 2) return "";
-  if (!ts.includes(S.ty)) S.ty = ts[0] === "action" ? "action" : genreSet([...L].sort((a, b) => b.id - a.id).find((t) => genreSet(t).length))[0];
+  if (!ts.includes(S.ty)) S.ty = typesOf(L)[0] === "action" ? "action" : (genreSet([...L].sort((a, b) => b.id - a.id).find((t) => genreSet(t).length) || {})[0] || ts[0]);
   return '<section class="rw xr2 tyw"><h3 class="rowt">Browse by type</h3><div class="tyb" role="group" aria-label="Type of film">'.concat(ts.map((k) => '<button type="button" data-ty="'.concat(esc(k), '" aria-pressed="').concat(k === S.ty, '">').concat(esc(cap1(k)), "</button>")).join(""), '</div><div class="rc xr1"><button class="ar l" aria-label="Scroll left">\u2039</button><div class="rail xr" aria-live="polite">').concat(typeCards(), '</div><button class="ar r" aria-label="Scroll right">\u203A</button></div></section>');
 }
 function typeWire() {
@@ -2109,7 +2110,7 @@ function body() {
       if (!off.has("trending now")) h += rail("Trending Now", [...OUT].sort((a, b) => (b.plays || 0) - (a.plays || 0) || b.id - a.id).slice(0, n));
       h += rail("New on " + (S.set.brand || "YAABA"), [...OUT].sort((a, b) => b.id - a.id).slice(0, n)) + typeRow(OUT) + makeRow() + soonRow();
       /* with the type buttons on the page, a row for each type would only repeat them */
-      const tys = typesOf(OUT);
+      const tys = typesOf(typed());
       if (tys.length > 1) {
         tys.forEach((k) => seen.add(k));
         OUT.forEach((t) => genreSet(t).length && done.add(t.id));
@@ -2127,7 +2128,7 @@ function body() {
       const gm = {};
       OUT.forEach((t) => genreSet(t).forEach((g) => (gm[g] = gm[g] || []).push(t)));
       Object.keys(gm).filter((g) => !seen.has(g) && !off.has(g)).sort((a, b) => gm[b].length - gm[a].length).forEach((g) => put(cap1(g), gm[g]));
-      h += rail("More films", OUT.filter((t) => !done.has(t.id))) + (typesOf(OUT).length > 1 ? "" : genreTiles(OUT)) + lbHTML();
+      h += rail("More films", OUT.filter((t) => !done.has(t.id))) + (typesOf(typed()).length > 1 ? "" : genreTiles(OUT)) + lbHTML();
     }
     if (FR() && f) h = frHome(f, hh, h);
   }
