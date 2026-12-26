@@ -1,0 +1,251 @@
+12-26 07:26:59.804  1606  3177 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 07:26:59.819  1606  2515 I ActivityManager: Start proc 5033:com.atmaxstudios.dropin.test/u0a77 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
+12-26 07:27:00.020  5033  5033 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:27:00.020  5033  5033 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:27:00.021  5033  5033 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:27:00.021  5033  5033 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:27:00.022  5033  5033 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:27:00.022  5033  5033 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:27:00.024  5033  5033 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:27:00.024  5033  5033 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:27:00.025  5033  5033 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:27:00.025  5033  5033 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:27:00.026  5033  5033 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:27:00.027  5033  5033 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:27:00.073  5033  5053 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new (No such file or directory)
+12-26 07:27:00.073  5033  5053 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed (No such file or directory)
+12-26 07:27:00.084  1606  1939 I ActivityManager: Start proc 5055:com.android.chrome:webview_service/u0a48 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-26 07:27:00.107  5033  5033 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 07:27:00.121  5033  5033 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 07:27:00.185  1606  4253 I ActivityManager: Start proc 5082:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
+12-26 07:27:00.238  5033  5033 D Capacitor: Starting BridgeActivity
+12-26 07:27:00.330  1606  1939 I ActivityManager: Start proc 5138:com.android.chrome/u0a48 for service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService
+12-26 07:27:00.408  5082  5108 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 07:27:00.466  5033  5050 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 07:27:03.064  1606  1671 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s255ms
+12-26 07:27:05.620  5033  5199 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-26 07:27:23.544  5239  5239 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:23.771  5239  5239 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 07:27:24.803  5239  5239 D AndroidRuntime: Shutting down VM
+12-26 07:27:24.954  5273  5273 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:24.998  5273  5273 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 07:27:26.018  5273  5273 D AndroidRuntime: Shutting down VM
+12-26 07:27:30.333  5292  5292 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:30.364  5292  5292 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 07:27:30.403  5292  5292 D AndroidRuntime: Shutting down VM
+12-26 07:27:36.691  5308  5308 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:36.722  5308  5308 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 07:27:36.725  5308  5308 D AndroidRuntime: Shutting down VM
+12-26 07:27:38.824  5318  5318 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:38.855  5318  5318 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-26 07:27:38.858  5318  5318 D AndroidRuntime: Shutting down VM
+12-26 07:27:42.034  1606  2006 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 07:27:45.149  5340  5340 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:45.189  5340  5340 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 07:27:46.205  5340  5340 D AndroidRuntime: Shutting down VM
+12-26 07:27:49.531  5359  5359 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:49.581  5359  5359 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 07:27:50.596  5359  5359 D AndroidRuntime: Shutting down VM
+12-26 07:27:53.900  5377  5377 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:27:53.938  5377  5377 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 07:27:54.952  5377  5377 D AndroidRuntime: Shutting down VM
+12-26 07:28:01.263  5396  5396 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:01.300  5396  5396 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 07:28:02.312  5396  5396 D AndroidRuntime: Shutting down VM
+12-26 07:28:14.507  1606  3555 I ActivityManager: START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=com.atmaxstudios.dropin://auth?error=access_denied flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 07:28:19.673  1606  1797 I ActivityManager: START u0 {act=android.intent.action.VIEW dat=com.atmaxstudios.dropin://auth?code=wrong flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 07:28:24.827  1606  1797 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10077 user=0: from pid 5445
+12-26 07:28:24.828  1606  1797 I ActivityManager: Killing 5033:com.atmaxstudios.dropin.test/u0a77 (adj 0): stop com.atmaxstudios.dropin.test
+12-26 07:28:24.833  1606  1797 W ActivityManager: Force removing ActivityRecord{40cab2e u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t6}: app died, no saved state
+12-26 07:28:24.835  1606  1797 I WindowManager: Failed to capture screenshot of Token{92116cf ActivityRecord{40cab2e u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t6 f}} appWin=Window{b3e2014 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} drawState=4
+12-26 07:28:25.028  2552  2780 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 07:28:25.106  5448  5448 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:25.124  2552  2564 I zygote  : Background concurrent copying GC freed 10113(690KB) AllocSpace objects, 1(68KB) LOS objects, 49% free, 5MB/10MB, paused 597us total 120.882ms
+12-26 07:28:25.157  5448  5448 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-26 07:28:25.159  1606  1632 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10077 user=0: clear data
+12-26 07:28:25.163  1606  1654 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10077 user=-1: clearApplicationUserData
+12-26 07:28:25.203  5448  5448 I AndroidRuntime: VM exiting with result code 0.
+12-26 07:28:25.224  1769  1769 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=com.atmaxstudios.dropin.test]
+12-26 07:28:25.301  2178  3411 I Icing   : doRemovePackageData com.atmaxstudios.dropin.test
+12-26 07:28:25.357  1769  1780 I zygote64: Background concurrent copying GC freed 53979(2MB) AllocSpace objects, 0(0B) LOS objects, 40% free, 8MB/14MB, paused 558us total 110.627ms
+12-26 07:28:25.456  5499  5499 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:25.506  5499  5499 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-26 07:28:25.521  5499  5499 I AndroidRuntime: VM exiting with result code 0.
+12-26 07:28:25.651  5588  5588 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:25.701  5588  5588 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-26 07:28:25.723  5588  5588 I AndroidRuntime: VM exiting with result code 0.
+12-26 07:28:25.880  5612  5612 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:25.911  5612  5612 D AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+12-26 07:28:25.914  5612  5612 I AndroidRuntime: VM exiting with result code 1.
+12-26 07:28:26.009  5628  5628 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:26.043  5628  5628 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:28:26.044  5628  5628 D AndroidRuntime: Shutting down VM
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: java.lang.SecurityException: WifiService: Neither user 2000 nor current process has android.permission.CHANGE_WIFI_STATE.
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1943)
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1889)
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at android.net.wifi.IWifiManager$Stub$Proxy.setWifiEnabled(IWifiManager.java:1263)
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at com.android.commands.svc.WifiCommand.run(WifiCommand.java:55)
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at com.android.commands.svc.Svc.main(Svc.java:41)
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-26 07:28:26.045  5628  5628 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:284)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: Error reporting crash
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:748)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:123)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:56)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4214)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4212)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4207)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:115)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-26 07:28:26.046  5628  5628 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1953)
+12-26 07:28:26.136  5639  5639 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:26.167  5639  5639 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:28:26.168  5639  5639 D AndroidRuntime: Shutting down VM
+12-26 07:28:30.075  2552  2693 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 07:28:31.204  1606  1632 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 07:28:31.225  1606  2999 I ActivityManager: Start proc 5670:com.atmaxstudios.dropin.test/u0a77 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
+12-26 07:28:31.299  5670  5670 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:28:31.300  5670  5670 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:28:31.300  5670  5670 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:28:31.301  5670  5670 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:28:31.303  5670  5670 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:28:31.303  5670  5670 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:28:31.305  5670  5670 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:28:31.305  5670  5670 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:28:31.306  5670  5670 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:28:31.306  5670  5670 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:28:31.308  5670  5670 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:28:31.309  5670  5670 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:28:31.324  5670  5670 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 07:28:31.328  5670  5690 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed_new (No such file or directory)
+12-26 07:28:31.328  5670  5690 E cr_VariationsUtils: Failed reading seed file "/data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed": /data/user/0/com.atmaxstudios.dropin.test/app_webview/variations_seed (No such file or directory)
+12-26 07:28:31.358  5670  5670 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 07:28:31.376  1606  3755 I ActivityManager: Start proc 5701:com.android.chrome:sandboxed_process0/u0i1 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
+12-26 07:28:31.455  5670  5670 D Capacitor: Starting BridgeActivity
+12-26 07:28:31.569  5701  5724 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 07:28:31.656  5670  5687 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 07:28:32.053  2178  2189 I zygote64: Background concurrent copying GC freed 5152(3MB) AllocSpace objects, 480(17MB) LOS objects, 15% free, 33MB/39MB, paused 636us total 121.402ms
+12-26 07:28:34.229  1606  1671 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s14ms
+12-26 07:28:36.609  5670  5768 D ProfileInstaller: Installing profile for com.atmaxstudios.dropin.test
+12-26 07:28:46.471  5777  5777 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:46.513  5777  5777 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:28:46.514  5777  5777 D AndroidRuntime: Shutting down VM
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: java.lang.SecurityException: WifiService: Neither user 2000 nor current process has android.permission.CHANGE_WIFI_STATE.
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1943)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1889)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.net.wifi.IWifiManager$Stub$Proxy.setWifiEnabled(IWifiManager.java:1263)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at com.android.commands.svc.WifiCommand.run(WifiCommand.java:55)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at com.android.commands.svc.Svc.main(Svc.java:41)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:284)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: Error reporting crash
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:748)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:123)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:56)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4214)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4212)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4207)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:115)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-26 07:28:46.515  5777  5777 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1953)
+12-26 07:28:46.604  5787  5787 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:28:46.636  5787  5787 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:28:46.640  5787  5787 D AndroidRuntime: Shutting down VM
+12-26 07:28:46.642  5787  5795 I AndroidRuntime: NOTE: attach of thread 'Binder:5787_1' failed
+12-26 07:29:11.806  1606  4219 I ActivityManager: Force stopping com.atmaxstudios.dropin.test appid=10077 user=0: from pid 5821
+12-26 07:29:11.806  1606  4219 I ActivityManager: Killing 5670:com.atmaxstudios.dropin.test/u0a77 (adj 0): stop com.atmaxstudios.dropin.test
+12-26 07:29:11.813  1606  4219 W ActivityManager: Force removing ActivityRecord{efd358 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7}: app died, no saved state
+12-26 07:29:11.820  1606  4219 I WindowManager: Failed to capture screenshot of Token{691fcb1 ActivityRecord{efd358 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity t7 f}} appWin=Window{e7e0278 u0 com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} drawState=4
+12-26 07:29:11.847  1606  4247 W ActivityManager: Service done with onDestroy, but not inDestroying: ServiceRecord{ab8b4fc u0 com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0}, app=ProcessRecord{e31867c 0:com.android.chrome:sandboxed_process0/u0a77i1}
+12-26 07:29:12.055  2552  2780 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 07:29:12.181  5825  5825 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:29:12.220  5825  5825 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:29:12.223  5825  5825 D AndroidRuntime: Shutting down VM
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: java.lang.SecurityException: WifiService: Neither user 2000 nor current process has android.permission.CHANGE_WIFI_STATE.
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1943)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1889)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.net.wifi.IWifiManager$Stub$Proxy.setWifiEnabled(IWifiManager.java:1263)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at com.android.commands.svc.WifiCommand.run(WifiCommand.java:55)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at com.android.commands.svc.Svc.main(Svc.java:41)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:284)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: Error reporting crash
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:748)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:123)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:56)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4214)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4212)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4207)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:115)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-26 07:29:12.224  5825  5825 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1953)
+12-26 07:29:12.358  5847  5847 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:29:12.402  5847  5847 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:29:12.420  5847  5847 D AndroidRuntime: Shutting down VM
+12-26 07:29:17.067  2552  2716 W ErrorProcessor: onFatalError, processing error from engine(4)
+12-26 07:29:17.456  1606  2514 I ActivityManager: START u0 {flg=0x10000000 cmp=com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity} from uid 2000
+12-26 07:29:17.471  1606  2006 I ActivityManager: Start proc 5874:com.atmaxstudios.dropin.test/u0a77 for activity com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity
+12-26 07:29:17.546  5874  5874 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:29:17.546  5874  5874 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:29:17.547  5874  5874 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:29:17.547  5874  5874 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:29:17.548  5874  5874 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:29:17.548  5874  5874 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:29:17.548  5874  5874 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:29:17.549  5874  5874 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:29:17.549  5874  5874 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:29:17.549  5874  5874 I zygote64:   at void com.getcapacitor.BridgeActivity.onCreate(android.os.Bundle) (BridgeActivity.java:28)
+12-26 07:29:17.550  5874  5874 I zygote64:   at void com.getcapacitor.CapacitorWebView.<init>(android.content.Context, android.util.AttributeSet) (CapacitorWebView.java:22)
+12-26 07:29:17.577  5874  5874 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 07:29:17.585  5874  5874 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-26 07:29:17.594  1606  2006 I ActivityManager: Start proc 5898:com.android.chrome:sandboxed_process0/u0i2 for webview_service com.atmaxstudios.dropin.test/org.chromium.content.app.SandboxedProcessService0
+12-26 07:29:17.603  5874  5874 I chromium: [INFO:aw_field_trial_creator.cc(54)] First-WebView-Experiment not found
+12-26 07:29:17.663  5874  5874 D Capacitor: Starting BridgeActivity
+12-26 07:29:17.819  5898  5931 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 07:29:17.876  5874  5892 W cr_CrashFileManager: /data/user/0/com.atmaxstudios.dropin.test/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 07:29:20.495  1606  1671 I ActivityManager: Displayed com.atmaxstudios.dropin.test/com.atmaxstudios.dropin.MainActivity: +3s34ms
+12-26 07:29:23.340  5874  5964 D ProfileInstaller: Skipping profile installation for com.atmaxstudios.dropin.test
+12-26 07:29:32.734  5973  5973 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:29:32.765  5973  5973 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:29:32.766  5973  5973 D AndroidRuntime: Shutting down VM
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: java.lang.SecurityException: WifiService: Neither user 2000 nor current process has android.permission.CHANGE_WIFI_STATE.
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1943)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:1889)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.net.wifi.IWifiManager$Stub$Proxy.setWifiEnabled(IWifiManager.java:1263)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at com.android.commands.svc.WifiCommand.run(WifiCommand.java:55)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at com.android.commands.svc.Svc.main(Svc.java:41)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:284)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: Error reporting crash
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.os.BinderProxy.transact(Binder.java:748)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:123)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:56)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4214)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4212)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:34)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4207)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:115)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)
+12-26 07:29:32.766  5973  5973 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:1953)
+12-26 07:29:32.854  5983  5983 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 07:29:32.885  5983  5983 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-26 07:29:32.886  5983  5983 D AndroidRuntime: Shutting down VM
