@@ -5,6 +5,7 @@ on:
   workflow_dispatch: {}       # lets you press "Run workflow" by hand
   push:
     paths:
+      - "brand/**"
       - "seo/**"               # rebuilds the pages whenever the page builder changes
 permissions:
   contents: write
@@ -21,6 +22,8 @@ jobs:
           node-version: 20
       - name: Build film and people pages
         run: node seo/build_seo.js
+      - name: Put the YAABA name on them
+        run: node brand/yaaba.js films people genre production-houses
       - name: Tell search engines about new pages (IndexNow)
         continue-on-error: true
         run: |

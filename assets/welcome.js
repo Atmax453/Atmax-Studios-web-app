@@ -9,7 +9,7 @@ var F=[["s1","TRESPASS","50% 60%"]];
 var tall=matchMedia("(max-width:640px) and (orientation:portrait)").matches,ar='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function pics(L){return L.map(function(x){var p=x[3]&&tall;return '<div class="s"><img alt="" data-s="'+W+(p?x[3]:x[0])+'.jpg" style="object-position:'+(p?"50% 0":x[2])+'"><p>'+x[1]+"</p></div>"}).join("")}
 var g=document.createElement("div");g.id="hello";g.className="gate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Welcome to ATMAX STUDIOS");
-g.innerHTML='<div class="gtop"><h1 class="mark" aria-label="ATMAX STUDIOS"><b aria-hidden="true">ATMAX</b><span aria-hidden="true">STUD<i>\u0131</i>OS</span></h1><p>Photos, videos and African films</p></div><div class="two"><div class="side" id="hiB">'+pics(B)+'<a href="/book/"><span><strong>Book a shoot</strong>Events, documentaries, portraits and tours<br><em>Start booking '+ar+'</em></span></a></div><div class="side" id="hiF">'+pics(F)+'<a href="/films/" id="hiW"><span><strong>Watch films</strong>African stories, ready to watch online<br><em>See the films '+ar+'</em></span></a></div></div><p>Already booked? <a href="/book/#my-booking">See my booking</a></p>';
+g.innerHTML='<div class="gtop"><h1 class="mark" aria-label="ATMAX STUDIOS"><b aria-hidden="true">ATMAX</b><span aria-hidden="true">STUD<i>\u0131</i>OS</span></h1><p>Photos, videos and African films</p></div><div class="two"><div class="side" id="hiB">'+pics(B)+'<a href="/book/"><span><b class="as">ATMAX STUDIOS</b><strong>Book a shoot</strong>Events, documentaries, portraits and tours<br><em>Start booking '+ar+'</em></span></a></div><div class="side" id="hiF">'+pics(F)+'<a href="/films/" id="hiW"><span><img class="yb" src="/assets/yaaba-white.svg" alt="YAABA" width="500" height="120"><strong>Watch films</strong>African stories, handed down<br><em>See the films '+ar+'</em></span></a></div></div><p>Already booked? <a href="/book/#my-booking">See my booking</a></p>';
 document.body.appendChild(g);
 /* the two sides take turns. Pointing at or tabbing to a side holds it still */
 var T=[];
@@ -20,7 +20,7 @@ function slide(d,late){var S=[].slice.call(d.querySelectorAll(".s")),N=S.length,
  T.push(setInterval(function(){if(held||document.hidden||!R.classList.contains("hi"))return;var x=load(n+1);if(x.complete){var k=(n+1)%N;if(x.naturalWidth)show(k);else n=k}},6000+late));
  d.onpointerenter=function(e){held=e.pointerType==="mouse"};d.onpointerleave=function(){held=false};d.onfocusin=function(e){if(e.target.matches(":focus-visible"))held=true};d.onfocusout=function(){held=false}}
 slide(document.getElementById("hiB"),0);slide(document.getElementById("hiF"),900);
-function set(on){R.classList.toggle("hi",on);if(A)A.inert=on;if(!on)scrollTo(0,0)}
+function set(on){try{window.filmTab&&window.filmTab(!on)}catch(x){}R.classList.toggle("hi",on);if(A)A.inert=on;if(!on)scrollTo(0,0)}
 set(true);
 /* the logo animation plays over the change from the choice to the films. People who turn off motion go straight in */
 function logo(){try{if(window.ATMAX_LOGO_LATER&&window.ATMAXIntro&&!matchMedia("(prefers-reduced-motion:reduce)").matches)window.ATMAXIntro.playSplash()}catch(x){}}

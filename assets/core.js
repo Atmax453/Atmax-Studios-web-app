@@ -66,12 +66,22 @@ const toLogin = (msg, mode) => {
 };
 /* the wide Creator Program strip that sits above the footer on every streaming page */
 const CSTRIP = '<section class="cprog"><div class="cpw"><h3>Creator Program</h3><p>Earn from your film, raise funds for the next one, or find paid film work. Love films? Fund one, or become an Executive Producer.</p><div class="cpb"><a class="btn" href="/filmmakers/">Join the program</a><a class="btn ghost" href="/filmmakers/roles/">See open roles</a><a class="btn ghost" href="/filmmakers/fund/">Fund a film</a></div></div></section>';
-const LEGAL = '<div class="legal"><a href="/films/">Films</a>\xB7<a href="/people/">Cast &amp; crew</a>\xB7<a href="/filmmakers/">Creator Program</a>\xB7<a href="/filmmakers/roles/">Open Roles</a>\xB7<a href="/about.html" target="_blank" rel="noopener">About</a>\xB7<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>\xB7<a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a></div>';
+const LEGAL = '<div class="legal"><a href="/films/">Films</a>\xB7<a href="/people/">Cast &amp; crew</a>\xB7<a href="/filmmakers/">Creator Program</a>\xB7<a href="/filmmakers/roles/">Open Roles</a>\xB7<a href="/about.html" target="_blank" rel="noopener">About</a>\xB7<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>\xB7<a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a><p>YAABA is owned by <b>ATMAX STUDIOS</b></p></div>';
 const esc = (s) => String(s != null ? s : "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let S = { set: {}, user: null, sub: null, view: "home", q: "", mode: "in", T: [], R: [], L: [], H: [], isAdmin: false, preview: false };
 window.__ROOT = S;
+/* the front page belongs to both businesses. Its browser tab says YAABA once the visitor is in the films */
+let tab0 = "";
+window.filmTab = (on) => {
+  tab0 = tab0 || document.title;
+  document.title = on ? "YAABA | African films" : tab0;
+  document.querySelectorAll('link[rel="icon"]').forEach((l) => {
+    l.dataset.h = l.dataset.h || l.getAttribute("href");
+    l.href = on ? "/yaaba-48.png" : l.dataset.h;
+  });
+};
 const studioMark = () => {
-  const d = S.set, nm = d.nostudio ? "" : esc(d.studio || "ATMAX STUDIOS"), lg = d.logo ? '<img class="sm-img" src="'.concat(esc(dimg(d.logo)), '" alt="').concat(esc(d.brand || "ATMAX"), '" onerror="this.style.display=\'none\'">') : "";
+  const d = S.set, nm = d.nostudio ? "" : esc(d.studio || "by ATMAX STUDIOS"), lg = d.logo ? '<img class="sm-img" src="'.concat(esc(dimg(d.logo)), '" alt="').concat(esc(d.brand || "YAABA"), '" onerror="this.style.display=\'none\'">') : "";
   return lg + (nm ? '<div class="sm-t">'.concat(nm, "</div>") : "");
 };
 const homeMark = () => {
@@ -79,7 +89,7 @@ const homeMark = () => {
   const m = studioMark();
   return m ? '<div class="hb">'.concat(m, "</div>") : "";
 };
-const brand = () => '<div class="logo">'.concat(S.set.logo ? '<img src="'.concat(esc(dimg(S.set.logo)), '" alt="').concat(esc(S.set.brand || "ATMAX"), '" height="30" onerror="this.replaceWith(document.createTextNode(this.alt))">') : esc(S.set.brand || "ATMAX"), "</div>");
+const brand = () => '<div class="logo">'.concat(S.set.logo ? '<img src="'.concat(esc(dimg(S.set.logo)), '" alt="').concat(esc(S.set.brand || "YAABA"), '" height="30" onerror="this.replaceWith(document.createTextNode(this.alt))">') : esc(S.set.brand || "YAABA"), "</div>");
 const FONTS = { clean: "system-ui,-apple-system,'Segoe UI',sans-serif", serif: "Georgia,'Times New Roman',serif", rounded: "ui-rounded,'Segoe UI',system-ui,sans-serif", cond: "'Arial Narrow','Roboto Condensed',sans-serif", poppins: "'Poppins',system-ui,sans-serif", montserrat: "'Montserrat',system-ui,sans-serif", playfair: "'Playfair Display',Georgia,serif", bebas: "'Bebas Neue',Impact,sans-serif", oswald: "'Oswald','Arial Narrow',sans-serif", lora: "'Lora',Georgia,serif" };
 const CK = ["accent", "ac2", "btx", "dark", "nt", "pg", "pg2", "pgd", "tx", "mu", "sf", "sx", "star"];
 const DEF = { accent: "#9b2c4b", btx: "#ffffff", dark: "#0e0b0c", nt: "#ffffff", pg: "#0a0809", pgd: "none", tx: "#f4ecef", mu: "#a89aa0", sf: "#ffffff", sx: "#141012", star: "#ffffff" };
@@ -289,7 +299,7 @@ async function go(msg) {
     if (dv.data === true) devWatch();
   }
   if (S.set.maint && !S.isAdmin) {
-    app.innerHTML = '<div class="login"><div class="card"><h1>Back soon</h1><p>'.concat(esc(S.set.brand || "ATMAX"), ' is down for maintenance.</p><button class="btn" id="mo">Sign out</button></div></div>');
+    app.innerHTML = '<div class="login"><div class="card"><h1>Back soon</h1><p>'.concat(esc(S.set.brand || "YAABA"), ' is down for maintenance.</p><button class="btn" id="mo">Sign out</button></div></div>');
     $("#mo").onclick = out;
     return;
   }
@@ -1060,7 +1070,7 @@ async function personSheet(key) {
     const cb = d.querySelector("#pclaim");
     if (cb) cb.onclick = () => claimProfile(e, d);
     const psb = d.querySelector("#pshare");
-    if (psb) psb.onclick = () => shareLink(pageUrl("people", e.id, e.n), e.n + " on ATMAX STUDIOS", d.querySelector("#pcm"));
+    if (psb) psb.onclick = () => shareLink(pageUrl("people", e.id, e.n), e.n + " on YAABA", d.querySelector("#pcm"));
     d.querySelector(".x").onclick = d.querySelector("#psc").onclick = () => d.remove();
     d.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
       document.querySelectorAll(".mod").forEach((m) => m.remove());
@@ -1170,13 +1180,13 @@ function houseSheet(id) {
   };
   d.querySelector(".x").onclick = d.querySelector("#hsx").onclick = () => d.remove();
   const hsb = d.querySelector("#hshare");
-  if (hsb) hsb.onclick = () => shareLink(pageUrl("production-houses", id, h.name), h.name + " on ATMAX STUDIOS", d.querySelector("#hcm"));
+  if (hsb) hsb.onclick = () => shareLink(pageUrl("production-houses", id, h.name), h.name + " on YAABA", d.querySelector("#hcm"));
   const hc = d.querySelector("#hclaim");
   if (hc) hc.onclick = async () => {
-    if (!confirm("Request to claim \u201C".concat(h.name, "\u201D? The ATMAX team will check that you really represent it before approving."))) return;
+    if (!confirm("Request to claim \u201C".concat(h.name, "\u201D? The YAABA team will check that you really represent it before approving."))) return;
     hc.disabled = true;
     const r = await sb.from("house_claims").insert({ house_id: +id, email: S.user.email, status: "pending" }), m = d.querySelector("#hcm");
-    m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this production house. We will get back to you." : r.error.message : "Request sent. The ATMAX team will review it, then your account becomes the production house account.";
+    m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this production house. We will get back to you." : r.error.message : "Request sent. The YAABA team will review it, then your account becomes the production house account.";
     if (r.error && !/duplicate|unique/i.test(r.error.message)) hc.disabled = false;
   };
   d.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
@@ -1217,11 +1227,11 @@ async function houseDash() {
     d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: h.logo_url, name: h.name, sq: true, sub: "Production house account", chips: [fl.length + " film" + (fl.length == 1 ? "" : "s")] }), '\n <div class="cst"><div><b>').concat(A("views"), "</b><small>views</small></div><div><b>").concat(A("uniq"), "</b><small>unique viewers</small></div><div><b>").concat(A("repeat"), "</b><small>watched again</small></div><div><b>").concat(A("buyers"), '</b><small>purchases</small></div></div>\n <div class="cst" style="grid-template-columns:1fr"><div><b>').concat(GH(A("share")), '</b><small>your share of the money made</small></div></div>\n <h4 style="margin:1rem 0 .4rem">Your films (').concat(fl.length, ")</h4>").concat(fl.map((t) => {
       const po = pick(t, "poster").src, x = sm[t.id] || {};
       return '<div class="pfm"><span class="pfo" style="cursor:default"><i style="'.concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(t.title), '</b><span class="mchips"><em>').concat(x.views || 0, " views</em><em>").concat(x.uniq || 0, " viewers</em><em>").concat(x.repeat || 0, " watched again</em><em>").concat(GH(x.share || 0), " your share</em></span>").concat(x.others ? "<small>Co-produced with ".concat(x.others, " other house").concat(x.others == 1 ? "" : "s", ". Figures are for the whole film.</small>") : "", "</span></span></div>");
-    }).join("") || '<p class="empty">No films linked to your house yet. The ATMAX team adds them.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Cast &amp; crew you worked with (').concat(team.size, ")</h4>").concat([...team.values()].sort((a, b) => b.films - a.films).map((e) => '<div class="pfm"><button class="pfo" data-pk="'.concat(esc(e.k), '"><span><b>').concat(esc(e.n)).concat(vb(e.id), "</b><small>").concat(esc([...e.roles].slice(0, 3).join(" \xB7 ")), " \xB7 ").concat(e.films, " film").concat(e.films == 1 ? "" : "s", "</small></span></button></div>")).join("") || '<p class="empty">Nobody listed yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Submit a film</h4>').concat(us.allowed ? us.pending >= 5 ? '<p class="empty">You have 5 films waiting for review. Wait until ATMAX reviews some before sending more.</p>' : '<form id="hsf"><label>Film title<input name="title" required maxlength="160"></label><label>Year<input name="year" type="number" min="1900" max="2100"></label><label>Genre<input name="genre" maxlength="60" placeholder="e.g. drama"></label><label>Description<textarea name="description" rows="4" maxlength="3000"></textarea></label><label>Poster picture (JPG, PNG or WebP)<input type="file" name="poster" accept="image/jpeg,image/png,image/webp"></label><label>Link to the film (YouTube, Vimeo or Google Drive, set to \u201Canyone with the link\u201D)<input name="video_link" type="url" required placeholder="https://"></label><label>Link to the trailer (optional)<input name="trailer_link" type="url" placeholder="https://"></label><label>Cast and crew: names and roles (we add them for you)<textarea name="cast_note" rows="4" maxlength="3000"></textarea></label><p style="font-size:.78rem;opacity:.65;margin:.4rem 0">Only upload films you own or have the rights to. ATMAX reviews every film before it goes live.</p><div class="acts"><button class="btn">Send for review</button></div><div class="ok" id="hsm" role="status"></div></form>' : '<p class="empty">Uploading unlocks when your house has '.concat(us.need || 3, " films on ATMAX (you have ").concat(us.films || 0, "), or when ATMAX unlocks it for you.</p>"), "\n ").concat(subs.length ? '<h4 style="margin:1rem 0 .4rem">Your submissions</h4>'.concat(subs.map((x) => '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(x.title), "</b><small>").concat(x.status == "pending" ? "Waiting for review" : x.status == "approved" ? "Accepted. ATMAX is preparing it for release" : "Not accepted").concat(x.admin_note ? " \xB7 " + esc(x.admin_note) : "", " \xB7 ").concat(esc(String(x.created_at).slice(0, 10)), "</small></span></span></div>")).join("")) : "", '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public page</h4><form id="hpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;border-radius:14px;margin-right:.8rem;background-image:').concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : "+", '<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the square to change your logo (JPG, PNG or WebP).</small></div>\n <label>About (max 1,500 characters)<textarea name="about" rows="5" maxlength="1500">').concat(esc(h.about || ""), '</textarea></label><label>Links, one per line<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(h).join("\n")), '</textarea></label>\n <div class="acts"><button class="btn">Save</button>').concat(fl.length ? '<button type="button" class="btn ghost" id="hps">Share our page</button>' : "", '<button type="button" class="btn ghost" id="hpc">Close</button></div><div class="ok" id="hpm" role="status"></div></form></div></div>');
+    }).join("") || '<p class="empty">No films linked to your house yet. The YAABA team adds them.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Cast &amp; crew you worked with (').concat(team.size, ")</h4>").concat([...team.values()].sort((a, b) => b.films - a.films).map((e) => '<div class="pfm"><button class="pfo" data-pk="'.concat(esc(e.k), '"><span><b>').concat(esc(e.n)).concat(vb(e.id), "</b><small>").concat(esc([...e.roles].slice(0, 3).join(" \xB7 ")), " \xB7 ").concat(e.films, " film").concat(e.films == 1 ? "" : "s", "</small></span></button></div>")).join("") || '<p class="empty">Nobody listed yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Submit a film</h4>').concat(us.allowed ? us.pending >= 5 ? '<p class="empty">You have 5 films waiting for review. Wait until YAABA reviews some before sending more.</p>' : '<form id="hsf"><label>Film title<input name="title" required maxlength="160"></label><label>Year<input name="year" type="number" min="1900" max="2100"></label><label>Genre<input name="genre" maxlength="60" placeholder="e.g. drama"></label><label>Description<textarea name="description" rows="4" maxlength="3000"></textarea></label><label>Poster picture (JPG, PNG or WebP)<input type="file" name="poster" accept="image/jpeg,image/png,image/webp"></label><label>Link to the film (YouTube, Vimeo or Google Drive, set to \u201Canyone with the link\u201D)<input name="video_link" type="url" required placeholder="https://"></label><label>Link to the trailer (optional)<input name="trailer_link" type="url" placeholder="https://"></label><label>Cast and crew: names and roles (we add them for you)<textarea name="cast_note" rows="4" maxlength="3000"></textarea></label><p style="font-size:.78rem;opacity:.65;margin:.4rem 0">Only upload films you own or have the rights to. YAABA reviews every film before it goes live.</p><div class="acts"><button class="btn">Send for review</button></div><div class="ok" id="hsm" role="status"></div></form>' : '<p class="empty">Uploading unlocks when your house has '.concat(us.need || 3, " films on YAABA (you have ").concat(us.films || 0, "), or when YAABA unlocks it for you.</p>"), "\n ").concat(subs.length ? '<h4 style="margin:1rem 0 .4rem">Your submissions</h4>'.concat(subs.map((x) => '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(x.title), "</b><small>").concat(x.status == "pending" ? "Waiting for review" : x.status == "approved" ? "Accepted. YAABA is preparing it for release" : "Not accepted").concat(x.admin_note ? " \xB7 " + esc(x.admin_note) : "", " \xB7 ").concat(esc(String(x.created_at).slice(0, 10)), "</small></span></span></div>")).join("")) : "", '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public page</h4><form id="hpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;border-radius:14px;margin-right:.8rem;background-image:').concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : "+", '<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the square to change your logo (JPG, PNG or WebP).</small></div>\n <label>About (max 1,500 characters)<textarea name="about" rows="5" maxlength="1500">').concat(esc(h.about || ""), '</textarea></label><label>Links, one per line<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(h).join("\n")), '</textarea></label>\n <div class="acts"><button class="btn">Save</button>').concat(fl.length ? '<button type="button" class="btn ghost" id="hps">Share our page</button>' : "", '<button type="button" class="btn ghost" id="hpc">Close</button></div><div class="ok" id="hpm" role="status"></div></form></div></div>');
     d.querySelector(".x").onclick = d.querySelector("#hpc").onclick = () => d.remove();
     d.querySelectorAll("[data-pk]").forEach((b) => b.onclick = () => personSheet(b.dataset.pk));
     const hps = d.querySelector("#hps");
-    if (hps) hps.onclick = () => shareLink(pageUrl("production-houses", h.id, h.name), h.name + " on ATMAX STUDIOS", d.querySelector("#hpm"));
+    if (hps) hps.onclick = () => shareLink(pageUrl("production-houses", h.id, h.name), h.name + " on YAABA", d.querySelector("#hpm"));
     const sf = d.querySelector("#hsf");
     if (sf) sf.onsubmit = async (ev) => {
       ev.preventDefault();
@@ -1301,10 +1311,10 @@ const bioHTML = (e) => {
 const claimBtn = (e) => S.user && !S.isAdmin && !S.me && e.id && !(window.PPL[e.id] && window.PPL[e.id].taken) ? '<button class="btn" id="pclaim">This is me \u2013 claim profile</button>' : "";
 async function claimProfile(e, d) {
   const m = d.querySelector("#pcm"), b = d.querySelector("#pclaim");
-  if (!confirm("Request to claim the profile \u201C".concat(e.n, "\u201D? The ATMAX team will check it is really you and approve."))) return;
+  if (!confirm("Request to claim the profile \u201C".concat(e.n, "\u201D? The YAABA team will check it is really you and approve."))) return;
   b.disabled = true;
   const r = await sb.from("person_claims").insert({ person_id: e.id, email: S.user.email, status: "pending" });
-  m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this profile. We will get back to you." : r.error.message : "Request sent. The ATMAX team will review it and your account will become a creator account once approved.";
+  m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this profile. We will get back to you." : r.error.message : "Request sent. The YAABA team will review it and your account will become a creator account once approved.";
   if (r.error && !/duplicate|unique/i.test(r.error.message)) b.disabled = false;
 }
 const SOCIALS = [["instagram", "Instagram", "instagram.com", "@yourname or https://instagram.com/\u2026"], ["linkedin", "LinkedIn", "linkedin.com", "https://linkedin.com/in/\u2026"], ["facebook", "Facebook", "facebook.com", "https://facebook.com/\u2026"], ["tiktok", "TikTok", "tiktok.com", "@yourname or https://tiktok.com/@\u2026"], ["youtube", "YouTube", "youtube.com", "https://youtube.com/@\u2026"], ["x", "X / Twitter", "x.com", "@yourname or https://x.com/\u2026"], ["imdb", "IMDb", "imdb.com", "https://imdb.com/name/\u2026"], ["web", "Website", "", "https://"]];
@@ -1360,7 +1370,7 @@ function nudgeEl() {
   el.className = "lnb";
   el.setAttribute("role", "alert");
   el.style.cssText = "background:#fff4d6;color:#4a3500;border:1.5px solid #e6b422;border-radius:14px;padding:.9rem 1rem;margin:.6rem 4%;display:flex;flex-direction:column;gap:.7rem;font-size:.95rem;line-height:1.4;position:relative;z-index:6";
-  el.innerHTML = '<div><b>\u26A0\uFE0F Add your page link to your bios</b><br>Put your ATMAX STUDIOS page link in your Instagram, LinkedIn and other social bios, so Google can show you as part of the film industry. Have you done it?</div><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button type="button" class="lnc" style="border:1.5px solid #4a3500;background:none;color:#4a3500;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer">Copy my link</button><button type="button" class="lnd" style="border:0;background:#1f9d55;color:#fff;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer">I have added it \u2713</button></div>';
+  el.innerHTML = '<div><b>\u26A0\uFE0F Add your page link to your bios</b><br>Put your YAABA page link in your Instagram, LinkedIn and other social bios, so Google can show you as part of the film industry. Have you done it?</div><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button type="button" class="lnc" style="border:1.5px solid #4a3500;background:none;color:#4a3500;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer">Copy my link</button><button type="button" class="lnd" style="border:0;background:#1f9d55;color:#fff;border-radius:999px;padding:.6rem 1.1rem;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer">I have added it \u2713</button></div>';
   el.querySelector(".lnc").onclick = async (ev) => {
     const ok = await copyText(pageUrl("people", S.me.id, S.me.name));
     ev.target.textContent = ok ? "Copied \u2713 Now paste it in your bios" : "Copy failed. Open Edit profile";
@@ -1404,7 +1414,7 @@ function savedPanel(me, roles) {
   return '<style>@keyframes cpop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}.cpok{animation:cpop .5s ease-out}@media(prefers-reduced-motion:reduce){.cpok{animation:none}}#cpcopy:active{transform:scale(.97)}#cpcm:empty{display:none!important}</style>'
     + '<div id="cpshare" style="display:flex;flex-direction:column;gap:1.3rem;border-radius:18px;padding:1.3rem;margin:.8rem 0 1.4rem;background:linear-gradient(160deg,rgba(155,44,75,.12),rgba(155,44,75,.03));border:1.5px solid rgba(155,44,75,.35)">'
     + '<div style="display:flex;align-items:center;gap:.9rem"><span class="cpok" style="flex:none;width:2.8rem;height:2.8rem;border-radius:50%;background:#1f9d55;color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center">\u2713</span><div><div style="font-weight:800;font-size:1.25rem;line-height:1.2">Your profile is saved</div><div style="opacity:.75;font-size:.95rem;margin-top:.15rem">One quick step so Google finds you</div></div></div>'
-    + st(1, "Copy your page link", "This is your own page on ATMAX STUDIOS.", copyBox)
+    + st(1, "Copy your page link", "This is your own page on YAABA.", copyBox)
     + st(2, "Paste it in your bios", "Add it to the link or website box on Instagram, LinkedIn, TikTok and Facebook.", '<div style="display:flex;gap:.6rem;flex-wrap:wrap">' + pill("https://www.instagram.com/accounts/edit/", "Open Instagram") + pill("https://www.linkedin.com/in/me/", "Open LinkedIn") + '</div>')
     + st(3, "That is it", "Google can then link your profiles to this page and show you as " + esc(job) + ".")
     + '</div>';
@@ -1467,7 +1477,7 @@ async function creatorSheet() {
     }
     d.querySelector(".x").onclick = d.querySelector("#cpc").onclick = () => d.remove();
     const cps = d.querySelector("#cps");
-    if (cps) cps.onclick = () => shareLink(pageUrl("people", me.id, me.name), me.name + " on ATMAX STUDIOS", d.querySelector("#cpm"));
+    if (cps) cps.onclick = () => shareLink(pageUrl("people", me.id, me.name), me.name + " on YAABA", d.querySelector("#cpm"));
     const f = d.querySelector("#cpf"), m = d.querySelector("#cpm");
     {
       const pk = d.querySelector("#cfpk");
@@ -1723,6 +1733,7 @@ function navPhone() {
   });
 }
 function draw() {
+  if (PAGE === "home" && !document.documentElement.classList.contains("hi")) filmTab(true);
   document.body.classList.add("dk");
   frSync();
   app.innerHTML = "<nav>".concat(brand(), '<div class="tabs"><button data-v="home" class="').concat(S.view == "home" ? "on" : "", '">Home</button><button data-v="list" class="').concat(S.view == "list" ? "on" : "", '">My list (').concat(S.L.length, ')</button><button data-v="history" class="').concat(S.view == "history" ? "on" : "", '">Watched</button></div>\n <input id="q" type="search" placeholder="Search titles" aria-label="Search titles" value="').concat(esc(S.q), '"><button class="btn ghost" id="sw" style="padding:.4rem .8rem">').concat(esc(S.sub.name), "</button>").concat(S.mh ? '<button class="btn ghost" id="tohs" style="padding:.4rem .8rem">Production house</button>' : "").concat(S.me ? '<button class="btn ghost" id="tocr" style="padding:.4rem .8rem">Creator</button>' : "").concat(S.me || S.mh ? '<button class="btn ghost" id="rgb" style="padding:.4rem .8rem">How ratings count</button>' : "").concat(S.isAdmin ? '<button class="btn ghost" id="toadm" style="padding:.4rem .8rem">Admin panel</button>' : "", '<button class="btn ghost" id="out" style="padding:.4rem .8rem">Sign out</button></nav>').concat(S.view === "home" ? homeMark() : "").concat(S.DX && (S.DX.re || S.DX.te || !S.T.length) ? '<div class="ann" style="background:#5a1a1a;color:#fff" role="alert">No films loaded. Rows found: '.concat(S.DX.rn, ", films found: ").concat(S.DX.tn, ", shown: ").concat(S.T.length, ". ").concat(esc(S.DX.te || S.DX.re || (S.DX.tn ? "All films are hidden (draft, future publish date, or row switched off)." : "Database returned no films for this visitor (check Row Level Security policy on titles).")), "</div>") : "").concat(S.set.announceOn && S.set.announce ? '<div class="ann" role="status">'.concat(esc(S.set.announce), "</div>") : "", '<div id="body"></div>');
@@ -2041,7 +2052,7 @@ function body() {
       /* 6 films or more: most watched, newest, one row for each genre. Rows with 3 films or fewer sit side by side on wide screens */
       const off = new Set(S.RALL.filter((x) => x.active === false).map((x) => x.name.toLowerCase())), n = OUT.length < 20 ? 6 : 12, done = new Set(), seen = new Set(["trending now"]);
       if (!off.has("trending now")) h += rail("Trending Now", [...OUT].sort((a, b) => (b.plays || 0) - (a.plays || 0) || b.id - a.id).slice(0, n));
-      h += rail("New on " + (S.set.brand || "ATMAX STUDIOS"), [...OUT].sort((a, b) => b.id - a.id).slice(0, n)) + makeRow() + soonRow();
+      h += rail("New on " + (S.set.brand || "YAABA"), [...OUT].sort((a, b) => b.id - a.id).slice(0, n)) + makeRow() + soonRow();
       const put = (name, a) => {
         a.forEach((t) => done.add(t.id));
         h += rail(name, a);
@@ -2301,7 +2312,7 @@ async function donate(id) {
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
   const q = [5, 10, 20, 50, 100].filter((x) => x >= min);
-  m.innerHTML = '<div class="mbox"><div class="mbody"><h3>'.concat(prod ? "Fund" : "Donate to", " ").concat(t ? esc(t.title) : esc(S.set.brand || "ATMAX STUDIOS"), "</h3><p>").concat(prod ? "This film is still being made. Your gift helps pay for the shoot and the people working on it." : t ? "Your donation supports this film and the people who made it." : "Your donation supports African film-makers on ATMAX STUDIOS.", " It is a gift, not a purchase, and it does not unlock any film. You choose the amount and pay safely with Mobile Money or card through Paystack.</p>", prod ? "<p><small>It is not refundable. ATMAX STUDIOS takes nothing from it. Paystack charges 1.95% for the payment. ".concat("", 'The rest is released to the film in five parts as the film is made. <a href="/filmmakers/#fund" target="_blank" rel="noopener">How funding works</a></small></p>') : "").concat(left > 0 ? '<div class="fbox"><label class="chk"><input type="checkbox" id="dep"> <b>Become an Executive Producer</b> for '.concat(GH(t.ep_price), " or more (").concat(left, " of ").concat(t.ep_slots, " spot").concat(t.ep_slots == 1 ? "" : "s", ' left)</label><p>Your name goes in the film\'s credits as Executive Producer, and you get your own producer profile page on ATMAX STUDIOS.</p><input id="dnm" maxlength="60" placeholder="Name to show in the credits" value="').concat(esc(S.me && S.me.name || ""), '" style="display:none;width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit"></div>') : hasEp ? "<p><small>All the Executive Producer spots on this film are taken. You can still donate any amount.</small></p>" : "", '<div class="dq">').concat(q.map((x) => '<button type="button" data-q="'.concat(x, '">').concat(GH(x), "</button>")).join(""), '</div><label class="dam"><b>GH\u20B5</b><input id="damt" type="number" inputmode="decimal" min="').concat(min, '" step="1" placeholder="Other amount" aria-label="Donation amount in cedis"></label><small>Smallest donation: ').concat(GH(min), '</small><div class="err" id="derr" role="alert"></div><div class="acts"><button class="don" id="dgo">Donate</button><button class="btn ghost" id="dc">Cancel</button></div></div></div>');
+  m.innerHTML = '<div class="mbox"><div class="mbody"><h3>'.concat(prod ? "Fund" : "Donate to", " ").concat(t ? esc(t.title) : esc(S.set.brand || "YAABA"), "</h3><p>").concat(prod ? "This film is still being made. Your gift helps pay for the shoot and the people working on it." : t ? "Your donation supports this film and the people who made it." : "Your donation supports African film-makers on YAABA.", " It is a gift, not a purchase, and it does not unlock any film. You choose the amount and pay safely with Mobile Money or card through Paystack.</p>", prod ? "<p><small>It is not refundable. YAABA takes nothing from it. Paystack charges 1.95% for the payment. ".concat("", 'The rest is released to the film in five parts as the film is made. <a href="/filmmakers/#fund" target="_blank" rel="noopener">How funding works</a></small></p>') : "").concat(left > 0 ? '<div class="fbox"><label class="chk"><input type="checkbox" id="dep"> <b>Become an Executive Producer</b> for '.concat(GH(t.ep_price), " or more (").concat(left, " of ").concat(t.ep_slots, " spot").concat(t.ep_slots == 1 ? "" : "s", ' left)</label><p>Your name goes in the film\'s credits as Executive Producer, and you get your own producer profile page on YAABA.</p><input id="dnm" maxlength="60" placeholder="Name to show in the credits" value="').concat(esc(S.me && S.me.name || ""), '" style="display:none;width:100%;box-sizing:border-box;padding:.6rem;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit"></div>') : hasEp ? "<p><small>All the Executive Producer spots on this film are taken. You can still donate any amount.</small></p>" : "", '<div class="dq">').concat(q.map((x) => '<button type="button" data-q="'.concat(x, '">').concat(GH(x), "</button>")).join(""), '</div><label class="dam"><b>GH\u20B5</b><input id="damt" type="number" inputmode="decimal" min="').concat(min, '" step="1" placeholder="Other amount" aria-label="Donation amount in cedis"></label><small>Smallest donation: ').concat(GH(min), '</small><div class="err" id="derr" role="alert"></div><div class="acts"><button class="don" id="dgo">Donate</button><button class="btn ghost" id="dc">Cancel</button></div></div></div>');
   document.body.appendChild(m);
   const close = () => m.remove();
   m.onclick = (e) => {
@@ -2804,7 +2815,7 @@ function detail(id) {
   cmWire(m, t);
   m.querySelector("#fsh").onclick = async () => {
     const b = m.querySelector("#fsh"), tmp = document.createElement("span");
-    await shareLink(pageUrl("films", t.id, t.title), t.title + " on ATMAX STUDIOS", tmp);
+    await shareLink(pageUrl("films", t.id, t.title), t.title + " on YAABA", tmp);
     if (tmp.textContent) {
       const o = b.textContent;
       b.textContent = /^http/.test(tmp.textContent) ? "Copy failed" : "Link copied";
@@ -3834,7 +3845,7 @@ async function tvPair() {
   const q = qrcode(0, "M");
   q.addData(location.origin + "/?pair=" + code);
   q.make();
-  m.innerHTML = '<div class="qrbox qrtv">'.concat(q.createSvgTag({ cellSize: 8, margin: 4, scalable: true }), '<h3 style="margin:.2rem 0">Sign in with your phone</h3><p style="margin:.3rem 0 1rem" id="qs">On your phone, sign in to ').concat(esc(S.set.brand || "ATMAX"), ', tap the Scan QR icon at the top and point the camera at this code.</p><button class="btn" id="g3">Close</button></div>');
+  m.innerHTML = '<div class="qrbox qrtv">'.concat(q.createSvgTag({ cellSize: 8, margin: 4, scalable: true }), '<h3 style="margin:.2rem 0">Sign in with your phone</h3><p style="margin:.3rem 0 1rem" id="qs">On your phone, sign in to ').concat(esc(S.set.brand || "YAABA"), ', tap the Scan QR icon at the top and point the camera at this code.</p><button class="btn" id="g3">Close</button></div>');
   document.body.appendChild(m);
   m.onclick = (e) => {
     if (e.target === m) stop();
@@ -3876,7 +3887,7 @@ async function approveTV(code) {
   m.className = "mod";
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
-  m.innerHTML = '<div class="qrbox"><h3 style="margin:.2rem 0">Sign in this TV?</h3><p style="margin:.3rem 0 1rem" id="as">This signs the TV in to your '.concat(esc(S.set.brand || "ATMAX"), ' account. Only approve it if you are looking at your own TV right now.</p><button class="btn" id="ay">Approve</button> <button class="btn ghost" id="an" style="color:#141012">Cancel</button></div>');
+  m.innerHTML = '<div class="qrbox"><h3 style="margin:.2rem 0">Sign in this TV?</h3><p style="margin:.3rem 0 1rem" id="as">This signs the TV in to your '.concat(esc(S.set.brand || "YAABA"), ' account. Only approve it if you are looking at your own TV right now.</p><button class="btn" id="ay">Approve</button> <button class="btn ghost" id="an" style="color:#141012">Cancel</button></div>');
   document.body.appendChild(m);
   const c = () => m.remove();
   m.querySelector("#an").onclick = c;
@@ -4049,7 +4060,7 @@ function showQR() {
   m.className = "mod";
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
-  m.innerHTML = '<div class="qrbox">'.concat(q.createSvgTag({ cellSize: 8, margin: 2, scalable: true })).concat(TV ? '<h3 style="margin:.2rem 0">Scan with your phone</h3><p style="margin:.3rem 0 1rem">Point your phone camera at the code to open '.concat(esc(S.set.brand || "ATMAX"), " on your phone.</p>") : '<h3 style="margin:.2rem 0">Scan to open '.concat(esc(S.set.brand || "ATMAX"), '</h3><p style="margin:.3rem 0 1rem">Let a friend scan this code with their phone camera, or open it on a TV or another screen.</p>'), '<button class="btn" id="g3">Close</button></div>');
+  m.innerHTML = '<div class="qrbox">'.concat(q.createSvgTag({ cellSize: 8, margin: 2, scalable: true })).concat(TV ? '<h3 style="margin:.2rem 0">Scan with your phone</h3><p style="margin:.3rem 0 1rem">Point your phone camera at the code to open '.concat(esc(S.set.brand || "YAABA"), " on your phone.</p>") : '<h3 style="margin:.2rem 0">Scan to open '.concat(esc(S.set.brand || "YAABA"), '</h3><p style="margin:.3rem 0 1rem">Let a friend scan this code with their phone camera, or open it on a TV or another screen.</p>'), '<button class="btn" id="g3">Close</button></div>');
   document.body.appendChild(m);
   const c = () => m.remove();
   m.onclick = (e) => {
