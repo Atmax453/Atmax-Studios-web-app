@@ -751,3 +751,12 @@ body.fr #app>nav #upb,body.fr #app>nav .btn:not(.ghost){background:#fff;color:#c
 .mn form label textarea{font-size:1rem;font-weight:400}.mn form small{font-size:.92rem;opacity:1!important}
 .mnq{margin-top:1.5rem;text-align:center}.mnq .acts{justify-content:center}.mnw{display:flex;justify-content:center}
 body.fr nav #tocr.mon,body.fr nav #tohs.mon{background:#fff;color:#160506;border-color:#fff}
+
+/* verified badge switch in the admin: grey when off, golden yellow when on */
+#adm .vtd{white-space:nowrap}#adm .vsw{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:none;cursor:pointer}#adm .vsw:disabled{cursor:progress}
+#adm .vsw .vfy{width:26px;height:26px;margin:0 10px 0 0;vertical-align:0}#adm .vsw .vs{fill:#8b8f98;transition:fill .18s}#adm .vsw .vc{stroke:#fff;transition:stroke .18s}
+#adm .vst{position:relative;flex:none;width:48px;height:28px;border-radius:99px;background:#8b8f98;transition:background .18s}#adm .vst::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s}
+#adm .vsw[aria-checked=true] .vs,#adm .vsw[aria-checked=true] .vst{fill:#f6b81c;background-color:#f6b81c}#adm .vsw[aria-checked=true] .vc{stroke:#2a1a00}#adm .vsw[aria-checked=true] .vst::after{transform:translateX(20px)}
+#adm .vsw:focus-visible{outline:3px solid #f6b81c;outline-offset:2px}#adm .vsl{display:block;color:var(--mu);font-size:.85rem;padding-left:4px}
+@media(prefers-reduced-motion:reduce){#adm .vsw *,#adm .vst::after{transition:none}}
+#adm .tcd .vtd{white-space:normal;gap:6px}
