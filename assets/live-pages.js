@@ -172,4 +172,28 @@
   }
   (KIND === "people" ? person : KIND === "films" ? film : house)().catch(() => {
   });
+  /* the owner's button: "Edit my page" on their own page, "This is me" on a page nobody has linked yet */
+  async function owner() {
+    const ppl = KIND === "people", hero = main.querySelector(".phero,.hero"), name = ((main.querySelector("h1") || {}).textContent || "").replace(/\s+/g, " ").trim();
+    if (KIND === "films" || !hero || !name) return;
+    let my = {};
+    try {
+      my = JSON.parse(localStorage.getItem("yaaba_mine") || "{}") || {};
+    } catch (e) {
+    }
+    const own = +(ppl ? my.p : my.h) || 0, to = ppl ? "/creator/" : "/house/", box = document.createElement("section");
+    let t = [ppl ? "This is your page" : "This is your production house", ppl ? "Change your photo, your story and your links, and see your views." : "Change your logo, your story and your links, and see your views.", ppl ? "Edit my page" : "Edit our page", to + "#edit"];
+    if (own && own !== ID) return;
+    if (!own) {
+      const r = await get("rpc/claimed_pages", {}).catch(() => null);
+      if (!r) return;
+      t = (r[ppl ? "p" : "h"] || []).map(Number).includes(ID) ? [ppl ? "Is this your page?" : "Is this your production house?", "Sign in with your own account to edit it.", "Sign in to edit", to + "#edit"] : [ppl ? "Are you " + name + "?" : "Do you represent " + name + "?", ppl ? "Link this page to your account, then change your photo, your story and your links." : "Link this page to your account, then change your logo, your story and your links.", ppl ? "This is me" : "This is our production house", to + "?claim=" + ID];
+    }
+    box.className = "ownr";
+    box.innerHTML = "<div><h2>" + esc(t[0]) + "</h2><p>" + esc(t[1]) + '</p></div><a href="' + t[3] + '">' + esc(t[2]) + "</a>";
+    if (own) hero.before(box);
+    else hero.after(box);
+  }
+  owner().catch(() => {
+  });
 })();

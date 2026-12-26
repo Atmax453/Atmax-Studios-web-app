@@ -41,7 +41,7 @@ const PV = /[?&]pv=1/.test(location.search) && window.parent !== window;
 if (PV) window.DEEP = null;
 const PAGE = window.ATMAX_PAGE || "home", navTo = (p) => {
   location.href = p;
-}, VPATH = { home: "/", list: "/my-list/", history: "/watched/" };
+}, MINE = PAGE === "creator" || PAGE === "house", VPATH = { home: "/", list: "/my-list/", history: "/watched/" };
 const saveSub = () => {
   try {
     sessionStorage.setItem("atmax_sub", S.sub && S.user ? JSON.stringify({ u: S.user.id, s: S.sub }) : "");
@@ -259,7 +259,7 @@ async function init() {
   } catch (e) {
   }
   if (PAGE === "login" && /[?&]m=up/.test(location.search)) S.mode = "up";
-  S.view = PAGE === "my-list" ? "list" : PAGE === "watched" ? "history" : "home";
+  S.view = PAGE === "my-list" ? "list" : PAGE === "watched" ? "history" : MINE ? "mine" : "home";
   try {
     await go();
   } catch (e) {
@@ -280,7 +280,16 @@ async function go(msg) {
       return login(m);
     }
     if (PAGE === "home") return guest();
-    return navTo(["admin", "profiles", "creator", "house"].indexOf(PAGE) > -1 ? "/login/" : "/");
+    if (PAGE === "creator" || PAGE === "house") {
+      /* come back here after signing in */
+      try {
+        localStorage.setItem("atmax_back", JSON.stringify({ u: location.pathname + location.search + location.hash, t: Date.now() }));
+      } catch (e) {
+      }
+      const k = PAGE === "creator" ? "your page" : "your production house";
+      return toLogin("Sign in to open " + k + ". If you have no account yet, sign up first.");
+    }
+    return navTo(["admin", "profiles"].indexOf(PAGE) > -1 ? "/login/" : "/");
   }
   const { data: p } = await sb.from("profiles").select("blocked,role").eq("id", S.user.id).single();
   if (!p || p.blocked) {
@@ -307,42 +316,19 @@ async function go(msg) {
     const b = JSON.parse(localStorage.getItem("atmax_back") || "null");
     if (b) {
       localStorage.removeItem("atmax_back");
-      if (Date.now() - b.t < 18e5 && /^\/filmmakers\/[\w\/#-]*$/.test(b.u)) return navTo(b.u);
+      if (Date.now() - b.t < 18e5 && /^\/(filmmakers\/[\w\/#-]*|(creator|house)\/(\?claim=\d+)?(#\w*)?)$/.test(b.u) && !MINE) return navTo(b.u);
     }
   } catch (e) {
   }
-  if (S.isAdmin && !S.preview) {
+  if (S.isAdmin && !S.preview && !MINE) {
     if (PAGE === "admin") return ADMIN.start();
     return navTo("/admin/");
   }
   if (PAGE === "admin") return navTo("/");
   if (PAGE === "login") return navTo(S.sub ? "/" : "/profiles/");
   if (PAGE === "profiles") return picker();
-  if (!S.sub) return navTo("/profiles/");
+  if (!S.sub && !MINE) return navTo("/profiles/");
   await browse();
-  if (PAGE === "creator" || PAGE === "house") {
-    const ok = PAGE === "creator" ? S.me : S.mh;
-    if (!ok) return navTo("/");
-    PAGE === "creator" ? creatorSheet() : houseDash();
-    const hm = () => {
-      const m = document.querySelector(".mod.sheet .mbody");
-      if (!m || m.querySelector(".hmb")) return;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn ghost hmb";
-      b.innerHTML = HOMEI + "Home";
-      b.onclick = () => navTo("/");
-      m.prepend(b);
-    };
-    hm();
-    const iv = setInterval(() => {
-      hm();
-      if (!document.querySelector(".mod.sheet")) {
-        clearInterval(iv);
-        navTo("/");
-      }
-    }, 400);
-  }
 }
 function resetScreen(user) {
   app.innerHTML = '<div class="login"><div class="card"><h1>Choose a new password</h1>\n <label for="np">New password</label><input id="np" type="password" autocomplete="new-password" minlength="6">\n <label for="np2">Repeat password</label><input id="np2" type="password" autocomplete="new-password" minlength="6">\n <div class="err" id="err" role="alert"></div>\n <button class="btn" id="sv">Save new password</button></div><div class="lbrand">'.concat(studioMark() || brand(), "</div></div>");
@@ -540,11 +526,20 @@ function devGate() {
   };
   (s || q).focus();
 }
+/* the ready-made public pages read this to know which page belongs to the person on this device */
+function mineNote() {
+  try {
+    if (S.me || S.mh) localStorage.setItem("yaaba_mine", JSON.stringify({ p: S.me ? +S.me.id : 0, h: S.mh ? +S.mh.id : 0 }));
+    else localStorage.removeItem("yaaba_mine");
+  } catch (e) {
+  }
+}
 async function out() {
   await sb.auth.signOut();
   S.user = null;
   S.me = null;
   S.mh = null;
+  mineNote();
   S.sub = null;
   S.isAdmin = false;
   S.preview = false;
@@ -614,8 +609,8 @@ async function picker(add, msg) {
   }
 }
 async function browse() {
-  const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills,title_sub";
-  let [r, t, m, h, ra] = await Promise.all([sb.from("rows").select("*").order("position"), sb.from("titles").select(g ? C : "*").order("id"), g ? E : sb.from("my_list").select("title_id").eq("sub_id", S.sub.id), g ? E : sb.from("watch_history").select("*").eq("sub_id", S.sub.id), sb.from("ratings").select("title_id,user_id,stars")]);
+  const g = !S.user, ns = g || !S.sub, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills,title_sub";
+  let [r, t, m, h, ra] = await Promise.all([sb.from("rows").select("*").order("position"), sb.from("titles").select(g ? C : "*").order("id"), ns ? E : sb.from("my_list").select("title_id").eq("sub_id", S.sub.id), ns ? E : sb.from("watch_history").select("*").eq("sub_id", S.sub.id), sb.from("ratings").select("title_id,user_id,stars")]);
   let tt = t;
   if (t.error) {
     const B = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at", alts = g ? [B + ",banner_url,phone_url,subtitles_url,kids_ok", B + ",banner_pc,banner_phone,header_img", B] : ["*"];
@@ -636,7 +631,7 @@ async function browse() {
   await loadPeople();
   S.me = null;
   S.mh = null;
-  if (S.user && !S.isAdmin) {
+  if (S.user) {
     try {
       const mr = await sb.rpc("my_person");
       S.me = mr.data && mr.data[0] || null;
@@ -650,6 +645,7 @@ async function browse() {
       S.mh = hr.data && hr.data[0] || null;
     } catch (e) {
     }
+    mineNote();
   }
   S.L = (m.data || []).map((x) => x.title_id);
   S.H = h.data || [];
@@ -1011,7 +1007,7 @@ function ratingGuideOnce() {
           clearInterval(t);
           return;
         }
-        if (!(S.me || S.mh) || S.isAdmin) return;
+        if (!(S.me || S.mh) || S.isAdmin || MINE) return;
         clearInterval(t);
         if (document.querySelector(".mod") || localStorage.getItem("atmax_rg_" + S.user.id)) return;
         ratingGuide();
@@ -1110,7 +1106,7 @@ async function personSheet(key) {
     }).join(""), '<div class="acts" style="justify-content:center">').concat(claimBtn(e)).concat(e.id ? '<button class="btn ghost" id="pshare">Share</button>' : "", '<button class="btn ghost" id="psc">Close</button></div><div class="ok" id="pcm" role="status"></div></div></div>');
     rowsMore(d);
     const cb = d.querySelector("#pclaim");
-    if (cb) cb.onclick = () => claimProfile(e, d);
+    if (cb) cb.onclick = () => navTo(S.me ? "/creator/#edit" : "/creator/?claim=" + +e.id);
     const psb = d.querySelector("#pshare");
     if (psb) psb.onclick = () => shareLink(pageUrl("people", e.id, e.n), e.n + " on YAABA", d.querySelector("#pcm"));
     d.querySelector(".x").onclick = d.querySelector("#psc").onclick = () => d.remove();
@@ -1215,7 +1211,7 @@ function houseSheet(id) {
   d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: h.logo_url, name: h.name, sq: true, sub: "Production house", chips: [fl.length + " film" + (fl.length == 1 ? "" : "s")] })).concat(h.about ? '<p style="margin:.6rem 0 0;font-size:.88rem;line-height:1.5;opacity:.85;text-align:left;white-space:pre-wrap">'.concat(esc(h.about), "</p>") : "").concat(l.length ? '<p style="margin:.5rem 0 0;font-size:.82rem">'.concat(l.map((u) => '<a href="'.concat(esc(u), '" target="_blank" rel="noopener nofollow" style="color:var(--acc,#c8101e);margin:0 .4rem">').concat(esc(hostOf(u)), "</a>")).join(""), "</p>") : "", '\n <h4 style="margin:1rem 0 .4rem">').concat(fl.length, " film").concat(fl.length == 1 ? "" : "s", "</h4>").concat(fl.map((t) => {
     const po = pick(t, "poster").src;
     return '<div class="pfm"><button class="pfo" data-f="'.concat(t.id, '"><i style="').concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(t.title), "</b><small>").concat(esc([t.year, t.genre].filter(Boolean).join(" \xB7 ")), "</small></span></button></div>");
-  }).join("") || '<p class="empty">No films yet.</p>', '<div class="acts" style="justify-content:center">').concat(fl.length ? '<button class="btn ghost" id="hshare">Share</button>' : "").concat(S.user && !S.isAdmin && !S.mh ? '<button class="btn" id="hclaim">This is our production house \u2013 claim it</button>' : "", '<button class="btn ghost" id="hsx">Close</button></div><div class="ok" id="hcm" role="status"></div></div></div>');
+  }).join("") || '<p class="empty">No films yet.</p>', '<div class="acts" style="justify-content:center">').concat(fl.length ? '<button class="btn ghost" id="hshare">Share</button>' : "").concat(S.mh ? +S.mh.id === +id ? '<button class="btn" id="hclaim">Edit our page</button>' : "" : '<button class="btn" id="hclaim">This is our production house</button>', '<button class="btn ghost" id="hsx">Close</button></div><div class="ok" id="hcm" role="status"></div></div></div>');
   document.body.appendChild(d);
   d.onclick = (ev) => {
     if (ev.target === d) d.remove();
@@ -1224,32 +1220,14 @@ function houseSheet(id) {
   const hsb = d.querySelector("#hshare");
   if (hsb) hsb.onclick = () => shareLink(pageUrl("production-houses", id, h.name), h.name + " on YAABA", d.querySelector("#hcm"));
   const hc = d.querySelector("#hclaim");
-  if (hc) hc.onclick = async () => {
-    if (!confirm("Request to claim \u201C".concat(h.name, "\u201D? The YAABA team will check that you really represent it before approving."))) return;
-    hc.disabled = true;
-    const r = await sb.from("house_claims").insert({ house_id: +id, email: S.user.email, status: "pending" }), m = d.querySelector("#hcm");
-    m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this production house. We will get back to you." : r.error.message : "Request sent. The YAABA team will review it, then your account becomes the production house account.";
-    if (r.error && !/duplicate|unique/i.test(r.error.message)) hc.disabled = false;
-  };
+  if (hc) hc.onclick = () => navTo(S.mh ? "/house/#edit" : "/house/?claim=" + +id);
   d.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
     document.querySelectorAll(".mod").forEach((m) => m.remove());
     detail(+b.dataset.f);
   });
 }
-async function houseDash() {
+async function housePage(d) {
   const h = S.mh;
-  if (!h) return;
-  const d = document.createElement("div");
-  d.className = "mod sheet";
-  d.style.zIndex = 1e5;
-  d.setAttribute("role", "dialog");
-  d.setAttribute("aria-modal", "true");
-  document.body.appendChild(d);
-  d.onclick = (ev) => {
-    if (ev.target === d) d.remove();
-  };
-  d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button><p class="empty">Loading your numbers\u2026</p></div></div>';
-  d.querySelector(".x").onclick = () => d.remove();
   const sr = await sb.rpc("house_stats"), st = sr.data || { films: [] }, us = (await sb.rpc("house_upload_status")).data || {}, subs = (await sb.from("film_submissions").select("id,title,status,admin_note,created_at").eq("house_id", h.id).order("created_at", { ascending: false })).data || [], sm = {};
   (st.films || []).forEach((x) => sm[x.title_id] = x);
   const A = (k) => (st.films || []).reduce((a, x) => a + +x[k], 0);
@@ -1267,19 +1245,20 @@ async function houseDash() {
       if (e.lt !== t.id) e.films++;
       e.lt = t.id;
     }));
-    d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: h.logo_url, name: h.name, sq: true, sub: "Production house account", chips: [fl.length + " film" + (fl.length == 1 ? "" : "s")] }), '\n <div class="cst"><div><b>').concat(A("views"), "</b><small>views</small></div><div><b>").concat(A("uniq"), "</b><small>unique viewers</small></div><div><b>").concat(A("repeat"), "</b><small>watched again</small></div><div><b>").concat(A("buyers"), '</b><small>purchases</small></div></div>\n <div class="cst" style="grid-template-columns:1fr"><div><b>').concat(GH(A("share")), '</b><small>your share of the money made</small></div></div>\n <h4 style="margin:1rem 0 .4rem">Your films (').concat(fl.length, ")</h4>").concat(fl.map((t) => {
-      const po = pick(t, "poster").src, x = sm[t.id] || {};
-      return '<div class="pfm"><span class="pfo" style="cursor:default"><i style="'.concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(t.title), '</b><span class="mchips"><em>').concat(x.views || 0, (+x.views === 1 ? " view" : " views") + "</em><em>").concat(x.uniq || 0, " viewer" + (+x.uniq === 1 ? "" : "s") + "</em><em>").concat(x.repeat || 0, " watched again</em><em>").concat(GH(x.share || 0), " your share</em></span>").concat(x.others ? "<small>Co-produced with ".concat(x.others, " other house").concat(x.others == 1 ? "" : "s", ". Figures are for the whole film.</small>") : "", "</span></span></div>");
-    }).join("") || '<p class="empty">No films linked to your house yet. The YAABA team adds them.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Cast &amp; crew you worked with (').concat(team.size, ")</h4>").concat([...team.values()].sort((a, b) => b.films - a.films).map((e) => '<div class="pfm"><button class="pfo" data-pk="'.concat(esc(e.k), '"><span><b>').concat(esc(e.n)).concat(vb(e.id), "</b><small>").concat(esc([...e.roles].slice(0, 3).join(" \xB7 ")), " \xB7 ").concat(e.films, " film").concat(e.films == 1 ? "" : "s", "</small></span></button></div>")).join("") || '<p class="empty">Nobody listed yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Submit a film</h4>').concat(us.allowed ? us.pending >= 5 ? '<p class="empty">You have 5 films waiting for review. Wait until YAABA reviews some before sending more.</p>' : '<form id="hsf"><label>Film title<input name="title" required maxlength="160"></label><label>Year<input name="year" type="number" min="1900" max="2100"></label><label>Genre<input name="genre" maxlength="60" placeholder="e.g. drama"></label><label>Description<textarea name="description" rows="4" maxlength="3000"></textarea></label><label>Poster picture (JPG, PNG or WebP)<input type="file" name="poster" accept="image/jpeg,image/png,image/webp"></label><label>Link to the film (YouTube, Vimeo or Google Drive, set to \u201Canyone with the link\u201D)<input name="video_link" type="url" required placeholder="https://"></label><label>Link to the trailer (optional)<input name="trailer_link" type="url" placeholder="https://"></label><label>Cast and crew: names and roles (we add them for you)<textarea name="cast_note" rows="4" maxlength="3000"></textarea></label><p style="font-size:.78rem;opacity:.65;margin:.4rem 0">Only upload films you own or have the rights to. YAABA reviews every film before it goes live.</p><div class="acts"><button class="btn">Send for review</button></div><div class="ok" id="hsm" role="status"></div></form>' : '<p class="empty">Uploading unlocks when your house has '.concat(us.need || 3, " films on YAABA (you have ").concat(us.films || 0, "), or when YAABA unlocks it for you.</p>"), "\n ").concat(subs.length ? '<h4 style="margin:1rem 0 .4rem">Your submissions</h4>'.concat(subs.map((x) => '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(x.title), "</b><small>").concat(x.status == "pending" ? "Waiting for review" : x.status == "approved" ? "Accepted. YAABA is preparing it for release" : "Not accepted").concat(x.admin_note ? " \xB7 " + esc(x.admin_note) : "", " \xB7 ").concat(esc(String(x.created_at).slice(0, 10)), "</small></span></span></div>")).join("")) : "", '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public page</h4><form id="hpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;border-radius:14px;margin-right:.8rem;background-image:').concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : "+", '<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the square to change your logo (JPG, PNG or WebP).</small></div>\n <label>About (max 1,500 characters)<textarea name="about" rows="5" maxlength="1500">').concat(esc(h.about || ""), '</textarea></label><label>Links, one per line<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(h).join("\n")), '</textarea></label>\n <div class="acts"><button class="btn">Save</button>').concat(fl.length ? '<button type="button" class="btn ghost" id="hps">Share our page</button>' : "", '<button type="button" class="btn ghost" id="hpc">Close</button></div><div class="ok" id="hpm" role="status"></div></form></div></div>');
-    d.querySelector(".x").onclick = d.querySelector("#hpc").onclick = () => d.remove();
-    d.querySelectorAll("[data-pk]").forEach((b) => b.onclick = () => personSheet(b.dataset.pk));
-    rowsMore(d);
-    const hps = d.querySelector("#hps");
-    if (hps) hps.onclick = () => shareLink(pageUrl("production-houses", h.id, h.name), h.name + " on YAABA", d.querySelector("#hpm"));
+    const row = (t) => {
+      const x = sm[t.id] || {}, full = S.mnt === "films";
+      return mnFilm(t, +x.buyers ? mnN(x.buyers, "purchase") + ", " + GH(x.share || 0) : [t.year, cap1(String(t.genre || "").split(",")[0].trim())].filter(Boolean).join(", "), mnN(x.views || 0, "view"), full ? [mnN(x.uniq || 0, "viewer"), (x.repeat || 0) + " watched again", GH(x.share || 0) + " your share"].concat(x.others ? ["Shared with " + mnN(x.others, "other house") + ", figures are for the whole film"] : []) : null);
+    };
+    const none = '<p class="mnm">No films linked to your house yet. The YAABA team adds them.</p>';
+    const send = us.allowed ? us.pending >= 5 ? '<p>You have 5 films waiting for review. Wait until YAABA reviews some before sending more.</p>' : '<form id="hsf"><label>Film title<input name="title" required maxlength="160"></label><label>Year<input name="year" type="number" min="1900" max="2100"></label><label>Genre<input name="genre" maxlength="60" placeholder="e.g. drama"></label><label>Description<textarea name="description" rows="4" maxlength="3000"></textarea></label><label>Poster picture (JPG, PNG or WebP)<input type="file" name="poster" accept="image/jpeg,image/png,image/webp"></label><label>Link to the film (YouTube, Vimeo or Google Drive, set to \u201Canyone with the link\u201D)<input name="video_link" type="url" required placeholder="https://"></label><label>Link to the trailer (optional)<input name="trailer_link" type="url" placeholder="https://"></label><label>Cast and crew: names and roles (we add them for you)<textarea name="cast_note" rows="4" maxlength="3000"></textarea></label><p style="font-size:.78rem;opacity:.65;margin:.4rem 0">Only upload films you own or have the rights to. YAABA reviews every film before it goes live.</p><div class="acts"><button class="btn">Send for review</button></div><div class="ok" id="hsm" role="status"></div></form>' : "<p>Sending films opens when your house has " + (us.need || 3) + " films on YAABA (you have " + (us.films || 0) + "), or when YAABA opens it for you.</p>";
+    const form = '<form id="hpf"><div class="mnph"><div class="crp sq" style="background-image:' + (h.logo_url ? "url('" + esc(h.logo_url) + "')" : "none") + '">' + (h.logo_url ? "" : "+") + '<input type="file" name="logo" aria-label="Choose a logo" accept="image/jpeg,image/png,image/webp"></div><span><b>Your logo</b><small id="cphn">Tap the square to change it (JPG, PNG or WebP).</small></span></div><label>About your production house<textarea name="about" rows="5" maxlength="1500" placeholder="Tell people about your work.">' + esc(h.about || "") + '</textarea></label><label>Links, one per line (up to 5)<textarea name="links" rows="3" placeholder="https://">' + esc(linksOf(h).join("\n")) + '</textarea></label><div class="ok" id="hpm" role="status"></div><div class="acts"><button class="btn">Save changes</button></div><p class="mnm">Your house name and film list are changed by the YAABA team only.</p></form>';
+    const buy = A("buyers");
+    d.innerHTML = mnTop({ img: h.logo_url, sq: true, name: h.name, sub: "Production house", tabs: [["", "Overview"], ["films", "Films and cast"], ["edit", "Edit page"], ["send", "Send a film"]] }) + (S.mnt === "films" ? mnCard("Films", fl.map(row).join("") || none) + mnCard("Cast and crew you worked with", '<div class="mnpp">' + [...team.values()].sort((a, b) => b.films - a.films).map((e) => (e.id ? '<a href="' + new URL(pageUrl("people", e.id, e.n)).pathname + '">' : "<span>") + "<b>" + esc(e.n) + vb(e.id) + "</b><small>" + esc([...new Set([...e.roles].map(shortRole))].slice(0, 3).join(", ")) + ", " + mnN(e.films, "film") + "</small>" + (e.id ? "</a>" : "</span>")).join("") + "</div>" + (team.size ? "" : '<p class="mnm">Nobody listed yet.</p>')) : S.mnt === "edit" ? '<div class="mncol">' + mnCard("Edit your public page", form) + "</div>" : S.mnt === "send" ? '<div class="mncol">' + mnCard("Send a film", send) + (subs.length ? mnCard("Films you sent", subs.map((x) => '<div class="mnf"><span><b>' + esc(x.title) + "</b><small>" + (x.status == "pending" ? "Waiting for review" : x.status == "approved" ? "Accepted. YAABA is preparing it for release" : "Not accepted") + (x.admin_note ? ". " + esc(x.admin_note) : "") + "</small></span><em>" + new Date(x.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + "</em></div>").join("")) : "") + "</div>" : mnStats([[A("views"), A("views") === 1 ? "View" : "Views"], [buy, buy === 1 ? "Purchase" : "Purchases"], [GH(A("share")), "Your share"]]) + '<div class="mng"><div>' + mnCard("Films", (fl.slice(0, 4).map(row).join("") || none) + (fl.length > 4 ? '<button class="btn ghost" data-go="films">See all ' + fl.length + " films</button>" : "")) + "</div><div>" + mnCard("Send a film", '<p>Send a new film for the YAABA team to check.</p><div class="acts"><button class="btn" data-go="send">Send a film</button></div>') + mnCard("Edit your page", '<p>Change your logo, your story and your links.</p><div class="acts"><button class="btn ghost" data-go="edit">Edit page</button></div>') + mnPub("production-houses", h) + "</div></div>");
+    mnWire(d, draw2, "production-houses", h);
     const sf = d.querySelector("#hsf");
     if (sf) sf.onsubmit = async (ev) => {
       ev.preventDefault();
-      const v = Object.fromEntries(new FormData(sf)), b = sf.querySelector("button"), m2 = d.querySelector("#hsm");
+      const v = Object.fromEntries(new FormData(sf)), b = sf.querySelector(".btn"), m2 = d.querySelector("#hsm");
       b.disabled = true;
       m2.textContent = "Sending\u2026";
       try {
@@ -1295,17 +1274,19 @@ async function houseDash() {
         const row = { house_id: h.id, title: (v.title || "").trim(), year: v.year ? +v.year : null, genre: (v.genre || "").trim() || null, description: (v.description || "").trim() || null, poster_url: poster, video_link: (v.video_link || "").trim(), trailer_link: (v.trailer_link || "").trim() || null, cast_note: (v.cast_note || "").trim() || null };
         const q = await sb.from("film_submissions").insert(row);
         if (q.error) throw new Error(/video_link|check/i.test(q.error.message) ? "Check that the film link starts with https://" : /row-level/i.test(q.error.message) ? "You can't send films right now." : q.error.message);
-        d.remove();
-        houseDash();
+        await housePage(d);
+        ptoast("Film sent. The YAABA team will check it.");
       } catch (er) {
         m2.textContent = er.message || "Something went wrong.";
         b.disabled = false;
       }
     };
     const f = d.querySelector("#hpf"), m = d.querySelector("#hpm");
+    if (!f) return;
+    d.querySelector("[name=logo]").onchange = (ev) => mnPicked(d, ev.target);
     f.onsubmit = async (ev) => {
       ev.preventDefault();
-      const v = Object.fromEntries(new FormData(f)), b = f.querySelector("button");
+      const v = Object.fromEntries(new FormData(f)), b = f.querySelector(".btn");
       b.disabled = true;
       m.textContent = "Saving\u2026";
       try {
@@ -1333,7 +1314,100 @@ async function houseDash() {
       }
     };
   };
+  S.mnd = draw2;
   draw2();
+}
+/* My page (/creator/) and My house (/house/): full pages with their own address. Parts: #films, #edit, #send */
+const mnN = (n, w) => (+n || 0).toLocaleString("en-GB") + " " + w + (+n === 1 ? "" : "s");
+const mnCard = (t, h) => '<section class="mnc"><h2>' + t + "</h2>" + h + "</section>";
+const mnStats = (a) => '<div class="mns">' + a.map((x) => "<div><b>" + x[0] + "</b><small>" + x[1] + "</small></div>").join("") + "</div>";
+const mnFilm = (t, sub, right, chips) => {
+  const po = pick(t, "poster").src;
+  return '<div class="mnf"><i style="' + (po ? "background-image:url('" + esc(po) + "')" : "") + '"></i><span><b>' + esc(t.title) + "</b><small>" + esc(sub) + "</small>" + (chips ? '<span class="mnk">' + chips.map((c) => "<u>" + esc(c) + "</u>").join("") + "</span>" : "") + "</span><em>" + right + "</em></div>";
+};
+const mnTop = (o) => '<header class="mnh"><div class="mna' + (o.sq ? " sq" : "") + '" style="' + (o.img ? "background-image:url('" + esc(o.img) + "')" + (/^[\d.]+% [\d.]+%$/.test(o.focus || "") ? ";background-position:" + o.focus : "") : "") + '">' + (o.img ? "" : esc(String(o.name).charAt(0))) + "</div><div><h1>" + esc(o.name) + (o.id ? vb(o.id) : "") + "</h1><p>" + esc(o.sub) + '</p></div></header><div class="mnt" role="group" aria-label="Parts of this page">' + o.tabs.map((t) => '<button type="button" data-go="' + t[0] + '" aria-pressed="' + (S.mnt === t[0]) + '">' + t[1] + "</button>").join("") + "</div>";
+const mnPub = (kind, x) => mnCard("Your public page", '<p>This is what everyone sees when they open your name.</p><div class="acts"><a class="btn" href="' + new URL(pageUrl(kind, x.id, x.name)).pathname + '">See it</a><button type="button" class="btn ghost" id="mnsh">Share link</button></div><div class="ok" id="mnsm" role="status"></div>');
+function mnPicked(d, i) {
+  const f = i.files && i.files[0];
+  if (!f) return;
+  i.parentNode.style.backgroundImage = "url('" + URL.createObjectURL(f) + "')";
+  d.querySelector("#cphn").textContent = "New picture chosen. Press Save changes to keep it.";
+}
+function mnWire(d, redraw, kind, x) {
+  d.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
+    if (S.mnt === b.dataset.go) return;
+    history.pushState(null, "", location.pathname + (b.dataset.go ? "#" + b.dataset.go : ""));
+    S.mnt = b.dataset.go;
+    redraw();
+    scrollTo(0, 0);
+    const n = d.querySelector('.mnt [aria-pressed="true"]');
+    if (n) n.focus({ preventScroll: true });
+  });
+  const sh = d.querySelector("#mnsh");
+  if (sh) sh.onclick = () => shareLink(pageUrl(kind, x.id, x.name), x.name + " on YAABA", d.querySelector("#mnsm"));
+}
+const mnPart = () => {
+  const k = location.hash.slice(1);
+  return ["films", "edit"].concat(PAGE === "house" ? ["send"] : []).includes(k) ? k : "";
+};
+if (MINE) ["popstate", "hashchange"].forEach((n) => addEventListener(n, () => {
+  const k = mnPart();
+  if (k === S.mnt || S.q || !S.mnd) return;
+  S.mnt = k;
+  S.mnd();
+}));
+async function mineDraw() {
+  const cr = PAGE === "creator", own = cr ? S.me : S.mh, B = $("#body"), on = $(cr ? "#tocr" : "#tohs");
+  S.mnt = mnPart();
+  S.mnd = null;
+  if (on) on.classList.add("mon");
+  B.innerHTML = '<main><div class="mn"><p class="mnl" role="status">Loading\u2026</p></div></main>' + LEGAL;
+  const d = B.querySelector(".mn"), cl = +(location.search.match(/[?&]claim=(\d+)/) || [])[1] || 0;
+  if (own) {
+    if (cl) history.replaceState(null, "", location.pathname + location.hash);
+    await (cr ? creatorPage : housePage)(d);
+  } else await claimPage(d, cr, cl);
+  if (TV && d.isConnected && document.activeElement === document.body) {
+    const f = d.querySelector("button,a");
+    if (f) f.focus({ preventScroll: true });
+  }
+}
+/* nobody linked to this account yet: ask for a page, or say where the request is */
+async function claimPage(d, cr, id) {
+  const tb = cr ? "person_claims" : "house_claims", col = cr ? "person_id" : "house_id", all = (cr ? window.PPL : window.HS) || {}, kind = cr ? "people" : "production-houses", nm = (x) => x ? esc(x.name) : "this page";
+  const L = ((await sb.from(tb).select("id," + col + ",status").eq("user_id", S.user.id)).data || []), mine = L.find((x) => +x[col] === id) || (id ? null : L.find((x) => x.status === "pending") || L[0]), x = all[id || mine && mine[col]];
+  const box = (t, p, b) => {
+    d.innerHTML = '<div class="mncol mnq">' + mnCard(t, "<p>" + p + '</p><div class="ok" id="mnsm" role="status"></div><div class="acts">' + b + "</div>") + "</div>";
+  };
+  const back = x ? '<a class="btn ghost" href="' + new URL(pageUrl(kind, x.id, x.name)).pathname + '">Back to the page</a>' : '<a class="btn ghost" href="/">Go to YAABA home</a>';
+  const sent = () => box("Request sent", "The YAABA team checks that " + (cr ? "you are really " + nm(x) : "you really represent " + nm(x)) + ". Once they approve, open <b>" + (cr ? "My page" : "My house") + "</b> in the menu to edit it.", back);
+  if (mine && !S.isAdmin && mine.status !== "approved") return mine.status === "pending" ? sent() : box("Request not approved", "The YAABA team did not approve your request for " + nm(x) + '. If this is a mistake, contact us from the <a href="/about.html">About page</a>.', back);
+  if (!id || !x) return box(cr ? "No page linked yet" : "No production house linked yet", cr ? "Your account is not linked to a cast or crew page. Find your name, open it and press <b>This is me</b>." : "Your account is not linked to a production house. Find your house, open it and press <b>This is our production house</b>.", '<a class="btn" href="/' + kind + '/">' + (cr ? "Find my name" : "Find our house") + "</a>");
+  const who = '<div class="mnw"><div class="mna' + (cr ? "" : " sq") + '" style="' + (x.photo_url || x.logo_url ? "background-image:url('" + esc(x.photo_url || x.logo_url) + "')" : "") + '">' + (x.photo_url || x.logo_url ? "" : esc(x.name.charAt(0))) + "</div></div>";
+  const tk = ((await sb.rpc("claimed_pages")).data || {})[cr ? "p" : "h"] || [];
+  if (tk.map(Number).includes(id)) return box("This page already has an owner", nm(x) + " is linked to another account. If it is yours, sign out, then sign in with the email you used before.", '<button class="btn" id="mnso">Sign out</button>' + back), d.querySelector("#mnso").onclick = out;
+  box(cr ? "Are you " + nm(x) + "?" : "Do you represent " + nm(x) + "?", S.isAdmin ? "You are signed in as the YAABA admin, so the page is linked to this account straight away." : "Your account is " + esc(S.user.email || "") + ". The YAABA team checks every request before the page becomes yours.", '<button class="btn" id="mncl">' + (cr ? "Yes, this is me" : "Yes, this is our house") + "</button>" + back);
+  d.querySelector(".mnc").insertAdjacentHTML("afterbegin", who);
+  d.querySelector("#mncl").onclick = async (ev) => {
+    const b = ev.currentTarget, m = d.querySelector("#mnsm");
+    b.disabled = true;
+    m.textContent = "Sending\u2026";
+    const row = { email: S.user.email, status: "pending" };
+    row[col] = id;
+    let r = await sb.from(tb).insert(row);
+    if (r.error && /duplicate|unique/i.test(r.error.message)) r = {};
+    if (!r.error && S.isAdmin) {
+      const c = await sb.from(tb).select("id").eq(col, id).eq("user_id", S.user.id).single();
+      r = c.error ? c : await sb.rpc(cr ? "approve_claim" : "approve_house_claim", { cid: c.data.id });
+      if (!r.error) return navTo(location.pathname);
+    }
+    if (r.error) {
+      m.textContent = r.error.message || "It was not sent. Check your internet, then try again.";
+      b.disabled = false;
+      return;
+    }
+    sent();
+  };
 }
 const linksOf = (e) => {
   let l = e && e.links;
@@ -1352,15 +1426,7 @@ const bioHTML = (e) => {
   const b = p.bio, l = linksOf(p);
   return (b ? '<p style="margin:.6rem 0 0;font-size:.88rem;line-height:1.5;opacity:.85;text-align:left;white-space:pre-wrap">'.concat(esc(b), "</p>") : "") + (l.length ? '<p style="margin:.5rem 0 0;font-size:.82rem">'.concat(l.map((u) => '<a href="'.concat(esc(u), '" target="_blank" rel="noopener nofollow" style="color:var(--acc,#c8101e);margin:0 .4rem">').concat(esc(hostOf(u)), "</a>")).join(""), "</p>") : "");
 };
-const claimBtn = (e) => S.user && !S.isAdmin && !S.me && e.id && !(window.PPL[e.id] && window.PPL[e.id].taken) ? '<button class="btn" id="pclaim">This is me \u2013 claim profile</button>' : "";
-async function claimProfile(e, d) {
-  const m = d.querySelector("#pcm"), b = d.querySelector("#pclaim");
-  if (!confirm("Request to claim the profile \u201C".concat(e.n, "\u201D? The YAABA team will check it is really you and approve."))) return;
-  b.disabled = true;
-  const r = await sb.from("person_claims").insert({ person_id: e.id, email: S.user.email, status: "pending" });
-  m.textContent = r.error ? /duplicate|unique/i.test(r.error.message) ? "You already asked to claim this profile. We will get back to you." : r.error.message : "Request sent. The YAABA team will review it and your account will become a creator account once approved.";
-  if (r.error && !/duplicate|unique/i.test(r.error.message)) b.disabled = false;
-}
+const claimBtn = (e) => !e.id ? "" : S.me ? +S.me.id === +e.id ? '<button class="btn" id="pclaim">Edit my page</button>' : "" : '<button class="btn" id="pclaim">This is me</button>';
 const SOCIALS = [["instagram", "Instagram", "instagram.com", "@yourname or https://instagram.com/\u2026"], ["linkedin", "LinkedIn", "linkedin.com", "https://linkedin.com/in/\u2026"], ["facebook", "Facebook", "facebook.com", "https://facebook.com/\u2026"], ["tiktok", "TikTok", "tiktok.com", "@yourname or https://tiktok.com/@\u2026"], ["youtube", "YouTube", "youtube.com", "https://youtube.com/@\u2026"], ["x", "X / Twitter", "x.com", "@yourname or https://x.com/\u2026"], ["imdb", "IMDb", "imdb.com", "https://imdb.com/name/\u2026"], ["web", "Website", "", "https://"]];
 const socialKey = (l) => {
   if (l && l.k && SOCIALS.some((x) => x[0] === l.k)) return l.k;
@@ -1482,24 +1548,13 @@ async function copyText(t) {
     }
   }
 }
-async function creatorSheet() {
-  if (!S.me) return;
-  const me = S.me, d = document.createElement("div");
-  d.className = "mod sheet";
-  d.style.zIndex = 1e5;
-  d.setAttribute("role", "dialog");
-  d.setAttribute("aria-modal", "true");
-  document.body.appendChild(d);
-  d.onclick = (ev) => {
-    if (ev.target === d) d.remove();
-  };
-  d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button><p class="empty">Loading your numbers\u2026</p></div></div>';
-  d.querySelector(".x").onclick = () => d.remove();
+async function creatorPage(d) {
+  const me = S.me;
   const r = await sb.rpc("creator_stats"), st = r.data || { films: [], ratings: [], trend: [], overall: {}, views: [] };
   const T = (id) => S.T.find((x) => x.id == id), rt = {}, vw = {};
   (st.ratings || []).forEach((x) => rt[x.title_id] = x);
   (st.views || []).forEach((x) => vw[x.title_id] = x);
-  const ov = st.overall || {}, tv = (st.views || []).reduce((a, x) => a + x.total, 0), tu = (st.views || []).reduce((a, x) => a + x.uniq, 0);
+  const ov = st.overall || {}, tv = (st.views || []).reduce((a, x) => a + x.total, 0);
   const tr = st.trend || [], mx = 5, myRoles = () => {
     const o = /* @__PURE__ */ new Set();
     S.T.forEach((t) => creds(t).forEach((x) => {
@@ -1508,20 +1563,17 @@ async function creatorSheet() {
     return [...o].slice(0, 4);
   };
   const draw2 = () => {
-    d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>\n '.concat(tcHero({ img: me.photo_url, name: me.name, v: window.VER && window.VER[me.id], vt: "Verified creator", sub: "Creator account", chips: myRoles() }), '\n <div class="cst"><div><b>').concat(ov.avg ? (+ov.avg).toFixed(1) : "\u2013", "</b><small>\u2605 average</small></div><div><b>").concat(ov.votes || 0, "</b><small>ratings</small></div><div><b>").concat(tv, "</b><small>views</small></div><div><b>").concat(tu, '</b><small>viewers</small></div></div>\n <h4 style="margin:1rem 0 .4rem">Ratings over the last 12 months</h4>').concat(tr.length ? '<div class="ctr">'.concat(tr.map((x) => '<span title="'.concat(esc(x.m), ": ").concat(x.avg, "\u2605 (").concat(x.votes, ')"><b>').concat((+x.avg).toFixed(1), '</b><div class="ctb"><i style="height:').concat(Math.max(6, x.avg / mx * 100), '%"></i></div><small>').concat(esc(x.m.slice(5)), "</small></span>")).join(""), "</div>") : '<p class="empty" style="margin:.3rem 0">No ratings yet.</p>', '\n <h4 style="margin:1rem 0 .4rem">Your films</h4>').concat((st.films || []).map(T).filter(Boolean).map((t) => {
+    const fl = (st.films || []).map(T).filter(Boolean), role = (t) => [...new Set(creds(t).filter((x) => +x.id === +me.id && x.r).map((x) => shortRole(x.r)))].join(", ");
+    const chips = (t) => {
       const a = rt[t.id], v = vw[t.id];
-      return '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(t.title), '</b><span class="mchips"><em>').concat(a ? "\u2605 ".concat((+a.avg).toFixed(1), " \xB7 ").concat(a.votes) : "No ratings yet", "</em><em>").concat(v ? v.total : 0, " views</em><em>").concat(v ? v.uniq : 0, " viewers</em></span></span></span></div>");
-    }).join("") || '<p class="empty">No published films yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public profile</h4>\n <form id="cpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;margin-right:.8rem;background-image:').concat(me.photo_url ? "url('".concat(esc(me.photo_url), "')") : "none", '">').concat(me.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the circle to change your photo (JPG, PNG or WebP).</small></div><div class="fpk" id="cfpk"></div>\n <label>About you (max 1,200 characters)<textarea name="bio" rows="5" maxlength="1200">').concat(esc(me.bio || ""), '</textarea></label>\n ').concat(socialFields(me), '\n <div class="acts"><button class="btn">Save profile</button>').concat('<button type="button" class="btn ghost" id="cps">Copy my page link</button>', '<button type="button" class="btn ghost" id="cpc">Close</button></div><small style="opacity:.7;display:block;margin-top:.4rem">Paste your page link into your Instagram and LinkedIn bio. Links from your own profiles help Google find this page.</small><div class="ok" id="cpm" role="status"></div></form></div></div>');
-    {
-      const nb = nudgeEl();
-      if (nb) {
-        nb.style.margin = ".4rem 0 .8rem";
-        d.querySelector(".mbody").insertBefore(nb, d.querySelector(".x").nextSibling);
-      }
-    }
-    d.querySelector(".x").onclick = d.querySelector("#cpc").onclick = () => d.remove();
-    const cps = d.querySelector("#cps");
-    if (cps) cps.onclick = () => shareLink(pageUrl("people", me.id, me.name), me.name + " on YAABA", d.querySelector("#cpm"));
+      return [a ? "\u2605 " + (+a.avg).toFixed(1) + " from " + mnN(a.votes, "rating") : "No ratings yet", mnN(v ? v.uniq : 0, "viewer")];
+    };
+    const row = (t) => mnFilm(t, role(t), mnN(vw[t.id] ? vw[t.id].total : 0, "view"), S.mnt === "films" ? chips(t) : null);
+    const form = '<form id="cpf"><div class="mnph"><div class="crp" style="background-image:' + (me.photo_url ? "url('" + esc(me.photo_url) + "')" : "none") + '">' + (me.photo_url ? "" : "+") + '<input type="file" name="photo" aria-label="Choose a photo" accept="image/jpeg,image/png,image/webp"></div><span><b>Your photo</b><small id="cphn">Tap the circle to change it (JPG, PNG or WebP).</small></span></div><div class="fpk" id="cfpk"></div><label>About you<textarea name="bio" rows="5" maxlength="1200" placeholder="Tell people who you are and what you have worked on.">' + esc(me.bio || "") + "</textarea></label>" + socialFields(me) + '<div class="ok" id="cpm" role="status"></div><div class="acts"><button class="btn">Save changes</button></div><p class="mnm">Your name, roles and film credits are changed by the YAABA team only.</p></form>';
+    d.innerHTML = mnTop({ img: me.photo_url, focus: me.photo_focus, name: me.name, id: me.id, sub: myRoles().map(shortRole).filter((x, i, a) => a.indexOf(x) === i).join(", ") || "Cast and crew", tabs: [["", "Overview"], ["films", "My films"], ["edit", "Edit page"]] }) + (S.mnt === "films" ? mnCard("My films", fl.map(row).join("") || '<p class="mnm">No published films yet. The YAABA team adds them.</p>') : S.mnt === "edit" ? '<div class="mncol">' + mnCard("Edit your public page", form) + "</div>" : mnStats([[ov.avg ? (+ov.avg).toFixed(1) : "\u2013", ov.votes ? mnN(ov.votes, "rating") : "No ratings yet"], [tv, tv === 1 ? "View" : "Views"], [fl.length, fl.length === 1 ? "Film" : "Films"]]) + '<div class="mng"><div>' + mnCard("My films", (fl.slice(0, 4).map(row).join("") || '<p class="mnm">No published films yet. The YAABA team adds them.</p>') + (fl.length > 4 ? '<button class="btn ghost" data-go="films">See all ' + fl.length + " films</button>" : "")) + (tr.length ? mnCard("Ratings, last 12 months", '<div class="ctr">' + tr.map((x) => '<span title="' + esc(x.m) + ": " + x.avg + " from " + mnN(x.votes, "rating") + '"><b>' + (+x.avg).toFixed(1) + '</b><div class="ctb"><i style="height:' + Math.max(6, x.avg / mx * 100) + '%"></i></div><small>' + new Date(x.m + "-15").toLocaleDateString("en-GB", { month: "short" }) + "</small></span>").join("") + "</div>") : "") + "</div><div>" + mnCard("Edit your page", '<p>Change your photo, your story and your links.</p><div class="acts"><button class="btn" data-go="edit">Edit page</button></div>') + mnPub("people", me) + "</div></div>");
+    mnWire(d, draw2, "people", me);
+    if (S.mnt !== "edit") return;
+    d.querySelector("[name=photo]").onchange = (ev) => mnPicked(d, ev.target);
     const f = d.querySelector("#cpf"), m = d.querySelector("#cpm");
     {
       const pk = d.querySelector("#cfpk");
@@ -1529,7 +1581,7 @@ async function creatorSheet() {
     }
     f.onsubmit = async (ev) => {
       ev.preventDefault();
-      const v = Object.fromEntries(new FormData(f)), b = f.querySelector("button");
+      const v = Object.fromEntries(new FormData(f)), b = f.querySelector(".btn");
       b.disabled = true;
       m.textContent = "Saving\u2026";
       try {
@@ -1573,7 +1625,7 @@ async function creatorSheet() {
         fm.insertAdjacentHTML("beforebegin", savedPanel(me, myRoles()));
         d.querySelectorAll(".lnb").forEach((x) => x.remove());
         fm.style.display = "none";
-        d.querySelector("#cpshare").insertAdjacentHTML("beforeend", '<button type="button" id="cpedit" style="align-self:flex-start;background:none;border:1.5px solid currentColor;border-radius:999px;padding:.6rem 1.1rem;font-weight:600;font-size:.95rem;line-height:1;color:inherit;cursor:pointer">Edit my profile</button>');
+        d.querySelector("#cpshare").insertAdjacentHTML("beforeend", '<button type="button" id="cpedit" style="align-self:flex-start;background:none;border:1.5px solid currentColor;border-radius:999px;padding:.6rem 1.1rem;font-weight:600;font-size:.95rem;line-height:1;color:inherit;cursor:pointer">Edit again</button>');
         d.querySelector("#cpedit").onclick = () => {
           d.querySelector("#cpshare").remove();
           fm.style.display = "";
@@ -1592,6 +1644,7 @@ async function creatorSheet() {
       }
     };
   };
+  S.mnd = draw2;
   draw2();
 }
 const SFS = [["all", "All"], ["films", "Films"], ["cast", "Cast"], ["crew", "Crew"], ["genre", "Genres"]];
@@ -1880,8 +1933,8 @@ function navTV() {
   mo.id = "tmo";
   mo.type = "button";
   mo.className = "btn ghost";
-  mo.innerHTML = "<span>".concat(esc(S.sub.name), '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>');
-  mo.setAttribute("aria-label", "Menu for " + S.sub.name);
+  mo.innerHTML = "<span>".concat(esc(S.sub ? S.sub.name : "Menu"), '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>');
+  mo.setAttribute("aria-label", S.sub ? "Menu for " + S.sub.name : "Menu");
   mo.setAttribute("aria-expanded", "false");
   mo.setAttribute("aria-controls", "tvp");
   sw.textContent = "Change profile";
@@ -1912,7 +1965,7 @@ function draw() {
   if (PAGE === "home" && !document.documentElement.classList.contains("hi")) filmTab(true);
   document.body.classList.add("dk");
   frSync();
-  app.innerHTML = "<nav>".concat(brand(), '<div class="tabs"><button data-v="home" class="').concat(S.view == "home" ? "on" : "", '">Home</button><button data-v="list" class="').concat(S.view == "list" ? "on" : "", '">My list (').concat(S.L.length, ')</button><button data-v="history" class="').concat(S.view == "history" ? "on" : "", '">Watched</button></div>\n <input id="q" type="search" placeholder="Search titles" aria-label="Search titles" value="').concat(esc(S.q), '"><button class="btn ghost" id="sw" style="padding:.4rem .8rem">').concat(esc(S.sub.name), "</button>").concat(S.mh ? '<button class="btn ghost" id="tohs" style="padding:.4rem .8rem">Production house</button>' : "").concat(S.me ? '<button class="btn ghost" id="tocr" style="padding:.4rem .8rem">Creator</button>' : "").concat((S.me || S.mh) && !S.isAdmin ? '<button class="btn ghost" id="rgb" style="padding:.4rem .8rem">How ratings count</button>' : "").concat(S.isAdmin ? '<button class="btn ghost" id="toadm" style="padding:.4rem .8rem">Admin panel</button>' : "", '<button class="btn ghost" id="out" style="padding:.4rem .8rem">Sign out</button></nav>').concat(S.view === "home" ? homeMark() : "").concat(S.DX && (S.DX.re || S.DX.te || !S.T.length) ? '<div class="ann" style="background:#5a1a1a;color:#fff" role="alert">No films loaded. Rows found: '.concat(S.DX.rn, ", films found: ").concat(S.DX.tn, ", shown: ").concat(S.T.length, ". ").concat(esc(S.DX.te || S.DX.re || (S.DX.tn ? "All films are hidden (draft, future publish date, or row switched off)." : "Database returned no films for this visitor (check Row Level Security policy on titles).")), "</div>") : "").concat(S.set.announceOn && S.set.announce ? '<div class="ann" role="status">'.concat(esc(S.set.announce), "</div>") : "", '<div id="body"></div>');
+  app.innerHTML = "<nav>".concat(brand(), '<div class="tabs"><button data-v="home" class="').concat(S.view == "home" ? "on" : "", '">Home</button><button data-v="list" class="').concat(S.view == "list" ? "on" : "", '">My list (').concat(S.L.length, ')</button><button data-v="history" class="').concat(S.view == "history" ? "on" : "", '">Watched</button></div>\n <input id="q" type="search" placeholder="Search titles" aria-label="Search titles" value="').concat(esc(S.q), '"><button class="btn ghost" id="sw" style="padding:.4rem .8rem">').concat(esc(S.sub ? S.sub.name : "Profiles"), "</button>").concat(S.mh ? '<button class="btn ghost" id="tohs" style="padding:.4rem .8rem">My house</button>' : "").concat(S.me ? '<button class="btn ghost" id="tocr" style="padding:.4rem .8rem">My page</button>' : "").concat((S.me || S.mh) && !S.isAdmin ? '<button class="btn ghost" id="rgb" style="padding:.4rem .8rem">How ratings count</button>' : "").concat(S.isAdmin ? '<button class="btn ghost" id="toadm" style="padding:.4rem .8rem">Admin panel</button>' : "", '<button class="btn ghost" id="out" style="padding:.4rem .8rem">Sign out</button></nav>').concat(S.view === "home" ? homeMark() : "").concat(S.DX && (S.DX.re || S.DX.te || !S.T.length) ? '<div class="ann" style="background:#5a1a1a;color:#fff" role="alert">No films loaded. Rows found: '.concat(S.DX.rn, ", films found: ").concat(S.DX.tn, ", shown: ").concat(S.T.length, ". ").concat(esc(S.DX.te || S.DX.re || (S.DX.tn ? "All films are hidden (draft, future publish date, or row switched off)." : "Database returned no films for this visitor (check Row Level Security policy on titles).")), "</div>") : "").concat(S.set.announceOn && S.set.announce ? '<div class="ann" role="status">'.concat(esc(S.set.announce), "</div>") : "", '<div id="body"></div>');
   document.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => {
     if (b.dataset.v === S.view) {
       S.q = "";
@@ -2224,6 +2277,7 @@ function frHome(f, hh, rest) {
 function body() {
   const q = S.q.trim().toLowerCase();
   let h = "";
+  if (S.view === "mine" && !q) return mineDraw();
   if (q) {
     h = searchHTML(q);
   } else if (S.view == "history") {

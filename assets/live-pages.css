@@ -12,3 +12,8 @@
 .hsub{margin:-.1rem 0 .7rem!important;font-size:clamp(1.05rem,2vw,1.4rem);font-weight:600;line-height:1.3}
 /* a logo is shown whole, never cropped */
 .hero.bh>img.av:not(.bb){aspect-ratio:1;height:auto;object-fit:contain;background:#fff}
+/* the owner's button on a person or production house page */
+.ownr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 1.5rem;margin:1rem 0;padding:1.2rem 1.4rem;border-radius:22px;background:#fff;color:#160506}
+.ownr>div{flex:1 1 260px}.ownr h2{margin:0 0 .25rem;font-size:1.25rem;line-height:1.25;color:#160506}.ownr p{margin:0;color:#6a5557;line-height:1.5}
+.ownr a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.4rem 1.7rem;border-radius:99px;background:#c8101e;color:#fff;font-weight:700;text-decoration:none;text-align:center}.ownr a:focus-visible{outline:3px solid #160506;outline-offset:3px}
+@media(max-width:560px){.ownr a{flex:1 1 100%}}
