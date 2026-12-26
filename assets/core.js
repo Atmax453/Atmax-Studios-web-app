@@ -285,12 +285,8 @@ async function go(msg) {
   });
   if (!S.isAdmin) {
     const dv = await sb.rpc("claim_device", { d: devId() });
-    if (dv.data === false) {
-      await sb.auth.signOut();
-      S.user = null;
-      saveSub();
-      return toLogin("This account is already signed in on another device. Ask support to reset it.");
-    }
+    if (dv.data === false) return devMine() ? devOut() : devGate();
+    if (dv.data === true) devWatch();
   }
   if (S.set.maint && !S.isAdmin) {
     app.innerHTML = '<div class="login"><div class="card"><h1>Back soon</h1><p>'.concat(esc(S.set.brand || "ATMAX"), ' is down for maintenance.</p><button class="btn" id="mo">Sign out</button></div></div>');
@@ -473,6 +469,66 @@ function login(msg) {
       login("Signed in, but the page failed to load: " + (e && e.message || e));
     }
   };
+}
+/* one account, one phone. A phone that had the account and lost it is logged out; a new phone is asked if it wants to switch */
+const devMine = (v) => {
+  try {
+    if (v !== void 0) v ? localStorage.setItem("atmax_dok", v) : localStorage.removeItem("atmax_dok");
+    return !!S.user && localStorage.getItem("atmax_dok") === S.user.id;
+  } catch (e) {
+    return false;
+  }
+};
+async function devLeave(msg) {
+  devMine("");
+  await sb.auth.signOut({ scope: "local" });
+  S.user = null;
+  S.sub = null;
+  saveSub();
+  if (msg) return toLogin(msg);
+  navTo("/");
+}
+const devOut = () => devLeave(TV ? "Your account was opened on another device, so this TV was logged out. To watch here again, choose Scan QR." : "Your account was opened on another device, so you were logged out here. To watch here again, sign in and tap Switch to this " + devWord() + ".");
+const devWord = () => isPhone() || /Mobi|iPhone|Android/i.test(navigator.userAgent) ? "phone" : "computer";
+let devTm = 0;
+function devWatch() {
+  devMine(S.user.id);
+  if (devTm) return;
+  const chk = async () => {
+    if (!S.user || document.hidden) return;
+    const r = await sb.rpc("claim_device", { d: devId() });
+    if (r.data === false && S.user) {
+      clearInterval(devTm);
+      devOut();
+    }
+  };
+  devTm = setInterval(chk, 6e4);
+  document.addEventListener("visibilitychange", chk);
+}
+function devGate() {
+  const w = devWord(), em = S.user.email;
+  document.body.classList.add("dk");
+  frSync();
+  app.innerHTML = '<nav class="pkn">'.concat(brand(), '</nav><main class="pk"><section class="pkc frc dvg" role="alertdialog" aria-labelledby="dvh" aria-describedby="dvt"><h1 id="dvh">Your account is open on ', TV ? "another device" : w === "phone" ? "another phone" : "another device", '</h1><div id="dvt">', TV ? "<p>To watch on this TV, choose Scan QR, then scan the code with your phone. Your phone stays logged in.</p>" : "<p>You can use your account on one phone or computer at a time.</p><p>To watch here, switch to this ".concat(w, ". The other one will be logged out.</p><p>The films you paid for and your list stay the same.</p>"), em ? '<p class="dve">Signed in as <b>'.concat(esc(em), "</b></p>") : "", '</div><div class="err" role="alert"></div><div class="pkb">', TV ? '<button class="btn" id="dvq">Scan QR</button>' : '<button class="btn" id="dvs">Switch to this '.concat(w, "</button>"), '<button class="btn ghost" id="dvn">', TV ? "Not now" : "Stay on the other " + (w === "phone" ? "phone" : "device"), "</button></div></section></main>", LEGAL);
+  const s = $("#dvs"), q = $("#dvq"), er = document.querySelector(".dvg .err");
+  $("#dvn").onclick = () => devLeave();
+  if (q) q.onclick = async () => {
+    await sb.auth.signOut({ scope: "local" });
+    S.user = null;
+    showQR();
+  };
+  if (s) s.onclick = async () => {
+    s.disabled = true;
+    er.textContent = "";
+    const r = await sb.rpc("switch_device", { d: devId() });
+    if (r.data !== true) {
+      s.disabled = false;
+      return er.textContent = "We could not switch. Check your internet, then try again.";
+    }
+    devMine(S.user.id);
+    await go();
+  };
+  (s || q).focus();
 }
 async function out() {
   await sb.auth.signOut();
