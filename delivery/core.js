@@ -2682,7 +2682,7 @@
 });
 "use strict";
 const NAME = "Dropin";
-const PLACES_V = "38";
+const PLACES_V = "39";
 const CONFIG = {
   googleKey: "",
   // Google Maps key. Restrict it to your website in Google Cloud.
@@ -2732,7 +2732,7 @@ function el(tag, props, ...kids) {
     else n.setAttribute(k, v);
   }
   let c = kids.flat().filter((k) => k != null && k !== false);
-  if (OLD && (tag === "button" || tag === "a" || /\brow\b/.test(n.className)) && c.length > 1) c = c.map((k) => typeof k === "string" ? Object.assign(document.createElement("span"), { textContent: k }) : k);
+  if (OLD && (tag === "button" || tag === "a" || /\b(row|near|chip|okd|toast|late)\b/.test(n.className)) && c.length > 1) c = c.map((k) => typeof k === "string" ? Object.assign(document.createElement("span"), { textContent: k }) : k);
   if (OLD && tag === "button" && /\b(ride|offer)\b/.test(n.className)) {
     const g = document.createElement("span");
     g.className = "grid_";

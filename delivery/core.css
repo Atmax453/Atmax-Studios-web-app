@@ -644,3 +644,4 @@ html.light .primary,html.light a.btn.primary{box-shadow:0 4px 12px rgba(199, 143
 @supports not (rotate:1deg){details summary::after{transform:translate(-4px, -3px) rotate(45deg)}
 details[open] summary::after{transform:translate(-4px, 2px) rotate(225deg)}}
 @media (max-width: 700px){.old dialog[open]{position:fixed;top:auto;bottom:0}}
+.old .toasts{z-index:30}
