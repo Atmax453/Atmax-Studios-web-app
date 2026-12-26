@@ -637,3 +637,21 @@ body.fr .pyl .cmc textarea{border-color:rgba(255,255,255,.3);background:rgba(255
 .cmw>label{display:block;font-weight:600}.cmw input[name=n]{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:.35rem;border:1.5px solid #cfc8ca;border-radius:14px;padding:.6rem .9rem;font:inherit;font-size:16px;font-weight:400;background:#fff;color:#141012}.cmw .err{margin:.6rem 0;min-height:1.2em}
 @media(max-width:420px){.cmc:not(.rp)>.cmf{display:none}.cmy,.cmn,.cme{margin-left:.2rem!important}}
 body.tv .cmc textarea{font-size:1rem;height:auto}
+/* who is watching: same menu, red glass and name circles as the film pages */
+body main.pk{display:grid;place-items:center;min-height:calc(100vh - 13rem);min-height:calc(100dvh - 13rem);padding:1.2rem 3%;box-sizing:border-box}
+.pkc.frc{width:100%;max-width:760px;box-sizing:border-box;padding:clamp(1.8rem,5vw,3rem) clamp(1rem,4vw,2.5rem);text-align:center;color:var(--pt,#fff)}body.fr .pkc.frc{color:#fff}
+.pkc h1{margin:0 0 clamp(1.4rem,4vw,2.2rem);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.15;font-family:var(--ft,var(--fb,inherit))}
+.pkc .plist{align-items:flex-start;gap:1.4rem .8rem}
+.pkc .prof{width:7.4rem;padding:.3rem 0;color:inherit;font:inherit;font-weight:600;line-height:1.3;cursor:pointer;border-radius:18px}
+.pkc .prof .cmf{width:5.6rem;height:5.6rem;margin:0 auto .7rem;font-size:2.2rem;border:3px solid rgba(255,255,255,.85);box-sizing:border-box}
+.pkc .prof .cmf.add{background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.6);font-weight:400}
+.pkc .prof span{display:block;overflow-wrap:anywhere}
+.pkc .prof:hover .cmf,.pkc .prof:focus-visible .cmf{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.pkc form{max-width:360px;margin:0 auto;text-align:left}.pkc form label{display:block;font-weight:600;margin:0 0 .4rem}
+.pkc form input{display:block;width:100%;box-sizing:border-box;min-height:50px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:max(16px,1rem);padding:0 1.2rem}
+.pkc form p{margin:.7rem 0 0;font-size:.92rem;opacity:.9}.pkc .err{min-height:1.3em;margin:.6rem 0;color:#ffd9d9;font-weight:600}
+.pkb{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.4rem}.pkb .btn{flex:1 1 130px;max-width:360px;width:auto;min-height:48px;margin:0;border-radius:99px;font-weight:600}
+body.fr .pkb .btn:not(.ghost){background:#fff;color:#141012}body.fr .pkb .btn.ghost{background:rgba(255,255,255,.2);color:#fff;border:0}
+body nav.pkn{flex-wrap:nowrap;justify-content:space-between}body nav.pkn .btn{flex:none;width:auto;margin:0;min-height:44px;padding:0 1.1rem;white-space:nowrap;background:rgba(255,255,255,.16);color:#fff;border:0}
+body main.pk,.pkc.frc{animation:none}.pkc form input:focus{outline:3px solid #fff;outline-offset:2px;border-color:#fff;box-shadow:none}
+@media(max-width:480px){.pkc .plist{gap:1.2rem .3rem}.pkc .prof{width:6.2rem;font-size:.95rem}.pkc .prof .cmf{width:5rem;height:5rem;font-size:2rem}body nav.pkn{gap:.5rem}body nav.pkn .btn{padding:0 .9rem;font-size:.92rem}body nav.pkn .logo{font-size:1.1rem}}

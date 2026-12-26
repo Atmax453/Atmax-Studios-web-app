@@ -280,7 +280,7 @@ async function go(msg) {
     return toLogin("This account is blocked. Contact support.");
   }
   S.isAdmin = p.role === "admin";
-  if (S.sub && !S.sub.id) S.sub = null;
+  if (S.sub && (!S.sub.id || S.sub.user_id && S.sub.user_id !== S.user.id)) S.sub = null;
   sb.rpc("touch_me").then(() => {
   });
   if (!S.isAdmin) {
@@ -490,23 +490,62 @@ async function out() {
   }
   navTo("/");
 }
-async function picker() {
-  const { data } = await sb.from("sub_profiles").select("*").order("id"), l = data || [];
-  app.innerHTML = '<div class="profiles"><h1>Who\'s watching?</h1><div class="plist">'.concat(l.map((p) => '<button class="prof" data-i="'.concat(p.id, '"><div class="av">').concat(esc(p.name[0].toUpperCase()), "</div>").concat(esc(p.name), "</button>")).join("")).concat(l.length < (S.set.maxp || 5) ? '<button class="prof" id="add"><div class="av add">+</div>Add profile</button>' : "", '</div><button class="btn ghost" id="out">Sign out</button>').concat(LEGAL, "</div>");
-  document.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
-    S.sub = l.find((p) => p.id == b.dataset.i);
+async function picker(add, msg) {
+  const { data, error } = await sb.from("sub_profiles").select("*").eq("user_id", S.user.id).order("id");
+  const l = data || [], max = S.set.maxp || 5, room = !error && l.length < max;
+  if (!l.length && !error) add = true;
+  document.body.classList.add("dk");
+  frSync();
+  const go2 = (p) => {
+    S.sub = p;
     saveSub();
     navTo("/");
-  });
-  const a = $("#add");
-  if (a) a.onclick = async () => {
-    const name = (prompt("Profile name") || "").trim().slice(0, 14);
-    if (name) {
-      await sb.from("sub_profiles").insert({ name });
-      picker();
-    }
   };
-  $("#out").onclick = out;
+  const nav = '<nav class="pkn">'.concat(brand(), S.isAdmin ? '<button class="btn ghost" id="pka">Admin</button>' : "", '<button class="btn ghost" id="out">Sign out</button></nav>');
+  const list = '<h1>Who\'s watching?</h1><div class="plist">'.concat(l.map((p) => '<button class="prof" data-i="'.concat(p.id, '">').concat(cmFace({ n: p.name || "?" }), "<span>").concat(esc(p.name), "</span></button>")).join(""), room ? '<button class="prof" id="add"><i class="cmf add" aria-hidden="true">+</i><span>Add profile</span></button>' : "", "</div>");
+  const form = '<h1>'.concat(l.length ? "Add a profile" : "Create your profile", '</h1><form id="pkf"><label for="pkn">Name</label><input id="pkn" maxlength="14" autocomplete="off" required><p>Each profile keeps its own list and watched films.</p><div class="err" role="alert">').concat(esc(msg || ""), '</div><div class="pkb"><button class="btn">Save profile</button>').concat(l.length ? '<button type="button" class="btn ghost" id="pkx">Cancel</button>' : "", "</div></form>");
+  const bad = '<h1>Your profiles did not load</h1><p>Check your internet, then try again.</p><div class="pkb"><button class="btn" id="pkr">Try again</button></div>';
+  app.innerHTML = nav.concat('<main class="pk"><section class="pkc frc">', error ? bad : add ? form : list, "</section></main>", LEGAL);
+  document.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => go2(l.find((p) => p.id == b.dataset.i)));
+  const on = (id, f) => {
+    const e = $(id);
+    if (e) e.onclick = f;
+  };
+  on("#out", out);
+  on("#pka", () => {
+    try {
+      sessionStorage.removeItem("atmax_prev");
+      sessionStorage.removeItem("atmax_sub");
+    } catch (e) {
+    }
+    navTo("/admin/");
+  });
+  on("#pkr", () => picker());
+  on("#pkx", () => picker());
+  on("#add", () => picker(true));
+  const f = $("#pkf");
+  if (f) {
+    $("#pkn").focus();
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $("#pkn").value.trim().slice(0, 14), er = f.querySelector(".err"), sv = f.querySelector(".btn");
+      if (!name) {
+        er.textContent = "Type a name first.";
+        return $("#pkn").focus();
+      }
+      if (l.some((p) => String(p.name).toLowerCase() === name.toLowerCase())) return er.textContent = "You already have a profile with this name.";
+      sv.disabled = true;
+      const r = await sb.from("sub_profiles").insert({ name });
+      if (r.error) {
+        sv.disabled = false;
+        return er.textContent = "The profile was not saved. Check your internet, then try again.";
+      }
+      picker();
+    };
+  } else if (typeof TV !== "undefined" && TV) {
+    const b = document.querySelector(".prof");
+    if (b) b.focus();
+  }
 }
 async function browse() {
   const g = !S.user, E = { data: [] }, C = "id,title,year,genre,description,poster_url,trailer_url,row_id,featured,status,runtime,allow_rate,allow_comment,publish_at,banner_pc,banner_phone,header_img,focus,plays,director,series_name,episode_no,subtitles_url,credits,synopsis,behind,donate_on,in_production,fund_goal,ep_slots,ep_price,title_img,created_at,age_rating,hook,stills";
