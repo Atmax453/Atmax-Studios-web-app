@@ -3,12 +3,14 @@
    This step runs after it and puts the YAABA name, logo and icons on them. It is safe to run many times.
    Run: node brand/yaaba.js films people genre production-houses */
 const fs = require("fs"), path = require("path");
+/* the production house keeps its own name */
+const HOUSE = [/ATMAX STUDIOS(?= is a production house)/g, /ATMAX STUDIOS(?= – production house)/g, /› ATMAX STUDIOS(?=<)/g, /alt="ATMAX STUDIOS logo"/g, /<h1>ATMAX STUDIOS/g, /\/production-houses\/atmax-studios-\d+\/"[^>]*>ATMAX STUDIOS/g];
 const KEEP = [/Follow ATMAX STUDIOS/g, /© \d{4} ATMAX STUDIOS/g, /owned by ATMAX STUDIOS/g, /"name": ?"ATMAX STUDIOS"/g, /founder of ATMAX STUDIOS/gi, /the company ATMAX STUDIOS/g];
 const mark = "\u0001";
 function brand(html, file) {
   const white = /filmmakers/.test(file) ? "red" : "white";
   let s = html;
-  KEEP.forEach((r) => { s = s.replace(r, (m) => m.replace(/ATMAX STUDIOS/i, (x) => x.split("").join(mark))); });
+  KEEP.concat(HOUSE).forEach((r) => { s = s.replace(r, (m) => m.replace(/ATMAX STUDIOS/i, (x) => x.split("").join(mark))); });
   s = s.replace(/<img src="\/assets\/ams-logo\.png" alt="ATMAX STUDIOS" height="40">/g, '<img src="/assets/yaaba-' + white + '.svg" alt="YAABA" width="108" height="26" style="width:108px;height:26px">');
   s = s.replace(/ATMAX STUDIOS/g, "YAABA").replace(/\| ATMAX<\/title>/g, "| YAABA</title>");
   if (/filmmakers/.test(file)) s = s.replace(/(signed by|agreement with) ATMAX\b(?! STUDIOS)/g, "$1 A" + mark + "TMAX STUDIOS").replace(/\bATMAX\b(?! STUDIOS)/g, "YAABA");

@@ -901,8 +901,16 @@ const creds = (t) => {
   return c;
 };
 const pkey = (x) => x.id ? String(x.id) : "n:" + pnorm(x.n);
+const shortRole = (r) => String(r || "").replace(/\s*\([^)]*\)\s*$/, "");
 const crewHTML = (t) => {
-  const c = creds(t);
+  /* one face for each person, with every role they had */
+  const by = /* @__PURE__ */ new Map();
+  creds(t).forEach((x) => {
+    const k = pkey(x), e = by.get(k), r = shortRole(x.r);
+    if (!e) by.set(k, Object.assign({}, x, { r, rs: [r] }));
+    else if (r && !e.rs.includes(r)) e.r = e.rs.concat(r).filter(Boolean).join(", "), e.rs.push(r);
+  });
+  const c = [...by.values()];
   if (!c.length) return "";
   return '<div class="crew"><h4>Cast &amp; crew</h4><div class="crs">'.concat(c.map((x) => '<div class="cri crt'.concat(vcl(x.id), '" data-k="').concat(esc(pkey(x)), '" data-id="').concat(x.id, '"><div class="cra" style="').concat(x.p ? "background-image:url('".concat(esc(x.p), "')") : "", '">').concat(x.p ? "" : esc(x.n.trim().charAt(0).toUpperCase()), "</div><b>").concat(esc(x.n)).concat(vb(x.id), "</b><small>").concat(esc(x.r || ""), "</small>").concat(S.set.noCr || !x.id ? "" : '<em class="rtb">\u2605 Rate</em>', "</div>")).join(""), "</div></div>");
 };
@@ -1063,7 +1071,9 @@ const peopleIdx = () => {
     if (x.p && !e.p) e.p = x.p;
     if (x.r) e.roles.add(x.r);
     if (isCast(x.r)) e.cast = true;
-    if (!e.films.some((f) => f.t.id === t.id)) e.films.push({ t, r: x.r || "" });
+    const fm = e.films.find((f) => f.t.id === t.id), sr = shortRole(x.r);
+    if (!fm) e.films.push({ t, r: x.r || "", all: sr ? [sr] : [] });
+    else if (sr && !fm.all.includes(sr)) fm.all.push(sr);
   }));
   Object.values(window.PPL || {}).forEach((pp) => {
     const k = String(pp.id);
@@ -1071,6 +1081,23 @@ const peopleIdx = () => {
   });
   return m;
 };
+/* long lists of films in a pop-up: 12 first, then a button for the rest */
+function rowsMore(d) {
+  const a = [...d.querySelectorAll(".pfm")].filter((x) => x.querySelector("[data-f],.pfo i"));
+  if (a.length <= 14) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn ghost";
+  b.style.cssText = "display:block;margin:.8rem auto";
+  b.textContent = "Show all " + a.length + " films";
+  a.slice(12).forEach((x) => x.style.display = "none");
+  a[11].after(b);
+  b.onclick = () => {
+    a.forEach((x) => x.style.display = "");
+    b.remove();
+    (a[12].querySelector("button") || b).focus();
+  };
+}
 async function personSheet(key) {
   const e = peopleIdx().get(String(key));
   if (!e) return;
@@ -1083,8 +1110,9 @@ async function personSheet(key) {
   const render = (avg2, mine, tot) => {
     d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: e.p, name: e.n, v: window.VER && window.VER[e.id], vt: "Verified", sub: e.l, chips: [...e.roles].slice(0, 4), rt: tot ? '<div class="tcr">\u2605 '.concat((+tot.avg_stars).toFixed(1), "<em>overall \xB7 ").concat(tot.votes, " vote").concat(tot.votes == 1 ? "" : "s", "</em></div>") : "" })).concat(bioHTML(e), '<h4 style="margin:1rem 0 .4rem">').concat(e.films.length, " film").concat(e.films.length == 1 ? "" : "s", "</h4>").concat(e.films.map((f) => {
       const po = pick(f.t, "poster").src, a = avg2[f.t.id], mn = mine[f.t.id];
-      return '<div class="pfm"><button class="pfo" data-f="'.concat(f.t.id, '"><i style="').concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(f.t.title), "</b><small>").concat(esc([f.r, f.t.year].filter(Boolean).join(" \xB7 ")), "</small></span></button>").concat(S.set.noCr || !e.id ? "" : '<button class="pfr" data-r="'.concat(f.t.id, '" data-ro="').concat(esc(f.r), '">').concat(mn ? "\u2605 " + mn : "\u2605 Rate").concat(a ? "<em>".concat((+a.avg_stars).toFixed(1), " \xB7 ").concat(a.votes, "</em>") : "", "</button>"), "</div>");
+      return '<div class="pfm"><button class="pfo" data-f="'.concat(f.t.id, '"><i style="').concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(f.t.title), "</b><small>").concat(esc([f.all.join(", "), f.t.year].filter(Boolean).join(" \xB7 ")), "</small></span></button>").concat(S.set.noCr || !e.id ? "" : '<button class="pfr" data-r="'.concat(f.t.id, '" data-ro="').concat(esc(f.r), '">').concat(mn ? "\u2605 " + mn : "\u2605 Rate").concat(a ? "<em>".concat((+a.avg_stars).toFixed(1), " \xB7 ").concat(a.votes, "</em>") : "", "</button>"), "</div>");
     }).join(""), '<div class="acts" style="justify-content:center">').concat(claimBtn(e)).concat(e.id ? '<button class="btn ghost" id="pshare">Share</button>' : "", '<button class="btn ghost" id="psc">Close</button></div><div class="ok" id="pcm" role="status"></div></div></div>');
+    rowsMore(d);
     const cb = d.querySelector("#pclaim");
     if (cb) cb.onclick = () => claimProfile(e, d);
     const psb = d.querySelector("#pshare");
@@ -1240,7 +1268,8 @@ async function houseDash() {
         team.set(k, e);
       }
       if (x.r) e.roles.add(x.r);
-      e.films++;
+      if (e.lt !== t.id) e.films++;
+      e.lt = t.id;
     }));
     d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: h.logo_url, name: h.name, sq: true, sub: "Production house account", chips: [fl.length + " film" + (fl.length == 1 ? "" : "s")] }), '\n <div class="cst"><div><b>').concat(A("views"), "</b><small>views</small></div><div><b>").concat(A("uniq"), "</b><small>unique viewers</small></div><div><b>").concat(A("repeat"), "</b><small>watched again</small></div><div><b>").concat(A("buyers"), '</b><small>purchases</small></div></div>\n <div class="cst" style="grid-template-columns:1fr"><div><b>').concat(GH(A("share")), '</b><small>your share of the money made</small></div></div>\n <h4 style="margin:1rem 0 .4rem">Your films (').concat(fl.length, ")</h4>").concat(fl.map((t) => {
       const po = pick(t, "poster").src, x = sm[t.id] || {};
@@ -1248,6 +1277,7 @@ async function houseDash() {
     }).join("") || '<p class="empty">No films linked to your house yet. The YAABA team adds them.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Cast &amp; crew you worked with (').concat(team.size, ")</h4>").concat([...team.values()].sort((a, b) => b.films - a.films).map((e) => '<div class="pfm"><button class="pfo" data-pk="'.concat(esc(e.k), '"><span><b>').concat(esc(e.n)).concat(vb(e.id), "</b><small>").concat(esc([...e.roles].slice(0, 3).join(" \xB7 ")), " \xB7 ").concat(e.films, " film").concat(e.films == 1 ? "" : "s", "</small></span></button></div>")).join("") || '<p class="empty">Nobody listed yet.</p>', '\n <h4 style="margin:1.2rem 0 .4rem">Submit a film</h4>').concat(us.allowed ? us.pending >= 5 ? '<p class="empty">You have 5 films waiting for review. Wait until YAABA reviews some before sending more.</p>' : '<form id="hsf"><label>Film title<input name="title" required maxlength="160"></label><label>Year<input name="year" type="number" min="1900" max="2100"></label><label>Genre<input name="genre" maxlength="60" placeholder="e.g. drama"></label><label>Description<textarea name="description" rows="4" maxlength="3000"></textarea></label><label>Poster picture (JPG, PNG or WebP)<input type="file" name="poster" accept="image/jpeg,image/png,image/webp"></label><label>Link to the film (YouTube, Vimeo or Google Drive, set to \u201Canyone with the link\u201D)<input name="video_link" type="url" required placeholder="https://"></label><label>Link to the trailer (optional)<input name="trailer_link" type="url" placeholder="https://"></label><label>Cast and crew: names and roles (we add them for you)<textarea name="cast_note" rows="4" maxlength="3000"></textarea></label><p style="font-size:.78rem;opacity:.65;margin:.4rem 0">Only upload films you own or have the rights to. YAABA reviews every film before it goes live.</p><div class="acts"><button class="btn">Send for review</button></div><div class="ok" id="hsm" role="status"></div></form>' : '<p class="empty">Uploading unlocks when your house has '.concat(us.need || 3, " films on YAABA (you have ").concat(us.films || 0, "), or when YAABA unlocks it for you.</p>"), "\n ").concat(subs.length ? '<h4 style="margin:1rem 0 .4rem">Your submissions</h4>'.concat(subs.map((x) => '<div class="pfm"><span class="pfo" style="cursor:default"><span><b>'.concat(esc(x.title), "</b><small>").concat(x.status == "pending" ? "Waiting for review" : x.status == "approved" ? "Accepted. YAABA is preparing it for release" : "Not accepted").concat(x.admin_note ? " \xB7 " + esc(x.admin_note) : "", " \xB7 ").concat(esc(String(x.created_at).slice(0, 10)), "</small></span></span></div>")).join("")) : "", '\n <h4 style="margin:1.2rem 0 .4rem">Edit your public page</h4><form id="hpf"><div style="display:flex;align-items:center;margin:.4rem 0"><div class="crp" style="width:70px;height:70px;border-radius:14px;margin-right:.8rem;background-image:').concat(h.logo_url ? "url('".concat(esc(h.logo_url), "')") : "none", '">').concat(h.logo_url ? "" : "+", '<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></div><small style="opacity:.7">Tap the square to change your logo (JPG, PNG or WebP).</small></div>\n <label>About (max 1,500 characters)<textarea name="about" rows="5" maxlength="1500">').concat(esc(h.about || ""), '</textarea></label><label>Links, one per line<textarea name="links" rows="3" placeholder="https://">').concat(esc(linksOf(h).join("\n")), '</textarea></label>\n <div class="acts"><button class="btn">Save</button>').concat(fl.length ? '<button type="button" class="btn ghost" id="hps">Share our page</button>' : "", '<button type="button" class="btn ghost" id="hpc">Close</button></div><div class="ok" id="hpm" role="status"></div></form></div></div>');
     d.querySelector(".x").onclick = d.querySelector("#hpc").onclick = () => d.remove();
     d.querySelectorAll("[data-pk]").forEach((b) => b.onclick = () => personSheet(b.dataset.pk));
+    rowsMore(d);
     const hps = d.querySelector("#hps");
     if (hps) hps.onclick = () => shareLink(pageUrl("production-houses", h.id, h.name), h.name + " on YAABA", d.querySelector("#hpm"));
     const sf = d.querySelector("#hsf");

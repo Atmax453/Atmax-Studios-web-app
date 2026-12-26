@@ -1,7 +1,7 @@
 name: Update Google pages
 on:
   schedule:
-    - cron: "17 */6 * * *"   # every 6 hours
+    - cron: "7,37 * * * *"   # every 30 minutes; nothing is saved when nothing changed
   workflow_dispatch: {}       # lets you press "Run workflow" by hand
   push:
     paths:
@@ -24,6 +24,8 @@ jobs:
         run: node seo/build_seo.js
       - name: Put the YAABA name on them
         run: node brand/yaaba.js films people genre production-houses
+      - name: One card per film, and the live script
+        run: node brand/pages.js
       - name: Tell search engines about new pages (IndexNow)
         continue-on-error: true
         run: |
