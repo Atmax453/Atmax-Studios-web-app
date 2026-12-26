@@ -3,7 +3,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.14";
 import { Buffer } from "node:buffer";
-import { make } from "https://atmaxstudios.com/assets/mail/notes.mjs";
+import { make } from "https://cdn.jsdelivr.net/gh/Atmax453/atmax-studios-web-app@67ceaae264482db87096cb735ce6a1bb8476fc78/assets/mail/notes.mjs";
+
+// Creator Program emails come from YAABA, the film side. Booking emails stay ATMAX STUDIOS.
+const film = (p) => !p.bk && !(p.data && p.data.b);
+const yaaba = (h) => h.replace(/<img [^>]*alt="AMS"[^>]*>/, (i) => i.replace(/src="[^"]*"/, 'src="https://atmaxstudios.com/yaaba-192.png"').replace('alt="AMS"', 'alt="YAABA"')).replace(">ATMAX STUDIOS</td>", ">YAABA</td>").replace("your ATMAX STUDIOS account", "your YAABA account");
 
 Deno.serve(async (req) => {
   const key = req.headers.get("x-notify-key") || "";
@@ -26,7 +30,7 @@ Deno.serve(async (req) => {
       if (p.bk) { const r = await sb.rpc("bk_mail_data", { i: p.bk.id }); if (r.error) throw r.error; src = r.data; }
       const m = await make(p, src, new Date().toISOString().slice(0, 10));
       if (!m) { await sb.from("email_queue").update({ status: "skipped", error: "nothing to send for this booking now" }).eq("id", row.id); continue; }
-      await tx.sendMail({ from: `"ATMAX STUDIOS" <${user}>`, to: row.to_email, subject: m.subject.replace(/[\r\n]+/g, " "), text: m.text, html: m.html, attachments: m.files.map((f) => ({ ...f, content: Buffer.from(f.content) })) });
+      await tx.sendMail({ from: `"${film(p) ? "YAABA" : "ATMAX STUDIOS"}" <${user}>`, to: row.to_email, subject: m.subject.replace(/[\r\n]+/g, " "), text: m.text, html: film(p) ? yaaba(m.html) : m.html, attachments: m.files.map((f) => ({ ...f, content: Buffer.from(f.content) })) });
       await sb.from("email_queue").update({ status: "sent", sent_at: new Date().toISOString(), error: null }).eq("id", row.id);
       sent++;
     } catch (e) {
