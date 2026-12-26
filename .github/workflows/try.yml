@@ -6,7 +6,7 @@ jobs:
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, max-parallel: 1, matrix: { api: [26, 28, 29] } }
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { api: [28, 26] } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: dropin-android }

@@ -21,7 +21,7 @@ T "Where is the package"; sleep 4; S 2-search
 adb shell input text "Winneba%smarket"; sleep 6; S 3-typed
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; S 4-back
 adb shell am start -W -n $P/com.atmaxstudios.dropin.MainActivity; sleep 3
-T "Account"; sleep 3; S 5-account; T "Light"; sleep 3; S 5b-light; T "Drive with us"; sleep 6; S 6-driver
+sleep 5; T "Account"; sleep 3; adb shell input tap 887 2196; sleep 4; S 5-account; T "Light"; sleep 3; S 5b-light; T "Drive with us"; sleep 6; S 6-driver
 T "Continue with Google"; sleep 12; S 7-google; adb shell dumpsys activity activities | grep -m1 topResumed > $O/google.txt
 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "com.atmaxstudios.dropin://auth?error=access_denied" >> $O/google.txt; sleep 5; S 8-return
 adb shell am start -W -a android.intent.action.VIEW -d "com.atmaxstudios.dropin://auth?code=wrong" >> $O/google.txt; sleep 5; S 9-wrong
