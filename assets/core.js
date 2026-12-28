@@ -3271,6 +3271,12 @@ function subsOn(p, A, url) {
     };
     show();
     iv = setInterval(tick, 150);
+    /* YouTube may add its own captions; ours are enough. It can bring them back while it starts, so ask a few times */
+    let n = 0;
+    const nc = A.nocap && setInterval(() => {
+      if (!p.isConnected || n > 4) return clearInterval(nc);
+      if (A.real()) n++, A.nocap();
+    }, 1500);
   }).catch(() => {
   });
 }
@@ -3949,7 +3955,7 @@ function ytInit(p) {
   }, seek: (s) => {
     T.t = s;
     post("seekTo", [s, true]);
-  }, mute: (m) => post(m ? "mute" : "unMute"), vol: (x) => post("setVolume", [Math.round(x * 100)]), rate: (x) => post("setPlaybackRate", [x]), wait: () => T.s === 3 || !!T.auto && !T.r, ended: () => T.s === 0, real: () => !!T.r };
+  }, mute: (m) => post(m ? "mute" : "unMute"), vol: (x) => post("setVolume", [Math.round(x * 100)]), rate: (x) => post("setPlaybackRate", [x]), wait: () => T.s === 3 || !!T.auto && !T.r, ended: () => T.s === 0, real: () => !!T.r, nocap: () => post("setOption", ["captions", "track", {}]) };
   const obs = new MutationObserver(() => {
     if (!document.body.contains(p)) {
       removeEventListener("message", onmsg);
