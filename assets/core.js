@@ -3484,15 +3484,17 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     const h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), s = n % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
   };
-  let hideT = 0, scr = 0, pauseAt = 0, ever = 0, drag = 0, lastP = null, built = 0, muted = false, act = Date.now(), wait = 2500, tgt = null, seekT = 0, run = 0, bufN = 0, wasIdle = false;
+  let hideT = 0, scr = 0, pauseAt = 0, ever = 0, drag = 0, lastP = null, built = 0, muted = false, act = Date.now(), tgt = null, seekT = 0, run = 0, bufN = 0, wasIdle = false;
   const isOpen = () => pan.classList.contains("open"), resting = () => psc.classList.contains("on");
-  const showUI = () => {
+  /* people pause to read the picture: the buttons leave it alone, and the info screen waits 12 seconds */
+  const WAIT = 12e3, canHide = () => A.playing() || ever && !(A.ended && A.ended()) && !p.classList.contains("ytfb") && !p.querySelector(".donend");
+  const showUI = (e, ms) => {
     act = Date.now();
     p.classList.remove("idle");
     clearTimeout(hideT);
     hideT = setTimeout(() => {
-      if (A.playing() && !scr && tgt == null && !isOpen()) p.classList.add("idle");
-    }, 3200);
+      if (canHide() && !scr && tgt == null && !drag && !isOpen()) p.classList.add("idle");
+    }, ms || 3200);
   };
   ["pointerdown", "touchstart", "keydown"].forEach((ev) => p.addEventListener(ev, showUI));
   p.addEventListener("pointermove", (e) => {
@@ -3703,7 +3705,7 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     if (wasIdle) {
       wasIdle = false;
       showUI();
-    } else if (A.playing()) {
+    } else if (canHide()) {
       clearTimeout(hideT);
       p.classList.add("idle");
     }
@@ -3781,7 +3783,6 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     psc.classList.remove("on");
     p.classList.remove("rest");
     pauseAt = Date.now();
-    wait = 9e3;
     bp.focus({ preventScroll: true });
     showUI();
     return true;
@@ -3804,9 +3805,8 @@ function playerUI(p, A, f, isTrailer, closeFn) {
       p.classList.toggle("stopped", !on);
       if (on) {
         restOff();
-        wait = 2500;
         showUI();
-      }
+      } else if (ever) showUI(0, 1e3);
     }
     if (d) {
       if (!drag) {
@@ -3828,7 +3828,7 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     set(td, d ? fmt(d) : "");
     if (!on && ever) {
       if (!pauseAt) pauseAt = Date.now();
-      if (Date.now() - Math.max(pauseAt, act) > wait && !scr && tgt == null && !bufN && !(A.ended && A.ended()) && !p.querySelector(".donend")) restOn();
+      if (Date.now() - Math.max(pauseAt, act) > WAIT && !scr && tgt == null && !bufN && !(A.ended && A.ended()) && !p.querySelector(".donend")) restOn();
     } else pauseAt = 0;
   };
   const pl = setInterval(paint, 300);

@@ -784,3 +784,5 @@ body.hasp:not(.tv) #app,body.hasp:not(.tv) .mod{visibility:hidden}
 body.frlow:not(.tv) .frc,body.frlow.fr:not(.tv) .frr .rw,body.frlow:not(.tv) .mbody.pyl{backdrop-filter:none;-webkit-backdrop-filter:none}
 /* YouTube's own play button must stay free to tap */
 .player.ytfb .pcen,.player.ytfb .ycov,.player.ytfb .ysh,.player.ytfb .psc{display:none!important}
+/* phones: smaller, lighter buttons in the middle, so the picture stays readable */
+@media(pointer:coarse){body:not(.tv) .pcen .pbtn{width:46px;height:46px;background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.28);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}body:not(.tv) .pcen #ppc{width:60px;height:60px}}
