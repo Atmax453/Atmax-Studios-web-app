@@ -29,9 +29,11 @@ async function mux(method: string, path: string, body?: unknown) {
   const d = r.status === 204 ? {} : await r.json().catch(() => ({}));
   if (!r.ok) {
     console.error("mux", method, path.split("/").slice(0, 4).join("/"), r.status, JSON.stringify(d?.error || {}));
-    const m = r.status === 401 ? "Mux did not accept the access token saved in Supabase."
-      : r.status === 403 ? "The Mux access token needs Mux Video Read and Write."
-      : (d?.error?.messages || []).join(" ") || "Mux answered with an error (" + r.status + ").";
+    // plain words only: dashboard staff do not need to know which service is behind this. Details are in the function log.
+    const why = JSON.stringify(d?.error || {});
+    const m = r.status === 401 || r.status === 403 ? "The upload service is not connected. Tell the YAABA owner."
+      : /limit|plan|exceed|quota/i.test(why) ? "There is no space left for protected uploads. Tell the YAABA owner."
+      : "The upload service had a problem. Try again in a few minutes.";
     throw Object.assign(new Error(m), { status: r.status, shown: true });
   }
   return d.data ?? d;
@@ -90,7 +92,7 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("authorization") || "", jwt = auth.replace(/^Bearer /i, "");
     const user = jwt ? (await db.auth.getUser(jwt)).data?.user : null;
     if (!user) return json({ error: "Please sign in again." }, 401);
-    if (!TID || !TSEC || !KID || !PK) return json({ error: "The Mux keys are not all saved in Supabase." }, 503);
+    if (!TID || !TSEC || !KID || !PK) return json({ error: "The upload service is not connected. Tell the YAABA owner." }, 503);
     const id = Number(body.title_id);
     if (!Number.isInteger(id) || id <= 0) return json({ error: "Which film?" }, 400);
 
@@ -100,7 +102,7 @@ Deno.serve(async (req) => {
       const { data: v, error } = await me.rpc("get_video", { p_title: id });
       if (error) throw error;
       if (!v?.ok) return json({ ok: false, reason: v?.reason || "none" });
-      if (!/^mux:[\w-]+$/.test(v.url || "")) return json({ error: "This film is not on Mux." }, 400);
+      if (!/^mux:[\w-]+$/.test(v.url || "")) return json({ error: "This film has no protected upload." }, 400);
       return json(pass(v.url.slice(4)));
     }
 
@@ -112,13 +114,13 @@ Deno.serve(async (req) => {
     if (fe) throw fe;
 
     if (body.action === "pass") {
-      if (!f?.mux_playback) return json({ error: "The Mux upload is not ready yet." }, 400);
+      if (!f?.mux_playback) return json({ error: "The protected upload is not ready yet." }, 400);
       return json(pass(f.mux_playback));
     }
     if (body.action === "status") return json(view(await refresh(f)));
 
     if (body.action === "upload") {
-      if (f?.mux_asset) return json({ error: "This film already has a Mux upload. Delete it first." }, 400);
+      if (f?.mux_asset) return json({ error: "This film already has a protected upload. Delete it first." }, 400);
       if (f?.mux_upload) {
         f = await refresh(f);
         if (f.mux_asset) return json({ error: "The last upload did arrive. Close this and open the film again." }, 400);
@@ -135,7 +137,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "live") {
       f = await refresh(f);
-      if (!f?.mux_playback || f.mux_status !== "ready") return json({ error: "The Mux upload is not ready yet." }, 400);
+      if (!f?.mux_playback || f.mux_status !== "ready") return json({ error: "The protected upload is not ready yet." }, 400);
       const link = "mux:" + f.mux_playback;
       if (f.video_url !== link) {
         const { error } = await db.from("film_files").update({ video_url: link, old_url: f.video_url }).eq("title_id", id);

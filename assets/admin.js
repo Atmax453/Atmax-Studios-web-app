@@ -375,19 +375,19 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
 <fieldset class="rds"><legend>Who can see it?</legend>${[["published", "Everyone", "People can watch it now."], ["soon", "Coming soon", "Finished, waiting for its date."], ["making", "In the making", "Still being funded or filmed."], ["draft", "Only you", "Hidden until you are ready."]].map((o) => `<label><input type="radio" name="status" value="${o[0]}" ${stv === o[0] ? "checked" : ""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")}</fieldset>
 <div data-if="published soon"><div class="f2">${fld("Release date", `<input type="date" name="rel_date" value="${v(relOf(e)[0])}">`)}${fld("Release time", `<input type="time" name="rel_time" value="${v(relOf(e)[1])}">`)}</div><p class="reln" id="reln" role="status"></p></div>`,
       video: `<div class="vnow" id="vnow" role="status"></div>
-<section class="fs" id="mxs"><h4>Upload to Mux <span class="vtag">Best for paid films</span></h4>
-<ul class="vnotes"><li><b>Protected:</b> only people YAABA allows can watch it.</li><li>Viewers can choose the picture quality, up to 1080p.</li><li>You choose the film file from your device. No link is needed.</li><li>Mux is free for your first 10 films.</li></ul>
+<section class="fs" id="mxs"><h4>Protected upload <span class="vtag">Best for paid films</span></h4>
+<ul class="vnotes"><li><b>Protected:</b> only people YAABA allows can watch it.</li><li>Viewers can choose the picture quality, up to 1080p.</li><li>You choose the film file from your device. No link is needed.</li><li>Use it for full films only, not trailers.</li></ul>
 <div id="mxb" role="status">${e.id ? "Loading\u2026" : "<p class='dh0'><b>Save the film first.</b> Then open it again to upload it here.</p>"}</div>
 <details class="hlp"><summary>What does protected mean?</summary><ul><li>It does <b>not</b> hide the film. Everyone still sees its page, poster and trailer on YAABA.</li><li>To watch a paid film, a person must sign in, pay, and still have time left.</li><li>To watch a free film, a person only signs in.</li><li>If someone copies the film's address and shares it, it stops working after 6 hours.</li><li>It cannot stop a person from recording their screen.</li></ul></details></section>
 <section class="fs" id="lks"><h4>YouTube or Google Drive link <span class="vtag">Best for free films</span></h4>
 <ul class="vnotes"><li><b>Not protected:</b> anyone who gets the link can watch and share it, even without paying.</li><li>The film stays on YouTube, Google Drive or Vimeo. You only paste its link here, then press Save.</li></ul>
-<div id="vl">${fld("Film link", `<input name="video_url" value="${v(e.video_url)}" placeholder="Paste the link here" inputmode="url">`)}<p class="vwarn" id="vwarn" hidden>This film has a price, but anyone with this link can watch it free. Upload it to Mux to protect it.</p>${DRV}
-<details class="hlp"><summary>No link? Add a short video file</summary><p class="dh0">Only for short videos, kept in YAABA's own small storage. Big files may be refused, so upload full films to Mux.</p>${fbtn("video_file", "Choose a short video", "video/*")}</details></div>
-<div id="vlm" hidden><p class="dh0">Not used now, because viewers watch the Mux upload.</p><button type="button" class="dbn" id="vlo">Use a link instead</button></div></section>
+<div id="vl">${fld("Film link", `<input name="video_url" value="${v(e.video_url)}" placeholder="Paste the link here" inputmode="url">`)}<p class="vwarn" id="vwarn" hidden>This film has a price, but anyone with this link can watch it free. Use Protected upload instead.</p>${DRV}
+<details class="hlp"><summary>No link? Add a short video file</summary><p class="dh0">Only for short videos, kept in YAABA's own small storage. Big files may be refused, so use Protected upload for full films.</p>${fbtn("video_file", "Choose a short video", "video/*")}</details></div>
+<div id="vlm" hidden><p class="dh0">Not used now, because viewers watch the protected upload.</p><button type="button" class="dbn" id="vlo">Use a link instead</button></div></section>
 <section class="fs" id="trs"><h4>The trailer <span class="vtag">YouTube link recommended</span></h4>
 <ul class="vnotes"><li>A trailer is free for everyone, so it does not need protecting.</li><li>YouTube is free, and people can also find your film there.</li><li>On YouTube, set the trailer to Public. Then paste its link here and press Save.</li></ul>
 ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" placeholder="https://youtu.be/..." inputmode="url">`)}${/^https:\/\/\S+\.(mp4|webm|m4v|mov)([?#]|$)/i.test(e.trailer_url || "") ? `<p class="dh0"><b>This film uses an uploaded trailer now.</b> It plays by itself in the home banner. If you change it to a YouTube link, the banner shows the picture only.</p>` : ""}
-<details class="hlp"><summary>Want it to play by itself in the home banner?</summary><p class="dh0">Upload a short trailer file for that. A YouTube trailer plays only when people tap Trailer. Do not use Mux for trailers, because each one takes one of your 10 free places.</p>${fbtn("trailer_file", "Upload a trailer file", "video/*")}</details></section>
+<details class="hlp"><summary>Want it to play by itself in the home banner?</summary><p class="dh0">Upload a short trailer file for that. A YouTube trailer plays only when people tap Trailer. Do not use Protected upload for trailers.</p>${fbtn("trailer_file", "Upload a trailer file", "video/*")}</details></section>
 <section class="fs"><h4>Subtitles</h4><p class="dh0">Optional. Viewers can turn them on and change the text size. They do not work on Drive or Vimeo links.</p><div class="pza">${fbtn("subtitles_file", "Choose subtitles file", ".vtt,.srt,text/vtt")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.subtitles_url ? "" : "hidden"}><input name="subtitles_url" value="${v(e.subtitles_url)}" placeholder="Paste the subtitles link" aria-label="Subtitles link" inputmode="url"></div></section>`,
       pics: `<section class="pz wide" id="stz"><h4>Stills</h4><p>Photos from the film. They show on the film page, where people can tap to see them big. Choose as many as you like.</p><div class="stl" id="stl"></div><input type="hidden" name="stills_json" value="${v(JSON.stringify(e.stills || []))}"><div class="pza">${fbtn("stills_file", "Add stills", "image/*", "multiple")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" hidden><div class="lka"><input id="stu" placeholder="Paste the picture link" aria-label="Still picture link" inputmode="url"><button type="button" class="dbn" id="stadd">Add</button></div></div></section>
 <div class="pzg">${SLOTS.map(pz).join("")}<section class="pz" data-k="title"><h4>Title picture</h4><p>Your film's name as artwork. Use a PNG with a see-through background. It replaces the plain letters.</p><div class="tpv" id="tpv"></div><div class="pza">${fbtn("title_file", "Choose PNG", "image/png,image/webp")}<button type="button" class="dbn" data-lk>Use a link</button><button type="button" class="dbn quiet" data-rm>Remove</button></div><div class="pzl" hidden><input name="title_img" value="${v(e.title_img)}" placeholder="Paste the picture link" aria-label="Title picture link" inputmode="url"></div></section></div>
@@ -420,11 +420,11 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
   function videoNow(f) {
     const q = (x) => f.querySelector(x), i = f.elements.video_url, was = i.value.trim();
     let open = 0;
-    const kind = (u) => /^mux:/.test(u) ? "Mux upload" : /^storage:/.test(u) ? "video file on YAABA" : /youtu/.test(u) ? "YouTube link" : /drive\.google/.test(u) ? "Google Drive link" : /vimeo/.test(u) ? "Vimeo link" : "link";
+    const kind = (u) => /^mux:/.test(u) ? "protected upload" : /^storage:/.test(u) ? "video file on YAABA" : /youtu/.test(u) ? "YouTube link" : /drive\.google/.test(u) ? "Google Drive link" : /vimeo/.test(u) ? "Vimeo link" : "link";
     const paint = f.__now = (saved) => {
       const u = i.value.trim(), s = saved == null ? f.__saved : f.__saved = saved, mux = /^mux:/.test(s);
       if (saved != null) open = 0;
-      q("#vnow").innerHTML = s ? `Viewers now watch the <b>${kind(s)}</b>${mux ? " (protected)" : /^storage:/.test(s) ? "" : " (not protected)"}.` : "<b>No film added yet.</b> Choose one of the two ways below.";
+      q("#vnow").innerHTML = s ? `Viewers now watch the <b>${kind(s)}</b>${mux ? "" : /^storage:/.test(s) ? "" : " (not protected)"}.` : "<b>No film added yet.</b> Choose one of the two ways below.";
       q("#vnow").classList.toggle("ok1", mux);
       q("#vl").hidden = mux && !open;
       q("#vlm").hidden = !mux || !!open;
@@ -437,6 +437,7 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
       i.focus();
       i.select();
     };
+    if (/^mux:/.test(was)) i.value = "";
     paint(was);
   }
   function muxUI(f, film) {
@@ -445,7 +446,7 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
     const btn = (a, t, c) => `<button type="button" class="dbn ${c || ""}" data-mx="${a}">${t}</button>`, sync = (d) => {
       if (d.live === (st && st.live)) return;
       film.video_url = d.link || "";
-      f.elements.video_url.value = d.link || "";
+      f.elements.video_url.value = /^mux:/.test(d.link || "") ? "" : d.link || "";
       f.__now(d.link || "");
     };
     const draw = () => {
@@ -457,7 +458,7 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
       else if (st.state === "none") h = `<div class="pza">${pick("Choose the film file")}</div>`;
       else if (st.state === "failed") h = say("<b>The upload did not work.</b> Remove it, then choose the film again.") + `<div class="pza">${btn("remove", "Remove it")}</div>`;
       else if (st.state === "uploading") h = say("<b>The last upload was not finished.</b> Choose the film again to start over. If it reached 100%, wait a minute and press Check.") + `<div class="pza">${pick("Choose the film")}${btn("check", "Check")}</div>`;
-      else if (st.state === "processing") h = say("<b>Uploaded. Mux is getting it ready.</b><br>This page checks by itself. You can leave and come back.");
+      else if (st.state === "processing") h = say("<b>Uploaded. YAABA is getting it ready.</b><br>This page checks by itself. You can leave and come back.");
       else if (st.live) h = say("<b>In use.</b> Viewers watch this upload.") + `<div class="pza">${btn("test", "Watch it")}${st.can_go_back ? btn("back", "Go back to the old link") : ""}</div>`;
       else h = say("<b>Uploaded and ready. Only you can see this upload for now.</b><br>1. Press Test it and watch a little on your phone and laptop.<br>2. If it is good, press Give it to viewers. Until then, nothing changes for them.") + `<div class="pza">${btn("test", "Test it", "pri")}${btn("live", "Give it to viewers")}${btn("remove", "Delete this upload", "quiet")}</div>`;
       box.innerHTML = h + (err || u && u.err ? `<p class="dh0" style="color:var(--dn);margin-top:10px!important">${esc(err || u.err)}</p>` : "");
@@ -536,9 +537,9 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
         delete MXU[id];
         return look();
       }
-      if (a === "live" && !confirm("Viewers will watch this Mux upload from now on. Have you tested it?")) return;
+      if (a === "live" && !confirm("Viewers will watch this protected upload from now on. Have you tested it?")) return;
       if (a === "back" && !confirm("Viewers will watch the old link again. Continue?")) return;
-      if (a === "remove" && !confirm("Delete this upload from Mux? The film on YAABA stays as it is.")) return;
+      if (a === "remove" && !confirm("Delete this protected upload? The film on YAABA stays as it is.")) return;
       b.disabled = true;
       err = "";
       try {
@@ -1959,7 +1960,7 @@ ${p.banner ? `<img class="fapb" data-fsrc="${esc(p.banner)}" alt="Wide picture">
       let r;
       v.source = v.video_file && v.video_file.size ? "upload" : "link";
       try {
-        let video = (v.video_url || "").trim(), poster = (v.poster_url || "").trim();
+        let video = (v.video_url || "").trim() || (/^mux:/.test(f.__saved || "") ? f.__saved : ""), poster = (v.poster_url || "").trim();
         if (v.source === "upload") {
           if (!v.video_file || !v.video_file.size) throw new Error("Choose a video file to upload.");
           ok.textContent = "Uploading the video. Keep this page open\u2026";
@@ -2207,7 +2208,7 @@ ${p.banner ? `<img class="fapb" data-fsrc="${esc(p.banner)}" alt="Wide picture">
     }
     sv("#af", (v) => ({ announce: v.get("announce") || "", announceOn: !!v.get("on") }), "Saved.");
     document.querySelectorAll("[data-exp]").forEach((b) => b.onclick = () => {
-      const k = b.dataset.exp, rows2 = k == "films" ? S.T.map((t) => [t.title, t.year, t.genre, t.status, t.video_url]) : S.U.map((u) => [u.email, u.role, u.blocked, u.created_at]), head = k == "films" ? ["title", "year", "genre", "status", "video"] : ["email", "role", "blocked", "joined"], q = (c) => '"'.concat(String(c != null ? c : "").replace(/"/g, '""'), '"'), a2 = document.createElement("a");
+      const k = b.dataset.exp, rows2 = k == "films" ? S.T.map((t) => [t.title, t.year, t.genre, t.status, /^mux:/.test(t.video_url || "") ? "protected upload" : t.video_url]) : S.U.map((u) => [u.email, u.role, u.blocked, u.created_at]), head = k == "films" ? ["title", "year", "genre", "status", "video"] : ["email", "role", "blocked", "joined"], q = (c) => '"'.concat(String(c != null ? c : "").replace(/"/g, '""'), '"'), a2 = document.createElement("a");
       a2.href = URL.createObjectURL(new Blob([[head, ...rows2].map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" }));
       a2.download = k + ".csv";
       a2.click();
