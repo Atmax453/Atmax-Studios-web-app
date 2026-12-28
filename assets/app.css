@@ -760,3 +760,12 @@ body.fr nav #tocr.mon,body.fr nav #tohs.mon{background:#fff;color:#160506;border
 #adm .vsw:focus-visible{outline:3px solid #f6b81c;outline-offset:2px}#adm .vsl{display:block;color:var(--mu);font-size:.85rem;padding-left:4px}
 @media(prefers-reduced-motion:reduce){#adm .vsw *,#adm .vst::after{transition:none}}
 #adm .tcd .vtd{white-space:normal;gap:6px}
+/* subtitles drawn by YAABA; they move up while the buttons show */
+.psub{position:absolute;left:5%;right:5%;bottom:7%;z-index:6;text-align:center;pointer-events:none;color:#fff;font-weight:600;line-height:1.35;font-size:calc(clamp(16px,2.3vw,46px)*var(--sz,1));transition:bottom .3s}
+.psub span{display:inline-block;max-width:100%;padding:.15em .55em;border-radius:.3em;background:rgba(0,0,0,.68)}
+.player.rot .psub{font-size:calc(clamp(16px,2.3vh,46px)*var(--sz,1))}
+.player:not(.idle) .psub{bottom:130px}
+.player.rest .psub{visibility:hidden}
+.pls .pill{white-space:nowrap}
+@media(max-width:640px){.player.hassub:not(.rot) .pr2{flex-wrap:wrap}.player.hassub:not(.rot) .pls{order:-1;flex:1 1 100%;flex-wrap:wrap;margin-bottom:4px}.player.hassub:not(.rot) .pls>*{margin:0 4px 8px}.player.hassub:not(.rot):not(.idle) .psub{bottom:215px}}
+@media(max-width:640px) and (orientation:portrait){.player.hassub:not(.rot) .psub,.player.hassub:not(.rot):not(.idle) .psub{top:calc(50% + 28.2vw + 10px);bottom:auto}}

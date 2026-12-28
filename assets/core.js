@@ -3215,6 +3215,65 @@ async function play(id, tr) {
     ld.remove();
   }
 }
+/* subtitles drawn by YAABA itself, so they work on every kind of film and can change size */
+function subsOn(p, A, url) {
+  const cb = p.querySelector("#pcc"), zb = p.querySelector("#pcz"), Z = [["Small", 0.8], ["Medium", 1], ["Large", 1.35], ["Very large", 1.75]], box = document.createElement("div");
+  let C = [], on = 0, z = 1, last = null;
+  try {
+    on = localStorage.getItem("yaaba_subs") === "1" ? 1 : 0;
+    z = Math.max(0, Math.min(3, parseInt(localStorage.getItem("yaaba_subsize") || "1", 10) || 0));
+  } catch (e) {
+  }
+  const save = (k, x) => {
+    try {
+      localStorage.setItem(k, x);
+    } catch (e) {
+    }
+  }, sec = (x) => x.replace(",", ".").split(":").reduce((a, b) => a * 60 + parseFloat(b), 0);
+  box.className = "psub";
+  const show = () => {
+    cb.classList.toggle("on", !!on);
+    cb.setAttribute("aria-pressed", !!on);
+    zb.style.display = on ? "" : "none";
+    zb.textContent = "Text: " + Z[z][0];
+    zb.setAttribute("aria-label", "Subtitle size: " + Z[z][0]);
+    box.style.setProperty("--sz", Z[z][1]);
+    last = null;
+  };
+  const tick = () => {
+    if (!p.isConnected) return clearInterval(iv);
+    const t = A.t(), x = on ? C.filter((c) => t >= c.a && t < c.b).map((c) => c.x).join("\n") : "";
+    if (x === last) return;
+    last = x;
+    box.innerHTML = x ? "<span>" + esc(x).replace(/\n/g, "<br>") + "</span>" : "";
+  };
+  let iv = 0;
+  fetch(url).then((r) => r.ok ? r.text() : Promise.reject()).then((tx) => {
+    C = tx.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/\n{2,}/).map((b) => {
+      const l = b.split("\n"), k = l.findIndex((y) => y.includes("-->")), m = k > -1 && l[k].match(/((?:\d+:)?\d+:\d+[.,]\d+)\s*-->\s*((?:\d+:)?\d+:\d+[.,]\d+)/);
+      return m ? { a: sec(m[1]), b: sec(m[2]), x: l.slice(k + 1).join("\n").replace(/<[^>]*>|\{\\[^}]*\}/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim() } : null;
+    }).filter((c) => c && c.x);
+    if (!C.length || !p.isConnected) return;
+    p.appendChild(box);
+    p.classList.add("hassub");
+    cb.style.display = "";
+    cb.onclick = () => {
+      on = on ? 0 : 1;
+      save("yaaba_subs", on);
+      show();
+      tick();
+    };
+    zb.onclick = () => {
+      z = (z + 1) % Z.length;
+      save("yaaba_subsize", z);
+      show();
+      tick();
+    };
+    show();
+    iv = setInterval(tick, 150);
+  }).catch(() => {
+  });
+}
 /* private films on Mux: the server checks the payment again and gives a link that works for 6 hours */
 async function muxPass(id, test) {
   const r = await Promise.race([sb.functions.invoke("mux", { body: { action: "pass", title_id: id, test: !!test } }), new Promise((x) => setTimeout(() => x({ error: { slow: 1 } }), 2e4))]);
@@ -3912,7 +3971,7 @@ function _play(id, tr, url, again) {
     r10: sv('<path d="M5 12.5a7 7 0 107-7H8.5M11 2.8L8.2 5.5 11 8.2"/><text x="12" y="15.4">10</text>'),
     f10: sv('<path d="M19 12.5a7 7 0 11-7-7h3.5M13 2.8l2.8 2.7L13 8.2"/><text x="12" y="15.4">10</text>')
   };
-  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="psp">Speed 1\xD7</button><button class="pill" id="pql" style="display:none">Quality Auto</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
+  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="pcz" style="display:none">Text: Medium</button><button class="pill" id="psp">Speed 1\xD7</button><button class="pill" id="pql" style="display:none">Quality Auto</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
   const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" allow="autoplay; encrypted-media" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline'.concat(again ? "" : ' src="' + esc(e.video) + '"', "></video>") : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
   const own = !!(e && (yt || e.video));
   p.innerHTML = '<div class="pm">'.concat(media, "</div>") + (own ? ctl : xbtn);
@@ -4018,27 +4077,7 @@ function _play(id, tr, url, again) {
       v.playbackRate = x;
     }, wait: () => !v.paused && !v.ended && v.readyState < 3, ended: () => v.ended } : p.__ya;
     playerUI(p, A, t0, !!tr, closeFn);
-    if (v && !tr && t0.subtitles_url) {
-      const cb = p.querySelector("#pcc");
-      fetch(t0.subtitles_url).then((r) => r.ok ? r.text() : Promise.reject()).then((tx) => {
-        if (!/^\s*WEBVTT/.test(tx)) tx = "WEBVTT\n\n" + tx.replace(/\r/g, "").replace(/(\d\d:\d\d:\d\d),(\d{3})/g, "$1.$2");
-        const tk = document.createElement("track");
-        tk.kind = "subtitles";
-        tk.label = "Subtitles";
-        tk.srclang = "en";
-        tk.src = URL.createObjectURL(new Blob([tx], { type: "text/vtt" }));
-        v.appendChild(tk);
-        tk.track.mode = "disabled";
-        cb.style.display = "";
-        cb.onclick = () => {
-          const on = tk.track.mode !== "showing";
-          tk.track.mode = on ? "showing" : "disabled";
-          cb.classList.toggle("on", on);
-          cb.setAttribute("aria-pressed", on);
-        };
-      }).catch(() => {
-      });
-    }
+    if (!tr && t0.subtitles_url) subsOn(p, A, t0.subtitles_url);
     const pp = p.querySelector("#pp1");
     if (pp) pp.focus();
   } else $("#cl").focus();
