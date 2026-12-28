@@ -374,7 +374,7 @@ ${fld("What is it about?", `<textarea name="description" rows="4">${v(e.descript
 ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v(e.hook)}" placeholder="They should have stayed home">`, "Optional, up to 60 letters.")}
 <fieldset class="rds"><legend>Who can see it?</legend>${[["published", "Everyone", "People can watch it now."], ["soon", "Coming soon", "Finished, waiting for its date."], ["making", "In the making", "Still being funded or filmed."], ["draft", "Only you", "Hidden until you are ready."]].map((o) => `<label><input type="radio" name="status" value="${o[0]}" ${stv === o[0] ? "checked" : ""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")}</fieldset>
 <div data-if="published soon"><div class="f2">${fld("Release date", `<input type="date" name="rel_date" value="${v(relOf(e)[0])}">`)}${fld("Release time", `<input type="time" name="rel_time" value="${v(relOf(e)[1])}">`)}</div><p class="reln" id="reln" role="status"></p></div>`,
-      video: `<section class="fs"><h4>The film</h4><div class="seg"><label><input type="radio" name="source" value="link" checked><span>Use a link</span></label><label><input type="radio" name="source" value="upload"><span>Upload a file</span></label></div><div id="vl">${fld("Film link", `<input name="video_url" value="${v(e.video_url)}" placeholder="Paste the link here" inputmode="url">`, "From Google Drive, YouTube or Vimeo. Best for full films.")}${DRV}</div><div id="vf" style="display:none"><p class="dh0">Good for short films. Very big files may be refused, so use a link for those.</p>${fbtn("video_file", "Choose the film", "video/*")}</div></section>
+      video: `<section class="fs" id="mxs"><h4>Private film</h4><p class="dh0">Best for paid films. Only people YAABA allows can open it, and it plays in several picture sizes.</p><div id="mxb" role="status">${e.id ? "Loading\u2026" : "<p class='dh0'>Save the film first, then open it again to upload a private copy.</p>"}</div></section><section class="fs"><h4>The film</h4><div class="seg"><label><input type="radio" name="source" value="link" checked><span>Use a link</span></label><label><input type="radio" name="source" value="upload"><span>Upload a file</span></label></div><div id="vl">${fld("Film link", `<input name="video_url" value="${v(e.video_url)}" placeholder="Paste the link here" inputmode="url">`, "From Google Drive, YouTube or Vimeo. Good for free films.")}${DRV}</div><div id="vf" style="display:none"><p class="dh0">Good for short films. Very big files may be refused, so use a link for those.</p>${fbtn("video_file", "Choose the film", "video/*")}</div></section>
 <section class="fs"><h4>The trailer</h4><p class="dh0">Upload it as a file and it also plays in the banner on the home page. A link only plays when people tap Trailer.</p><div class="pza">${fbtn("trailer_file", "Upload a trailer", "video/*")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.trailer_url ? "" : "hidden"}><input name="trailer_url" value="${v(e.trailer_url)}" placeholder="Paste the trailer link" aria-label="Trailer link" inputmode="url"></div></section>
 <section class="fs"><h4>Subtitles</h4><p class="dh0">Optional. They work with uploaded films, not YouTube or Drive links.</p><div class="pza">${fbtn("subtitles_file", "Choose subtitles file", ".vtt,.srt,text/vtt")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" ${e.subtitles_url ? "" : "hidden"}><input name="subtitles_url" value="${v(e.subtitles_url)}" placeholder="Paste the subtitles link" aria-label="Subtitles link" inputmode="url"></div></section>`,
       pics: `<section class="pz wide" id="stz"><h4>Stills</h4><p>Photos from the film. They show on the film page, where people can tap to see them big. Choose as many as you like.</p><div class="stl" id="stl"></div><input type="hidden" name="stills_json" value="${v(JSON.stringify(e.stills || []))}"><div class="pza">${fbtn("stills_file", "Add stills", "image/*", "multiple")}<button type="button" class="dbn" data-lk>Use a link</button></div><div class="pzl" hidden><div class="lka"><input id="stu" placeholder="Paste the picture link" aria-label="Still picture link" inputmode="url"><button type="button" class="dbn" id="stadd">Add</button></div></div></section>
@@ -388,6 +388,137 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
 <section class="fs"><h4>Part of a series?</h4><div class="f2">${fld("Series name", `<input name="series_name" value="${v(e.series_name)}">`, "Spell it the same way on every episode.")}${fld("Episode number", `<input name="episode_no" type="number" min="1" inputmode="numeric" value="${v(e.episode_no)}">`)}</div></section>`
     };
     return `<div class="fov"><form id="f" class="fwin2" novalidate><div class="ffh"><button type="button" class="dib" id="cancel" aria-label="Close without saving">${dIC.back}</button><h3>${e.id ? esc(e.title) : "New film"}</h3></div><div class="fft" role="tablist">${FT.map((t) => `<button type="button" role="tab" id="ft-${t[0]}" data-ft="${t[0]}" aria-controls="fp-${t[0]}">${t[1]}</button>`).join("")}</div><div class="ffb">${FT.map((t) => `<div class="ffp" role="tabpanel" id="fp-${t[0]}" aria-labelledby="ft-${t[0]}" hidden>${P[t[0]]}</div>`).join("")}</div><div class="ffs"><div class="ok" role="status"></div><button type="button" class="dbn" id="fnext">Next</button><button class="dbn pri">${e.id ? "Save" : "Save film"}</button></div></form></div>`;
+  }
+  /* the private copy on Mux: upload, test, then give it to viewers. An upload goes on when the form is closed, as long as the page stays open */
+  const MXU = {};
+  addEventListener("beforeunload", (e) => {
+    if (Object.values(MXU).some((u) => u.on)) e.preventDefault(), e.returnValue = "";
+  });
+  async function mxCall(action, id) {
+    const r = await sb.functions.invoke("mux", { body: { action, title_id: id } });
+    if (!r.error) return r.data;
+    let d = {};
+    try {
+      d = await r.error.context.json();
+    } catch (e) {
+    }
+    throw new Error(d.error || "No answer from the server. Check your internet and try again.");
+  }
+  function muxUI(f, film) {
+    const id = film.id, box = f.querySelector("#mxb"), live = () => box.isConnected;
+    let st = null, err = "", tm = 0;
+    const btn = (a, t, c) => `<button type="button" class="dbn ${c || ""}" data-mx="${a}">${t}</button>`, sync = (d) => {
+      if (d.live === (st && st.live)) return;
+      film.video_url = d.link || "";
+      f.elements.video_url.value = d.link || "";
+    };
+    const draw = () => {
+      if (!live()) return;
+      const u = MXU[id], say = (t) => `<p class="dh0">${t}</p>`, pick = (t) => `<label class="dbn fpkb">${t}<input type="file" accept="video/*" id="mxf"></label>`;
+      let h;
+      if (u && u.on) h = say(`<b>Uploading: ${u.pct}%</b><br>${u.net ? "The internet dropped. It goes on by itself when you are back online." : "Keep this page open. You can close this film and work on others."}`) + `<progress max="100" value="${u.pct}" style="width:100%;height:12px;margin:0 0 12px;accent-color:#c8101e" aria-label="Upload"></progress><div class="pza">${btn("stop", "Stop the upload")}</div>`;
+      else if (!st) h = say("Loading\u2026");
+      else if (st.state === "none") h = `<div class="pza">${pick("Choose the film")}</div>`;
+      else if (st.state === "failed") h = say("<b>The upload did not work.</b> Remove it, then choose the film again.") + `<div class="pza">${btn("remove", "Remove it")}</div>`;
+      else if (st.state === "uploading") h = say("<b>The last upload was not finished.</b> Choose the film again to start over. If it reached 100%, wait a minute and press Check.") + `<div class="pza">${pick("Choose the film")}${btn("check", "Check")}</div>`;
+      else if (st.state === "processing") h = say("<b>Uploaded. Mux is getting it ready.</b><br>This page checks by itself. You can leave and come back.");
+      else if (st.live) h = say("<b>Viewers now watch this private copy.</b>") + `<div class="pza">${btn("test", "Watch it")}${st.can_go_back ? btn("back", "Go back to the old link") : ""}</div>`;
+      else h = say("<b>Ready, and only you can see it.</b> Viewers still get the old link. Test it on your phone and laptop first.") + `<div class="pza">${btn("test", "Test it", "pri")}${btn("live", "Give it to viewers")}${btn("remove", "Remove this copy", "quiet")}</div>`;
+      box.innerHTML = h + (err || u && u.err ? `<p class="dh0" style="color:var(--dn);margin-top:10px!important">${esc(err || u.err)}</p>` : "");
+      const fl = box.querySelector("#mxf");
+      if (fl) {
+        fl.onclick = (e) => e.stopPropagation();
+        fl.onchange = (e) => {
+          e.stopPropagation();
+          if (fl.files[0]) send(fl.files[0]);
+        };
+      }
+      box.querySelectorAll("[data-mx]").forEach((b) => b.onclick = () => act(b.dataset.mx, b));
+    };
+    const look = async () => {
+      clearTimeout(tm);
+      if (!live()) return;
+      try {
+        const d = await mxCall("status", id);
+        err = "";
+        if (st) sync(d);
+        st = d;
+      } catch (e) {
+        err = e.message;
+        st = st || { state: "wait" };
+      }
+      draw();
+      if (st.state === "processing" || st.state === "wait") tm = setTimeout(look, 8e3);
+    };
+    const send = async (file) => {
+      if (MXU[id] && MXU[id].on) return;
+      const u = MXU[id] = { on: 1, pct: 0, draw, done: finished };
+      err = "";
+      draw();
+      const tell = () => u.draw && u.draw();
+      try {
+        await loadJs("/assets/vendor/upchunk.js?v=1");
+        const d = await mxCall("upload", id);
+        if (!u.on) return;
+        u.up = UpChunk.createUpload({ endpoint: d.url, file, chunkSize: 8192, attempts: 12, delayBeforeAttempt: 4 });
+        u.up.on("progress", (e) => {
+          const n = Math.floor(e.detail);
+          if (n !== u.pct) u.pct = n, tell();
+        });
+        u.up.on("offline", () => (u.net = 1, tell()));
+        u.up.on("online", () => (u.net = 0, tell()));
+        u.up.on("error", (e) => {
+          u.on = 0;
+          u.err = "The upload stopped. Check your internet and choose the film again.";
+          console.error(e.detail);
+          tell();
+        });
+        u.up.on("success", () => {
+          delete MXU[id];
+          if (u.done) u.done();
+        });
+      } catch (e) {
+        u.on = 0;
+        u.err = e.message;
+        tell();
+      }
+    };
+    const finished = () => {
+      st = { state: "processing" };
+      draw();
+      tm = setTimeout(look, 5e3);
+    };
+    const act = async (a, b) => {
+      if (a === "test") return void window.open("/?testfilm=" + id, "_blank");
+      if (a === "stop") {
+        if (!confirm("Stop this upload? You will have to start it again from the beginning.")) return;
+        const u = MXU[id];
+        if (u) {
+          u.on = 0;
+          if (u.up) u.up.abort();
+        }
+        delete MXU[id];
+        return look();
+      }
+      if (a === "live" && !confirm("Viewers will watch this private copy from now on. Have you tested it?")) return;
+      if (a === "back" && !confirm("Viewers will watch the old link again. Continue?")) return;
+      if (a === "remove" && !confirm("Delete this private copy from Mux? The film on YAABA stays as it is.")) return;
+      b.disabled = true;
+      err = "";
+      try {
+        const d = await mxCall(a === "check" ? "status" : a, id);
+        sync(d);
+        st = d;
+      } catch (e) {
+        err = e.message;
+      }
+      draw();
+      if (st.state === "processing") tm = setTimeout(look, 8e3);
+    };
+    /* a form opened again takes over the news about an upload that is still going */
+    if (MXU[id]) MXU[id].draw = draw, MXU[id].done = finished;
+    draw();
+    look();
   }
   function formUI(f, pv) {
     const q = (s) => f.querySelector(s), el = f.elements, fire = () => f.dispatchEvent(new Event("input", { bubbles: true }));
@@ -403,6 +534,7 @@ ${fld("Short line for the banner", `<input name="hook" maxlength="60" value="${v
     };
     f.querySelectorAll("[data-ft]").forEach((b) => b.onclick = () => tab(b.dataset.ft));
     houseUI(f);
+    if (S.edit && S.edit.id) muxUI(f, S.edit);
     q("#fnext").onclick = () => tab(FT[FT.findIndex((x) => x[0] === S.ftab) + 1][0]);
     tab(FT.some((x) => x[0] === S.ftab) ? S.ftab : "about");
     if (el.rel_time) {

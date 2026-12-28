@@ -37,6 +37,9 @@ window.DEEP = (() => {
   return d;
 })();
 /* the live preview in the admin area opens the site itself in a frame, signed out, with the look that is not saved yet */
+/* ?testfilm=4 opens film 4 for an admin with its private Mux copy, before viewers get it */
+const MT = +(location.search.match(/[?&]testfilm=(\d+)/) || [])[1] || 0;
+if (MT) window.DEEP = { f: MT };
 const PV = /[?&]pv=1/.test(location.search) && window.parent !== window;
 if (PV) window.DEEP = null;
 const PAGE = window.ATMAX_PAGE || "home", navTo = (p) => {
@@ -320,6 +323,7 @@ async function go(msg) {
     }
   } catch (e) {
   }
+  if (MT && S.isAdmin) return browse();
   if (S.isAdmin && !S.preview && !MINE) {
     if (PAGE === "admin") return ADMIN.start();
     return navTo("/admin/");
@@ -3211,7 +3215,178 @@ async function play(id, tr) {
     ld.remove();
   }
 }
+/* private films on Mux: the server checks the payment again and gives a link that works for 6 hours */
+async function muxPass(id, test) {
+  const r = await Promise.race([sb.functions.invoke("mux", { body: { action: "pass", title_id: id, test: !!test } }), new Promise((x) => setTimeout(() => x({ error: { slow: 1 } }), 2e4))]);
+  if (r.error) {
+    let d = {};
+    try {
+      d = await r.error.context.json();
+    } catch (e) {
+    }
+    return { error: d.error || "Could not open this film. Check your internet and try again." };
+  }
+  return r.data || {};
+}
+const jsOnce = {}, loadJs = (u) => jsOnce[u] || (jsOnce[u] = new Promise((ok, no) => {
+  const s = document.createElement("script");
+  s.src = u;
+  s.onload = ok;
+  s.onerror = () => {
+    delete jsOnce[u];
+    s.remove();
+    no(new Error("Could not load the player. Check your internet and try again."));
+  };
+  document.head.appendChild(s);
+}));
+const HLSJS = "/assets/vendor/hls.min.js?v=1";
+async function playMux(id, test) {
+  let d;
+  try {
+    [d] = await Promise.all([muxPass(id, test), window.Hls || loadJs(HLSJS)]);
+  } catch (e) {
+    return ptoast(e.message);
+  }
+  if (d.ok) return _play(id, 0, d.url, () => muxPass(id, test));
+  if (d.reason === "pay") return buy(id);
+  if (d.reason === "login") return gate("watch the full film");
+  ptoast(d.error || "Could not open this film. Please try again.");
+}
+/* plays the private link, picks the picture size and keeps going when the internet drops or the link runs out */
+function hlsOn(p, v, url, again) {
+  const b = p.querySelector("#pql"), H = window.Hls, keep = "yaaba_quality";
+  let got = Date.now(), busy = 0, tries = 0, gone = 0, run = false;
+  const lost = () => {
+    if (gone || !p.isConnected) return;
+    gone = 1;
+    ptoast("The film stopped because the internet is weak. Close it and press play again to go on from here.");
+  };
+  if (!H || !H.isSupported()) {
+    /* older iPhones play it by themselves and choose the size on their own */
+    v.src = url;
+    v.addEventListener("error", async () => {
+      if (busy || ++tries > 3) return lost();
+      busy = 1;
+      const at = v.currentTime, d = await again();
+      busy = 0;
+      if (!d.ok || !p.isConnected) return lost();
+      v.addEventListener("loadedmetadata", () => {
+        v.currentTime = at;
+      }, { once: true });
+      v.src = d.url;
+      v.play().catch(() => {
+      });
+    });
+    return;
+  }
+  const h = new H({ capLevelToPlayerSize: true, maxDevicePixelRatio: 1.25, maxBufferLength: TV ? 15 : 30, maxMaxBufferLength: TV ? 20 : 60, backBufferLength: TV ? 10 : 30 });
+  let L = [], want = 0, tm = 0;
+  try {
+    want = +localStorage.getItem(keep) || 0;
+  } catch (e) {
+  }
+  /* wide films are less tall, so 1920 x 804 is still called 1080p */
+  const nameOf = (l) => {
+    const n = Math.max(Math.min(l.width, l.height), Math.max(l.width, l.height) * 9 / 16);
+    return [2160, 1440, 1080, 720, 480, 360, 270].reduce((a, x) => Math.abs(x - n) < Math.abs(a - n) ? x : a, 1080);
+  };
+  const label = () => {
+    const c = h.levels[h.currentLevel];
+    const q = want ? want + "p" : "Auto" + (c ? " (" + nameOf(c) + "p)" : "");
+    b.textContent = Math.min(innerWidth, innerHeight) < 600 ? q : "Quality " + q;
+    b.setAttribute("aria-label", "Picture quality: " + q);
+    b.classList.toggle("on", !!want);
+  };
+  const apply = () => {
+    const m = L.find((x) => x.n === want);
+    if (m) h.nextLevel = m.i;
+    else {
+      want = 0;
+      h.nextLevel = -1;
+    }
+    label();
+  };
+  h.on(H.Events.MANIFEST_PARSED, () => {
+    const m = {};
+    h.levels.forEach((l, i) => {
+      const n = nameOf(l);
+      if (!m[n] || l.bitrate > h.levels[m[n].i].bitrate) m[n] = { n, i };
+    });
+    L = Object.values(m).sort((a, c) => c.n - a.n);
+    if (L.length > 1) b.style.display = "";
+    if (want && !L.some((x) => x.n === want)) want = (L.find((x) => x.n < want) || L[0] || { n: 0 }).n;
+    if (want) {
+      const x = L.find((y) => y.n === want);
+      h.startLevel = x.i;
+      h.loadLevel = x.i;
+    }
+    else {
+      /* open quickly on slow internet: begin at 480p, then go up by itself */
+      const x = L.find((y) => y.n <= 480) || L[L.length - 1];
+      if (x) h.startLevel = x.i;
+    }
+    label();
+  });
+  h.on(H.Events.LEVEL_SWITCHED, label);
+  h.on(H.Events.FRAG_BUFFERED, () => {
+    tries = 0;
+    if (run) {
+      run = false;
+      v.play().catch(() => {
+      });
+    }
+  });
+  b.onclick = () => {
+    const a = [0].concat(L.map((x) => x.n));
+    want = a[(a.indexOf(want) + 1) % a.length];
+    label();
+    try {
+      localStorage.setItem(keep, want);
+    } catch (e) {
+    }
+    clearTimeout(tm);
+    tm = setTimeout(apply, 700);
+  };
+  h.on(H.Events.ERROR, async (_, e) => {
+    const code = e.response && e.response.code, old = code === 403 || code === 401;
+    if (!e.fatal && !old || busy || gone) return;
+    if (e.type === H.ErrorTypes.MEDIA_ERROR && ++tries < 4) return h.recoverMediaError();
+    if (++tries > 6) return lost();
+    busy = 1;
+    const at = v.currentTime;
+    if (old || Date.now() - got > 5.8 * 36e5) {
+      if (tries > 1) await new Promise((x) => setTimeout(x, 1500 * tries));
+      const d = await again();
+      busy = 0;
+      if (!p.isConnected) return;
+      if (!d.ok) return d.reason === "pay" ? ptoast("Your time for this film has ended.") : lost();
+      got = Date.now();
+      p.__at = at;
+      /* a new link pauses the film, so remember that it was playing */
+      run = run || !v.paused;
+      h.loadSource(d.url);
+      return;
+    }
+    setTimeout(() => {
+      busy = 0;
+      if (!p.isConnected) return;
+      if (h.levels.length) h.startLoad();
+      else h.loadSource(h.url);
+    }, 1500 * tries);
+  });
+  h.loadSource(url);
+  h.attachMedia(v);
+  const mo = new MutationObserver(() => {
+    if (p.isConnected) return;
+    mo.disconnect();
+    clearTimeout(tm);
+    gone = 1;
+    h.destroy();
+  });
+  mo.observe(document.body, { childList: true });
+}
 async function playGo(id, t0) {
+  if (MT === id && S.isAdmin) return playMux(id, 1);
   let r;
   try {
     r = await Promise.race([sb.rpc("get_video", { p_title: id }), new Promise((x) => setTimeout(() => x({ slow: 1 }), 15e3))]);
@@ -3223,6 +3398,7 @@ async function playGo(id, t0) {
   const d = r.data;
   if (d.ok) {
     let u = d.url;
+    if (/^mux:/.test(u || "")) return playMux(id);
     if (/^storage:/.test(u || "")) {
       const sg = await sb.storage.from("videos").createSignedUrl(u.slice(8), 21600);
       if (sg.error || !sg.data) return ptoast("Could not open this film. Please try again.");
@@ -3722,7 +3898,7 @@ function ytInit(p) {
   });
   obs.observe(document.body, { childList: true });
 }
-function _play(id, tr, url) {
+function _play(id, tr, url, again) {
   const t0 = S.T.find((x) => x.id == id), t = tr ? __spreadProps(__spreadValues({}, t0), { video_url: t0.trailer_url, id: -1 }) : __spreadProps(__spreadValues({}, t0), { video_url: url }), p = document.createElement("div");
   p.className = "player";
   heroStop();
@@ -3736,8 +3912,8 @@ function _play(id, tr, url) {
     r10: sv('<path d="M5 12.5a7 7 0 107-7H8.5M11 2.8L8.2 5.5 11 8.2"/><text x="12" y="15.4">10</text>'),
     f10: sv('<path d="M19 12.5a7 7 0 11-7-7h3.5M13 2.8l2.8 2.7L13 8.2"/><text x="12" y="15.4">10</text>')
   };
-  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="psp">Speed 1\xD7</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
-  const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" allow="autoplay; encrypted-media" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline src="'.concat(esc(e.video), '"></video>') : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
+  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="psp">Speed 1\xD7</button><button class="pill" id="pql" style="display:none">Quality Auto</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
+  const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" allow="autoplay; encrypted-media" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline'.concat(again ? "" : ' src="' + esc(e.video) + '"', "></video>") : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
   const own = !!(e && (yt || e.video));
   p.innerHTML = '<div class="pm">'.concat(media, "</div>") + (own ? ctl : xbtn);
   document.body.appendChild(p);
@@ -3758,6 +3934,7 @@ function _play(id, tr, url) {
   }
   const v = p.querySelector("video");
   if (yt) ytInit(p);
+  if (v && again) hlsOn(p, v, url, again);
   if (!tr && S.user && t.video_url) {
     let sec = 0;
     const ct = setInterval(() => {
@@ -3781,7 +3958,10 @@ function _play(id, tr, url) {
   if (v) {
     let last = 0;
     v.onloadedmetadata = () => {
-      if (h && h.position > 5 && h.position < v.duration - 15) v.currentTime = h.position;
+      if (p.__at != null) {
+        v.currentTime = p.__at;
+        p.__at = null;
+      } else if (h && h.position > 5 && h.position < v.duration - 15) v.currentTime = h.position;
     };
     v.ontimeupdate = () => {
       if (Date.now() - last > 15e3) {
