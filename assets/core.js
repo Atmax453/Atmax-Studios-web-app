@@ -3487,7 +3487,7 @@ function playerUI(p, A, f, isTrailer, closeFn) {
   let hideT = 0, scr = 0, pauseAt = 0, ever = 0, drag = 0, lastP = null, built = 0, muted = false, act = Date.now(), tgt = null, seekT = 0, run = 0, bufN = 0, wasIdle = false;
   const isOpen = () => pan.classList.contains("open"), resting = () => psc.classList.contains("on");
   /* people pause to read the picture: the buttons leave it alone, and the info screen waits 12 seconds */
-  const WAIT = 12e3, canHide = () => A.playing() || ever && !(A.ended && A.ended()) && !p.classList.contains("ytfb") && !p.querySelector(".donend");
+  const WAIT = 12e3, canHide = () => !window.TOURING && (A.playing() || ever && !(A.ended && A.ended()) && !p.classList.contains("ytfb") && !p.querySelector(".donend"));
   const showUI = (e, ms) => {
     act = Date.now();
     p.classList.remove("idle");
@@ -3791,25 +3791,11 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     } catch (e) {
     }
   }
-  /* tell people about it once */
-  if (!TV && !isTrailer && matchMedia("(pointer:coarse)").matches) {
-    try {
-      if (!localStorage.getItem("yaaba_tip")) {
-        const w = setInterval(() => {
-          if (!p.isConnected) return clearInterval(w);
-          if (!A.playing() || A.t() < 3) return;
-          clearInterval(w);
-          localStorage.setItem("yaaba_tip", "1");
-          p.insertAdjacentHTML("beforeend", '<div class="ptip" role="status">Tap twice on a side to skip 10 seconds. Hold to go faster.</div>');
-          setTimeout(() => {
-            const t = q(".ptip");
-            t && t.remove();
-          }, 5e3);
-        }, 1e3);
-      }
-    } catch (e) {
-    }
-  }
+  /* the guided tour (assets/tour.js) pauses the film and explains the player the first time */
+  p.__api = A;
+  p.__trailer = isTrailer;
+  const hp = q("#phelp");
+  if (hp) hp.onclick = () => window.YTOUR && YTOUR.open("player");
   /* ---------- the paused screen: who, what and where you stopped */
   const d1 = S.set.ppd !== false, d2 = S.set.ppx !== false, g0 = genreSet(f), out = S.T.filter((x) => x.id != f.id && x.status !== "soon"), eps = S.T.filter(same).sort((a, b) => (a.episode_no || 0) - (b.episode_no || 0)), sim = out.filter((x) => x.row_id && x.row_id == f.row_id || genreSet(x).some((y) => g0.indexOf(y) > -1)).slice(0, 12), dirF = f.director ? out.filter((x) => x.director && x.director.toLowerCase() == f.director.toLowerCase()).slice(0, 12) : [], more = !isTrailer && (d2 && eps.length > 1 ? "More episodes" : d1 && sim.length || d2 && dirF.length ? "More like this" : "");
   const buildPan = () => {
@@ -3831,7 +3817,7 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     return true;
   };
   const restOn = () => {
-    if (resting() || !d1 && !d2) return;
+    if (window.TOURING || resting() || !d1 && !d2) return;
     /* YouTube has not started yet: keep its own play button free to press */
     if (p.__ya && p.__ya.real && !p.__ya.real()) return;
     const t = A.t(), d = A.d(), left = d ? Math.max(1, Math.round((d - t) / 60)) : 0, bn0 = pick(f, "pc"), len = f.runtime || (isTrailer ? 0 : d);
@@ -4097,7 +4083,7 @@ function _play(id, tr, url, again) {
     r10: sv('<path d="M5 12.5a7 7 0 107-7H8.5M11 2.8L8.2 5.5 11 8.2"/><text x="12" y="15.4">10</text>'),
     f10: sv('<path d="M19 12.5a7 7 0 11-7-7h3.5M13 2.8l2.8 2.7L13 8.2"/><text x="12" y="15.4">10</text>')
   };
-  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="pcz" style="display:none">Text: Medium</button><button class="pill" id="psp">Speed 1\xD7</button><button class="pill" id="pql" style="display:none">Quality Auto</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
+  const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button>', tr ? "" : '<button class="pti" id="phelp" aria-label="How the player works"><svg viewBox="0 0 24 24" class="ln" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2.2c-.9.6-1.6 1.1-1.6 2.2M12 16.8v.1"/></svg><span>Help</span></button>', '<button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="pcz" style="display:none">Text: Medium</button><button class="pill" id="psp">Speed 1\xD7</button><button class="pill" id="pql" style="display:none">Quality Auto</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
   const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay *; encrypted-media *" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay *; fullscreen *; picture-in-picture *" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline'.concat(again ? "" : ' src="' + esc(e.video) + '"', "></video>") : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
   const own = !!(e && (yt || e.video));
   p.innerHTML = '<div class="pm">'.concat(media, "</div>") + (own ? ctl : xbtn);

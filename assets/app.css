@@ -789,6 +789,5 @@ body.frlow:not(.tv) .frc,body.frlow.fr:not(.tv) .frr .rw,body.frlow:not(.tv) .mb
 /* touch on the film */
 .player .pm{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .player.fillv .pm video{object-fit:cover}
-.pfast,.ptip{position:absolute;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;color:#fff;background:rgba(0,0,0,.6);border-radius:999px;font-weight:600;text-align:center}
+.pfast{position:absolute;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;color:#fff;background:rgba(0,0,0,.6);border-radius:999px;font-weight:600;text-align:center}
 .pfast{top:max(18px,env(safe-area-inset-top));padding:.45rem 1.1rem}
-.ptip{bottom:20%;padding:.7rem 1.2rem;width:max-content;max-width:86%;border-radius:16px;line-height:1.4}

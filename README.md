@@ -47,3 +47,6 @@ Named points we can always return to.
 | **Mixed White Pages** | 24 Dec 2026 | `stage-mixed-white-pages` | The film pages have the red glass look. The Creator Program, About, Privacy, Terms and not-found pages still have their own different menus, logos and footers. After this stage they are white with the same menu, panels and footer as the film pages (`assets/frame.css`, `seo/frame.py`). |
 | **White Film Pages** | 24 Dec 2026 | `stage-white-film-pages` | Home button is live. The film, people, genre and production house pages are still plain white with the small round tick. After this stage they have the red glass look and the gold badge of the main film site. |
 | **No Home Button** | 24 Dec 2026 | `stage-no-home-button` | Crew photo footer is live. The film pages have no Home button; only the ATMAX STUDIOS name leads home. |
+
+## Guided tours
+`assets/tour.js` shows a short tour the first time a person opens a page on a device. All the words are in the `TOURS` list at the top of that file. When you change it, raise the `tour.js?v=` number in every HTML page. What a person has seen is kept on their device under `yaaba_tours`. The booking and delivery sites have no tours.
