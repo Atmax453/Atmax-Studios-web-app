@@ -778,3 +778,9 @@ body.fr nav #tocr.mon,body.fr nav #tohs.mon{background:#fff;color:#160506;border
 #adm .vnotes b{color:var(--tx)}
 #adm #mxs .hlp{margin-top:14px}#adm .hlp .dh0{margin:8px 0 12px!important}.hlp ul{margin:.4rem 0 0;padding-left:1.3rem;line-height:1.6}
 #adm .vwarn{margin:0 0 12px;padding:11px 14px;border-radius:11px;background:rgba(200,16,30,.16);line-height:1.45}
+/* while a film plays, everything behind it is hidden, so phones can use their memory for the film */
+body.hasp:not(.tv) #app,body.hasp:not(.tv) .mod{visibility:hidden}
+/* big blurred glass panels cost phones a lot of memory; a plain tint looks nearly the same */
+body.frlow:not(.tv) .frc,body.frlow.fr:not(.tv) .frr .rw,body.frlow:not(.tv) .mbody.pyl{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* YouTube's own play button must stay free to tap */
+.player.ytfb .pcen,.player.ytfb .ycov,.player.ytfb .ysh,.player.ytfb .psc{display:none!important}

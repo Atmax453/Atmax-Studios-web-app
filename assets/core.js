@@ -3898,6 +3898,14 @@ function ytInit(p) {
     const h = p.querySelector(".yhint");
     h && h.remove();
   };
+  /* the browser will not let us start the sound: show YouTube's own button, which always works */
+  const byHand = () => {
+    if (T.r || !p.isConnected) return;
+    T.s = -1;
+    T.auto = 0;
+    p.classList.add("ytfb");
+    if (!p.querySelector(".yhint")) p.insertAdjacentHTML("beforeend", '<div class="yhint">Tap the red play button to start</div>');
+  };
   const onmsg = (e) => {
     if (e.source !== f.contentWindow) return;
     let d;
@@ -3907,6 +3915,7 @@ function ytInit(p) {
       return;
     }
     const i = d && d.info;
+    if (d.event === "onReady") T.up = 1;
     if (d.event === "infoDelivery" && i) {
       if (i.currentTime != null) T.t = i.currentTime;
       if (i.duration) T.d = i.duration;
@@ -3937,18 +3946,18 @@ function ytInit(p) {
       setTimeout(() => {
         T.auto = 0;
       }, 6e3);
+      /* phones mostly refuse to start by themselves: do not make people press our button first. 3 means it is loading */
+      const c = setInterval(() => {
+        if (T.r || !p.isConnected) return clearInterval(c);
+        if (T.up && T.s !== 3) clearInterval(c), byHand();
+      }, 3200);
     }
   });
   p.__yp = () => T.s === 1;
   p.__ya = { t: () => T.t, d: () => T.d, playing: () => T.s === 1, play: () => {
     T.s = 1;
     post("playVideo");
-    if (!T.r && !T.fb) T.fb = setTimeout(() => {
-      if (T.r) return;
-      T.s = -1;
-      p.classList.add("ytfb");
-      if (!p.querySelector(".yhint")) p.insertAdjacentHTML("beforeend", '<div class="yhint">Tap the red play button to start</div>');
-    }, 2600);
+    if (!T.r && !T.fb) T.fb = setTimeout(byHand, 2600);
   }, pause: () => {
     T.s = 2;
     post("pauseVideo");
@@ -3980,7 +3989,7 @@ function _play(id, tr, url, again) {
     f10: sv('<path d="M19 12.5a7 7 0 11-7-7h3.5M13 2.8l2.8 2.7L13 8.2"/><text x="12" y="15.4">10</text>')
   };
   const ctl = '<div class="pc"><div class="ptop"><div class="ptl"><button class="pti" id="cl">'.concat(I2.back, '<span>Back</span></button><button class="pti" id="prs">').concat(I2.again, '<span>Play from beginning</span></button><button class="pti" id="pnx" style="display:none">').concat(sv('<path d="M6 5.5v13l9.5-6.5zM18.5 5.5v13"/>'), '<span>Next episode</span></button></div><div class="ptitle"><b>').concat(esc(t0.title), "</b><small>").concat(tr ? "Trailer" : epl, '</small></div></div><div class="pcen"><button class="pbtn sk" id="pb" aria-label="Back 10 seconds. Hold to rewind">').concat(I2.r10, '</button><button class="pbtn" id="ppc" aria-label="Play or pause"></button><button class="pbtn sk" id="pf" aria-label="Forward 10 seconds. Hold to fast forward">').concat(I2.f10, '</button></div><div class="pbar"><div class="pr1"><button class="pbi" id="pp1" aria-label="Play or pause"></button><button class="pbi pmo" id="pb2" aria-label="Back 10 seconds">').concat(I2.r10, '</button><button class="pbi pmo" id="pf2" aria-label="Forward 10 seconds">').concat(I2.f10, '</button><span id="pt">0:00</span><div class="psk"><input id="ps" type="range" min="0" max="1000" value="0" aria-label="Seek"><i class="pbub" aria-hidden="true"></i></div><span id="pd"></span></div><div class="pr2"><div class="pg"><button class="pbi" id="pm" aria-label="Mute"></button><input id="pv" type="range" min="0" max="100" value="100" aria-label="Volume"></div><div class="pg pls"><button class="pill" id="pcc" style="display:none" aria-pressed="false">').concat(sv('<path d="M4.5 12.5l5 5 10-11"/>'), 'Subtitles</button><button class="pill" id="pcz" style="display:none">Text: Medium</button><button class="pill" id="psp">Speed 1\xD7</button><button class="pill" id="pql" style="display:none">Quality Auto</button></div><div class="pg pge"><button class="pbi" id="pz" aria-label="Full screen"></button></div></div></div></div><div class="pfl" aria-hidden="true"></div><div class="pbuf" aria-hidden="true"></div><div class="psc" role="dialog" aria-label="Paused"></div><div class="ppan" id="ppan"></div>');
-  const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" allow="autoplay *; encrypted-media *" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" allow="autoplay *; fullscreen *; picture-in-picture *" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline'.concat(again ? "" : ' src="' + esc(e.video) + '"', "></video>") : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
+  const media = e ? yt ? '<div class="ytw"><iframe class="yti" src="'.concat(esc(e.iframe.replace("autoplay=1", "autoplay=0")), "&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&enablejsapi=1&origin=").concat(encodeURIComponent(location.origin), '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay *; encrypted-media *" title=""></iframe><div class="ysh"></div></div><div class="ycov" style="background-image:').concat(artf(t0, "pc"), '"></div>') : e.iframe ? '<iframe src="'.concat(esc(e.iframe), '" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay *; fullscreen *; picture-in-picture *" allowfullscreen title="').concat(esc(t.title), '"></iframe>') : '<video autoplay playsinline'.concat(again ? "" : ' src="' + esc(e.video) + '"', "></video>") : '<div class="nov"><div><h3>'.concat(esc(t.title), "</h3><p>No video has been added for this title yet.</p></div></div>");
   const own = !!(e && (yt || e.video));
   p.innerHTML = '<div class="pm">'.concat(media, "</div>") + (own ? ctl : xbtn);
   document.body.appendChild(p);
@@ -4220,7 +4229,9 @@ if (TV) {
     c.toggle("hasp", pl);
     c.toggle("hasm", !!m);
     c.toggle("haspy", !!document.querySelector(".mod.py"));
-    if (!TV) return;
+    /* phones and TVs have little memory: let go of the banner trailer while a film page or a film is open */
+    if (!TV && isPhone() && n && !had) heroHold();
+    if (!TV) return had = n;
     if (n && !had) heroHold();
     if (m && !m.contains(document.activeElement) && !pl || m && document.activeElement && document.activeElement.classList.contains("x")) {
       const b = [...m.querySelectorAll("#pl,#tr,.btn,button")].filter((x) => !x.hidden && !x.disabled && !x.classList.contains("x"))[0];

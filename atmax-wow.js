@@ -573,7 +573,9 @@
       endSpot(true);
       var res = orig.apply(this, arguments);
       try {
-        if (CFG.morph && !animOff() && !isTV() && !hadMod) {
+        // this effect draws up to 48 copies of the film page at once. Phones run out of memory and the browser closes the page
+        var small = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+        if (CFG.morph && !animOff() && !isTV() && !small && !hadMod) {
           var mods = $$('.mod'), m = mods[mods.length - 1];
           if (m && m.querySelector('.mbox')) {
             var recent = lastTileClick && Date.now() - lastTileClick.at < 1200 && lastTileClick.tile.getAttribute('data-id') == id;

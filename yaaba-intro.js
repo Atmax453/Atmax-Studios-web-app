@@ -421,9 +421,14 @@
         var p = v.play(); if (p && p.catch) p.catch(function () {});
       }
       if (iframeSrc) {
-        // replace, not add: otherwise the Back button of a TV or phone steps through this first
+        // take the frame out and put it back with its real address. It then opens as a new frame, so the browser tells
+        // YouTube which site it is on (without that iPhones show error 153), and the Back button gets no extra step
         f.setAttribute('data-on', '1');
-        try { f.contentWindow.location.replace(iframeSrc); } catch (e) { f.setAttribute('src', iframeSrc); }
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        var home = f.parentNode, after = f.nextSibling;
+        home.removeChild(f);
+        f.setAttribute('src', iframeSrc);
+        home.insertBefore(f, after);
       }
     });
   }
