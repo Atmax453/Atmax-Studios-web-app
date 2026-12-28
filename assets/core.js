@@ -3508,7 +3508,7 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     fl.className = "pfl go" + (side ? side < 0 ? " l" : " r" : "");
   };
   /* skipping: presses add up on the bar first and the film moves once, when the presses stop */
-  const nudge = (dir, step) => {
+  const nudge = (dir, step, quiet) => {
     const D = A.d() || 1e9;
     run = tgt == null ? 0 : run + 1;
     tgt = Math.max(0, Math.min(D - 1, (tgt == null ? A.t() : tgt) + dir * (step || (run > 14 ? 60 : run > 6 ? 30 : 10))));
@@ -3521,7 +3521,9 @@ function playerUI(p, A, f, isTrailer, closeFn) {
       const x = tgt;
       tgt = null;
       A.seek(x);
-      showUI();
+      if (!quiet) return showUI();
+      act = Date.now();
+      if (canHide()) p.classList.add("idle");
     }, 450);
   };
   const toggle = () => {
@@ -3695,24 +3697,119 @@ function playerUI(p, A, f, isTrailer, closeFn) {
   };
   if (TV) bz.style.display = "none";
   ico();
-  let pt = "touch";
-  q(".pm").addEventListener("pointerdown", (e) => {
-    pt = e.pointerType || "touch";
-    wasIdle = p.classList.contains("idle");
-  }, true);
-  q(".pm").addEventListener("click", () => {
-    if (pt === "mouse") return toggle();
-    if (wasIdle) {
-      wasIdle = false;
-      showUI();
-    } else if (canHide()) {
-      clearTimeout(hideT);
-      p.classList.add("idle");
-    }
-  });
+  /* touch, as on the iPhone player and the big film apps: the middle plays and pauses, a side shows or hides the buttons,
+     two taps on a side skip 10 seconds (more taps add up), holding plays at double speed, two fingers fill the screen */
+  const pm = q(".pm"), vid = pm.querySelector("video"), rots = () => p.classList.contains("rot");
+  const along = (e) => rots() ? (innerHeight - e.clientY) / innerHeight : e.clientX / innerWidth;
+  let pt = "touch", lastTap = 0, lastSide = 0, skipT = 0, holdT = 0, fast = 0, eat = 0, pinch = 0;
+  const hide = () => {
+    clearTimeout(hideT);
+    if (canHide()) p.classList.add("idle");
+  };
+  const fastOff = () => {
+    clearTimeout(holdT);
+    if (!fast) return;
+    fast = 0;
+    A.rate(+sp.dataset.v || 1);
+    const h = q(".pfast");
+    h && h.remove();
+  };
   p.addEventListener("pointerdown", () => {
     wasIdle = p.classList.contains("idle");
   }, true);
+  pm.addEventListener("pointerdown", (e) => {
+    pt = e.pointerType || "touch";
+    eat = 0;
+    clearTimeout(holdT);
+    if (pt === "mouse" || TV || !A.rate) return;
+    holdT = setTimeout(() => {
+      if (!A.playing() || pinch) return;
+      fast = eat = 1;
+      A.rate(2);
+      hide();
+      p.insertAdjacentHTML("beforeend", '<div class="pfast" role="status">2\xD7 speed</div>');
+    }, 480);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => pm.addEventListener(ev, fastOff));
+  pm.addEventListener("click", (e) => {
+    if (eat) return void (eat = 0);
+    if (pt === "mouse") return toggle();
+    const x = along(e), side = x < 0.34 ? -1 : x > 0.66 ? 1 : 0, now = Date.now();
+    const y = rots() ? e.clientX / innerWidth : e.clientY / innerHeight;
+    if (!side && y > 0.32 && y < 0.68) return toggle();
+    const more = now - skipT < 700, two = now - lastTap < 320;
+    if (side && side === lastSide && (two || more)) {
+      skipT = now;
+      nudge(side, 10, 1);
+      p.classList.add("idle");
+    } else if (wasIdle) showUI();
+    else hide();
+    wasIdle = false;
+    lastTap = now;
+    lastSide = side;
+  });
+  pm.addEventListener("dblclick", () => {
+    if (pt === "mouse" && !TV) goFS();
+  });
+  /* only films YAABA plays itself can fill the screen */
+  if (vid) {
+    let d0 = 0;
+    const gap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    p.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 2) return;
+      pinch = eat = 1;
+      fastOff();
+      d0 = gap(e.touches);
+    }, { passive: true });
+    p.addEventListener("touchmove", (e) => {
+      if (!pinch || e.touches.length !== 2 || !d0) return;
+      const k = gap(e.touches) / d0, wide = rots() || innerWidth > innerHeight;
+      if (k > 1.18 && wide) p.classList.add("fillv");
+      else if (k < 0.85) p.classList.remove("fillv");
+    }, { passive: true });
+    p.addEventListener("touchend", (e) => {
+      if (e.touches.length) return;
+      setTimeout(() => {
+        pinch = 0;
+      }, 60);
+    });
+  }
+  ["gesturestart", "gesturechange"].forEach((ev) => pm.addEventListener(ev, (e) => e.preventDefault()));
+  /* the phone's lock screen and headphones show and control the film */
+  if (vid && !isTrailer && navigator.mediaSession) {
+    try {
+      const ms = navigator.mediaSession, im = pick(f, "poster").src;
+      ms.metadata = new MediaMetadata({ title: f.title, artist: "YAABA", artwork: im ? [{ src: im }] : [] });
+      [["play", () => A.play()], ["pause", () => A.pause()], ["seekbackward", () => nudge(-1, 10)], ["seekforward", () => nudge(1, 10)]].forEach((x) => ms.setActionHandler(x[0], x[1]));
+      const mo = new MutationObserver(() => {
+        if (p.isConnected) return;
+        mo.disconnect();
+        ms.metadata = null;
+        ["play", "pause", "seekbackward", "seekforward"].forEach((k) => ms.setActionHandler(k, null));
+      });
+      mo.observe(document.body, { childList: true });
+    } catch (e) {
+    }
+  }
+  /* tell people about it once */
+  if (!TV && !isTrailer && matchMedia("(pointer:coarse)").matches) {
+    try {
+      if (!localStorage.getItem("yaaba_tip")) {
+        const w = setInterval(() => {
+          if (!p.isConnected) return clearInterval(w);
+          if (!A.playing() || A.t() < 3) return;
+          clearInterval(w);
+          localStorage.setItem("yaaba_tip", "1");
+          p.insertAdjacentHTML("beforeend", '<div class="ptip" role="status">Tap twice on a side to skip 10 seconds. Hold to go faster.</div>');
+          setTimeout(() => {
+            const t = q(".ptip");
+            t && t.remove();
+          }, 5e3);
+        }, 1e3);
+      }
+    } catch (e) {
+    }
+  }
   /* ---------- the paused screen: who, what and where you stopped */
   const d1 = S.set.ppd !== false, d2 = S.set.ppx !== false, g0 = genreSet(f), out = S.T.filter((x) => x.id != f.id && x.status !== "soon"), eps = S.T.filter(same).sort((a, b) => (a.episode_no || 0) - (b.episode_no || 0)), sim = out.filter((x) => x.row_id && x.row_id == f.row_id || genreSet(x).some((y) => g0.indexOf(y) > -1)).slice(0, 12), dirF = f.director ? out.filter((x) => x.director && x.director.toLowerCase() == f.director.toLowerCase()).slice(0, 12) : [], more = !isTrailer && (d2 && eps.length > 1 ? "More episodes" : d1 && sim.length || d2 && dirF.length ? "More like this" : "");
   const buildPan = () => {
@@ -3853,6 +3950,18 @@ function playerUI(p, A, f, isTrailer, closeFn) {
     } else if (arrow) nudge(arrow);
     else if (e.key === "f" || e.key === "F") goFS();
     else if (e.key === "m" || e.key === "M") bm.click();
+    else if (e.key === "k" || e.key === "K") toggle();
+    else if (e.key === "j" || e.key === "J") nudge(-1);
+    else if (e.key === "l" || e.key === "L") nudge(1);
+    else if (/^\d$/.test(e.key) && A.d()) {
+      A.seek(A.d() * e.key / 10);
+      showUI();
+    } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && A.vol && bv.style.display !== "none" && e.target !== bv) {
+      e.preventDefault();
+      bv.value = Math.max(0, Math.min(100, +bv.value + (e.key === "ArrowUp" ? 10 : -10)));
+      bv.oninput();
+      showUI();
+    }
   };
   document.addEventListener("keydown", kd);
   p.__back = () => panOff() || restOff();
