@@ -776,5 +776,5 @@ body.fr nav #tocr.mon,body.fr nav #tohs.mon{background:#fff;color:#160506;border
 #adm .vnotes{margin:8px 0 16px;padding-left:1.2rem;color:var(--mu);line-height:1.5}
 #adm .vnotes li{margin:0 0 5px}
 #adm .vnotes b{color:var(--tx)}
-#adm #mxs .hlp{margin-top:14px}.hlp ul{margin:.4rem 0 0;padding-left:1.3rem;line-height:1.6}
+#adm #mxs .hlp{margin-top:14px}#adm .hlp .dh0{margin:8px 0 12px!important}.hlp ul{margin:.4rem 0 0;padding-left:1.3rem;line-height:1.6}
 #adm .vwarn{margin:0 0 12px;padding:11px 14px;border-radius:11px;background:rgba(200,16,30,.16);line-height:1.45}
