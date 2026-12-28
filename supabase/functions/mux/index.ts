@@ -112,13 +112,13 @@ Deno.serve(async (req) => {
     if (fe) throw fe;
 
     if (body.action === "pass") {
-      if (!f?.mux_playback) return json({ error: "The private copy is not ready yet." }, 400);
+      if (!f?.mux_playback) return json({ error: "The Mux upload is not ready yet." }, 400);
       return json(pass(f.mux_playback));
     }
     if (body.action === "status") return json(view(await refresh(f)));
 
     if (body.action === "upload") {
-      if (f?.mux_asset) return json({ error: "This film already has a private copy. Remove it first." }, 400);
+      if (f?.mux_asset) return json({ error: "This film already has a Mux upload. Delete it first." }, 400);
       if (f?.mux_upload) {
         f = await refresh(f);
         if (f.mux_asset) return json({ error: "The last upload did arrive. Close this and open the film again." }, 400);
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "live") {
       f = await refresh(f);
-      if (!f?.mux_playback || f.mux_status !== "ready") return json({ error: "The private copy is not ready yet." }, 400);
+      if (!f?.mux_playback || f.mux_status !== "ready") return json({ error: "The Mux upload is not ready yet." }, 400);
       const link = "mux:" + f.mux_playback;
       if (f.video_url !== link) {
         const { error } = await db.from("film_files").update({ video_url: link, old_url: f.video_url }).eq("title_id", id);
@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
     }
     if (body.action === "remove") {
       if (!f) return json(view(f));
-      if (view(f).live) return json({ error: "Viewers are watching this copy. Go back to the old link first." }, 400);
+      if (view(f).live) return json({ error: "Viewers are watching this upload. Go back to the old link first." }, 400);
       if (f.mux_asset) await mux("DELETE", "/video/v1/assets/" + f.mux_asset).catch((e) => { if (e.status !== 404) throw e; });
       else if (f.mux_upload) await mux("PUT", "/video/v1/uploads/" + f.mux_upload + "/cancel").catch(() => {});
       const c = { mux_upload: null, mux_asset: null, mux_playback: null, mux_status: null, mux_seconds: null };

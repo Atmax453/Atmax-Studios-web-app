@@ -769,3 +769,12 @@ body.fr nav #tocr.mon,body.fr nav #tohs.mon{background:#fff;color:#160506;border
 .pls .pill{white-space:nowrap}
 @media(max-width:640px){.player.hassub:not(.rot) .pr2{flex-wrap:wrap}.player.hassub:not(.rot) .pls{order:-1;flex:1 1 100%;flex-wrap:wrap;margin-bottom:4px}.player.hassub:not(.rot) .pls>*{margin:0 4px 8px}.player.hassub:not(.rot):not(.idle) .psub{bottom:215px}}
 @media(max-width:640px) and (orientation:portrait){.player.hassub:not(.rot) .psub,.player.hassub:not(.rot):not(.idle) .psub{top:calc(50% + 28.2vw + 10px);bottom:auto}}
+/* admin, Films, Video: two ways to add a film, each with its own notes */
+#adm .vnow{border-radius:12px;background:var(--cd);border-left:4px solid var(--s1);padding:13px 16px;margin:0 0 14px;line-height:1.45}
+#adm .vnow.ok1{border-left-color:#2fa866}
+#adm .vtag{display:inline-block;margin-left:.5rem;padding:.2rem .65rem;border-radius:999px;background:var(--c2);font-size:.82rem;font-weight:600;vertical-align:middle}
+#adm .vnotes{margin:8px 0 16px;padding-left:1.2rem;color:var(--mu);line-height:1.5}
+#adm .vnotes li{margin:0 0 5px}
+#adm .vnotes b{color:var(--tx)}
+#adm #mxs .hlp{margin-top:14px}.hlp ul{margin:.4rem 0 0;padding-left:1.3rem;line-height:1.6}
+#adm .vwarn{margin:0 0 12px;padding:11px 14px;border-radius:11px;background:rgba(200,16,30,.16);line-height:1.45}
