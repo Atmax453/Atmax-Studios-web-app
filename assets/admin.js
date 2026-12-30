@@ -118,6 +118,7 @@ const ADMIN = (() => {
   async function loadPriv() {
     window.PRIV = {};
     window.CLAIMS = [];
+    window.CREQ = [];
     window.HPRIV = {};
     window.PROG = {};
     window.HCLAIMS = [];
@@ -130,6 +131,10 @@ const ADMIN = (() => {
       {
         const hc = await sb.rpc("admin_house_claims");
         window.HCLAIMS = hc.data || [];
+      }
+      {
+        const cq = await sb.from("credit_requests").select("*").eq("status", "pending").order("created_at");
+        window.CREQ = cq.data || [];
       }
       const pg = await sb.rpc("person_progress");
       (pg.data || []).forEach((x) => window.PROG[x.person_id] = x);
@@ -150,6 +155,49 @@ const ADMIN = (() => {
       return '<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.4rem 0;border-top:1px solid var(--line,#8883)"><span style="flex:1"><b>'.concat(esc(p ? p.name : "(deleted)"), '</b><br><small style="color:var(--mute)">').concat(esc(c.email || ""), " \xB7 ").concat(esc(String(c.created_at || "").slice(0, 10)), '</small></span><button class="btn" data-ca="').concat(c.id, '">Approve</button> <button class="btn del" data-cr="').concat(c.id, '">Reject</button></div>');
     }).join(""), "</div>");
   }
+  /* characters and other films sent by cast and crew. The film list on Wikidata is checked here, on this device; the admin decides */
+  const mark = (ok, t) => '<li class="' + (ok ? "y" : "n") + '">' + t + "</li>";
+  function creqHTML() {
+    const l = window.CREQ || [];
+    if (!l.length) return "";
+    return '<div class="panel" style="margin-bottom:.8rem"><h3 style="margin:0 0 .4rem">Film credits to check ('.concat(l.length, ')</h3><p style="color:var(--mute);margin:0 0 .8rem">The system looks first. You make the final choice.</p><div class="crqs">').concat(l.map((c) => {
+      const p = window.PPL[c.person_id] || { name: "(deleted)" }, t = S.T.find((x) => +x.id === +c.title_id), as = c.kind === "as";
+      return '<section class="crq" data-cq="' + c.id + '"><span class="crt0">' + (as ? "Character name" : "Checking\u2026") + "</span><h4>" + esc(as ? t ? t.title : "(deleted film)" : c.film_name + (c.film_year ? " (" + c.film_year + ")" : "")) + "</h4><p><b>" + esc(p.name) + "</b> says: " + esc([c.part === "extra" ? "" : c.role, partSay(c)].filter(Boolean).join(", ")) + "</p><ul>" + (as ? mark(1, "Already in this film on YAABA") : mark(0, "Looking on Wikidata\u2026")) + "</ul>" + (c.link ? '<p><a href="' + esc(c.link) + '" target="_blank" rel="noopener noreferrer">Open the link (' + esc(linkName(c.link)) + ")</a></p>" : "") + (c.proof_url ? '<p><a href="' + esc(c.proof_url) + '" target="_blank" rel="noopener noreferrer">See the proof photo</a></p>' : "") + '<div class="acts"><button class="btn" data-cqy="' + c.id + '">Approve</button> <button class="btn ghost" data-cqn="' + c.id + '">Reject</button></div></section>';
+    }).join(""), "</div></div>");
+  }
+  async function creqCheck() {
+    for (const c of (window.CREQ || []).filter((x) => x.kind === "film")) {
+      const box = document.querySelector('[data-cq="' + c.id + '"]');
+      if (!box) continue;
+      const p = window.PPL[c.person_id] || { name: "" }, tag = box.querySelector(".crt0"), ul = box.querySelector("ul");
+      let r = c.__r, L = [];
+      try {
+        if (r === void 0) {
+          let id = c.source_id;
+          if (!id) {
+            const f = (await wdFind(c.film_name)).filter((x) => pnorm(x.name) === pnorm(c.film_name) && (!c.film_year || !x.year || Math.abs(x.year - c.film_year) < 2));
+            if (f.length === 1) id = f[0].id;
+          }
+          r = c.__r = id ? await wdCheck(id, p.name) : null;
+        }
+        if (!r) L = [mark(0, "The film is not on Wikidata")];
+        else {
+          const same = pnorm(r.name) === pnorm(c.film_name), yr = !c.film_year || !r.year || Math.abs(r.year - c.film_year) < 2;
+          L = [mark(same && yr, same && yr ? 'The film was found: <a href="https://www.wikidata.org/wiki/' + r.id + '" target="_blank" rel="noopener noreferrer">' + esc(r.name) + (r.year ? " (" + r.year + ")" : "") + "</a>" : "The name or year is different: " + esc(r.name) + (r.year ? " (" + r.year + ")" : "")), mark(r.inIt, r.inIt ? "Their name is in its cast and crew list" : r.listed ? "Their name is not in its list. These lists are often incomplete" : "It has no cast and crew list")];
+          if (same && yr && r.inIt) {
+            tag.textContent = "Strong match";
+            tag.classList.add("g");
+            L.push(mark(0, "Two people can share a name, so check it is them"));
+          }
+        }
+      } catch (e) {
+        L = [mark(0, "Wikidata did not answer. Check this one yourself")];
+      }
+      if (!tag.classList.contains("g")) tag.textContent = "Please look";
+      L.push(mark(!!c.proof_url, c.proof_url ? "They sent a proof photo" : "No proof photo"));
+      ul.innerHTML = L.join("");
+    }
+  }
   /* the verified badge and its switch, together in one column */
   const vfSw = (p) => {
     const v = window.VER[p.id];
@@ -166,7 +214,7 @@ const ADMIN = (() => {
     };
     const form = e ? '<div class="fov"><form id="pf" class="panel fwin"><div class="fhd"><h3>'.concat(e.id ? "Edit person" : "Add person", '</h3><button type="button" class="fclose" id="pcx" aria-label="Close">\xD7</button></div>\n <div style="display:flex;align-items:center;margin:.6rem 0"><div class="crp" style="width:90px;height:90px;margin-right:1rem;background-image:').concat(e.photo_url ? "url('".concat(esc(e.photo_url), "')") : "none", '">').concat(e.photo_url ? "" : "+", '<input type="file" name="photo" accept="image/*"></div><small style="color:var(--mute)">Tap the circle to ').concat(e.photo_url ? "replace" : "add", ' the photo. It updates everywhere this person appears.</small></div><div class="fpkb" id="fpkb"></div>\n <label>Name<input name="name" required value="').concat(esc(e.name), '"></label><label>Label to tell people with the same name apart (optional)<input name="label" value="').concat(esc(e.label), '"></label><label>Creator login email (optional). When this person signs up or signs in with this email they get a creator account<input name="lemail" type="email" value="').concat(esc(e.id && window.PRIV[e.id] ? window.PRIV[e.id].link_email : ""), '"></label><label>About (public bio, optional)<textarea name="bio" rows="4" maxlength="1200">').concat(esc(e.bio || ""), '</textarea></label><div class="acts"><button class="btn">Save</button><button type="button" class="btn ghost" id="pcx2">Cancel</button></div>').concat(note(), "</form></div>") : "";
     const mgf = mg ? '<div class="fov"><div class="panel fwin"><div class="fhd"><h3>Merge \u201C'.concat(esc(mg.name), '\u201D</h3><button type="button" class="fclose" id="pmx" aria-label="Close">\xD7</button></div><p>Pick the person to keep. All of \u201C').concat(esc(mg.name), "\u201D's films and ratings move to them, then \u201C").concat(esc(mg.name), '\u201D is removed. This cannot be undone.</p><label>Keep this person<select id="pmk"><option value="">Choose\u2026</option>').concat(all.filter((p) => p.id != mg.id).map((p) => '<option value="'.concat(p.id, '">').concat(esc(p.name)).concat(p.label ? " (" + esc(p.label) + ")" : "", " \xB7 ").concat(filmsOf(p.id), " films</option>")).join(""), '</select></label><div class="acts"><button class="btn del" id="pmgo">Merge</button><button class="btn ghost" id="pmx2">Cancel</button></div>').concat(note(), "</div></div>") : "";
-    return form + mgf + claimsHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">People ('.concat(all.length, ')</h3><button class="btn" id="padd">Add person</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">A person gets the gold tick by themselves after working on ').concat(S.set.verFilms || 5, " films with ").concat(S.set.verHouses || 5, ' different production houses (change these numbers in Site rules), or you can switch it on and off by hand. Everyone listed in Cast &amp; crew. Each person exists once, so their photo and ratings follow them across all films.</p><input id="pq" type="search" placeholder="Search people\u2026" autocomplete="off"><table id="pt"><tr><th></th><th>Name</th><th>Verified badge</th><th>Roles</th><th>Films</th><th></th></tr>').concat(all.map((p) => '<tr data-q="'.concat(esc(pnorm(p.name + " " + (p.label || ""))), '"><td><span class="crp" style="width:38px;height:38px;margin:0;display:inline-flex;font-size:1rem;background-image:').concat(p.photo_url ? "url('".concat(esc(p.photo_url), "')") : "none", '">').concat(p.photo_url ? "" : esc(p.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(p.name)).concat(p.label ? '<br><small style="color:var(--mute)">'.concat(esc(p.label), "</small>") : "", '</td><td class="vtd">').concat(vfSw(p), "</td><td>").concat(esc(rolesOf(p.id)), '<br><small style="color:var(--mute)">').concat((window.PROG[p.id] || {}).films || 0, "/").concat(S.set.verFilms || 5, " films \xB7 ").concat((window.PROG[p.id] || {}).houses || 0, "/").concat(S.set.verHouses || 5, " houses</small>").concat(window.PRIV[p.id] && window.PRIV[p.id].user_id ? '<br><small style="color:var(--mute)">Creator \u2713 '.concat(esc(window.PRIV[p.id].user_email || ""), "</small>") : window.PRIV[p.id] && window.PRIV[p.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.PRIV[p.id].link_email), "</small>") : "", "</td><td>").concat(filmsOf(p.id), '</td><td><button class="btn ghost" data-pe="').concat(p.id, '">Edit</button> <button class="btn ghost" data-pm="').concat(p.id, '">Merge\u2026</button> <button class="btn del" data-pd="').concat(p.id, '">Delete</button></td></tr>')).join(""), "</table></div>");
+    return form + mgf + claimsHTML() + creqHTML() + '<div class="panel scroll"><div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem"><h3 style="margin:0;flex:1">People ('.concat(all.length, ')</h3><button class="btn" id="padd">Add person</button></div><p style="color:var(--mute);margin:.2rem 0 .6rem;font-size:.85rem">A person gets the gold tick by themselves after working on ').concat(S.set.verFilms || 5, " films with ").concat(S.set.verHouses || 5, ' different production houses (change these numbers in Site rules), or you can switch it on and off by hand. Everyone listed in Cast &amp; crew. Each person exists once, so their photo and ratings follow them across all films.</p><input id="pq" type="search" placeholder="Search people\u2026" autocomplete="off"><table id="pt"><tr><th></th><th>Name</th><th>Verified badge</th><th>Roles</th><th>Films</th><th></th></tr>').concat(all.map((p) => '<tr data-q="'.concat(esc(pnorm(p.name + " " + (p.label || ""))), '"><td><span class="crp" style="width:38px;height:38px;margin:0;display:inline-flex;font-size:1rem;background-image:').concat(p.photo_url ? "url('".concat(esc(p.photo_url), "')") : "none", '">').concat(p.photo_url ? "" : esc(p.name.charAt(0).toUpperCase()), "</span></td><td>").concat(esc(p.name)).concat(p.label ? '<br><small style="color:var(--mute)">'.concat(esc(p.label), "</small>") : "", '</td><td class="vtd">').concat(vfSw(p), "</td><td>").concat(esc(rolesOf(p.id)), '<br><small style="color:var(--mute)">').concat((window.PROG[p.id] || {}).films || 0, "/").concat(S.set.verFilms || 5, " films \xB7 ").concat((window.PROG[p.id] || {}).houses || 0, "/").concat(S.set.verHouses || 5, " houses</small>").concat(window.PRIV[p.id] && window.PRIV[p.id].user_id ? '<br><small style="color:var(--mute)">Creator \u2713 '.concat(esc(window.PRIV[p.id].user_email || ""), "</small>") : window.PRIV[p.id] && window.PRIV[p.id].link_email ? '<br><small style="color:var(--mute)">Invited: '.concat(esc(window.PRIV[p.id].link_email), "</small>") : "", "</td><td>").concat(filmsOf(p.id), '</td><td><button class="btn ghost" data-pe="').concat(p.id, '">Edit</button> <button class="btn ghost" data-pm="').concat(p.id, '">Merge\u2026</button> <button class="btn del" data-pd="').concat(p.id, '">Delete</button></td></tr>')).join(""), "</table></div>");
   }
   function peopleBind() {
     const go = () => shell();
@@ -203,6 +251,12 @@ const ADMIN = (() => {
       const r = await sb.from("person_claims").update({ status: "rejected" }).eq("id", +b.dataset.cr);
       done(r.error ? r.error.message : "Rejected.");
     });
+    [["cqy", true], ["cqn", false]].forEach(([k, ok]) => document.querySelectorAll("[data-" + k + "]").forEach((b) => b.onclick = async () => {
+      b.closest(".acts").querySelectorAll("button").forEach((x) => x.disabled = true);
+      const r = await sb.rpc("decide_credit", { cid: +b.dataset[k], ok });
+      done(r.error ? r.error.message : ok ? "Approved. It shows on their page now." : "Rejected.");
+    }));
+    creqCheck();
     const a = $("#padd");
     if (a) a.onclick = () => {
       S.pedit = {};
@@ -330,6 +384,8 @@ const ADMIN = (() => {
     if (fs) add(`<b>${many(fs, "film", "films")}</b> signed and ready to open`, "Open", 'data-t="creators"');
     if (r) add(`<b>${many(r, "new role", "new roles")}</b> waiting for your yes`, "Check", 'data-t="creators"');
     if (cl) add(`<b>${many(cl, "person says", "people say")}</b> a cast profile is theirs`, "Check", 'data-t="people"');
+    const cq = (window.CREQ || []).length;
+    if (cq) add(`<b>${many(cq, "film credit", "film credits")}</b> to check`, "Check", 'data-t="people"');
     if (hc) add(`<b>${many(hc, "production house", "production houses")}</b> asking for access`, "Check", 'data-t="houses"');
     if (hs) add(`<b>${many(hs, "film", "films")}</b> sent by production houses`, "Check", 'data-t="houses"');
     S.T.filter((t) => t.status !== "draft").map((t) => [t, missing(t)]).filter((x) => x[1].length).slice(0, 6).forEach(([t, m]) => add(`<b>${esc(t.title)}</b> still needs ${esc(m.map((x) => x[1]).join(", ").replace(/, ([^,]*)$/, " and $1"))}`, "Add", `data-ef="${t.id}:${m[0][2]}"`));

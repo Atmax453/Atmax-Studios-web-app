@@ -1335,6 +1335,57 @@ async function housePage(d) {
   S.mnd = draw2;
   draw2();
 }
+/* films that are not on YAABA: found on Wikidata (free, public domain facts), with the year and who worked on them */
+const WD = "https://www.wikidata.org/w/api.php?format=json&origin=*&action=";
+const WDK = ["Q11424", "Q24862", "Q506240", "Q93204", "Q5398426", "Q1259759", "Q24869", "Q202866"];
+const wdGet = async (q) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12e3);
+  try {
+    const r = await fetch(WD + q, { signal: c.signal });
+    if (!r.ok) throw new Error("wd");
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+};
+const wdVals = (e, p) => ((e.claims || {})[p] || []).map((x) => ((x.mainsnak || {}).datavalue || {}).value).filter(Boolean);
+async function wdEnts(ids, props) {
+  const o = {};
+  for (let i = 0; i < ids.length; i += 50) Object.assign(o, (await wdGet("wbgetentities&languages=en|mul&props=" + props + "&ids=" + ids.slice(i, i + 50).join("|"))).entities || {});
+  return o;
+}
+const wdName = (e) => (((e || {}).labels || {}).en || ((e || {}).labels || {}).mul || {}).value || "";
+const wdFilm = (e) => {
+  const y = wdVals(e, "P577").map((d) => +String(d.time || "").slice(1, 5)).filter((n) => n > 1880), nf = wdVals(e, "P1874")[0];
+  return { id: e.id, name: wdName(e), year: y.length ? Math.min(...y) : null, note: ((e.descriptions || {}).en || {}).value || "", link: /^\d+$/.test(nf || "") ? "https://www.netflix.com/title/" + nf : "" };
+};
+async function wdFind(name) {
+  const w = String(name).replace(/["|:]/g, " ").trim(), r = await wdGet("query&list=search&srlimit=8&srsearch=" + encodeURIComponent(w + " haswbstatement:" + WDK.map((k) => "P31=" + k).join("|")));
+  const ids = (((r.query || {}).search) || []).map((x) => x.title).filter((x) => /^Q\d+$/.test(x));
+  if (!ids.length) return [];
+  const E = await wdEnts(ids, "labels|descriptions|claims");
+  return ids.map((i) => E[i]).filter(Boolean).map(wdFilm).filter((x) => x.name);
+}
+/* is this person named in the film? cast member, director, writer, producer, camera, editor, composer, voice */
+const wdWords = (s) => pnorm(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+async function wdCheck(id, person) {
+  const e = (await wdEnts([id], "labels|descriptions|claims"))[id];
+  if (!e || !wdName(e)) return null;
+  const ids = [...new Set([].concat(...["P161", "P725", "P57", "P58", "P162", "P344", "P1040", "P86"].map((p) => wdVals(e, p).map((v) => v.id))))].filter(Boolean).slice(0, 250);
+  const L = ids.length ? await wdEnts(ids, "labels|aliases") : {}, me = wdWords(person);
+  return Object.assign(wdFilm(e), { listed: ids.length, inIt: Object.values(L).some((x) => [wdName(x)].concat((((x || {}).aliases || {}).en || []).map((a) => a.value)).some((n) => n && wdWords(n) === me)) });
+}
+/* what to call the place a link opens */
+const linkName = (u) => {
+  let h = "";
+  try {
+    h = new URL(u).hostname.replace(/^www\./, "");
+  } catch (e) {
+  }
+  const k = [[/(^|\.)netflix\.com$/, "Netflix"], [/(^|\.)primevideo\.com$|(^|\.)amazon\./, "Prime Video"], [/(^|\.)youtube\.com$|^youtu\.be$/, "YouTube"], [/(^|\.)showmax\.com$/, "Showmax"], [/(^|\.)apple\.com$/, "Apple TV"], [/(^|\.)disneyplus\.com$/, "Disney+"], [/(^|\.)vimeo\.com$/, "Vimeo"], [/(^|\.)irokotv\.com$/, "iROKOtv"]].find((x) => x[0].test(h));
+  return k ? k[1] : h;
+};
+const partSay = (x) => x.part === "extra" ? "Background character" : x.as_name ? "as " + x.as_name : "";
 /* My page (/creator/) and My house (/house/): full pages with their own address. Parts: #films, #edit, #send */
 const mnN = (n, w) => (+n || 0).toLocaleString("en-GB") + " " + w + (+n === 1 ? "" : "s");
 const mnCard = (t, h) => '<section class="mnc"><h2>' + t + "</h2>" + h + "</section>";
@@ -1366,7 +1417,7 @@ function mnWire(d, redraw, kind, x) {
 }
 const mnPart = () => {
   const k = location.hash.slice(1);
-  return ["films", "edit"].concat(PAGE === "house" ? ["send"] : []).includes(k) ? k : "";
+  return ["films", "edit"].concat(PAGE === "house" ? ["send"] : ["add"]).includes(k) ? k : "";
 };
 if (MINE) ["popstate", "hashchange"].forEach((n) => addEventListener(n, () => {
   const k = mnPart();
@@ -1572,6 +1623,15 @@ async function creatorPage(d) {
   const T = (id) => S.T.find((x) => x.id == id), rt = {}, vw = {};
   (st.ratings || []).forEach((x) => rt[x.title_id] = x);
   (st.views || []).forEach((x) => vw[x.title_id] = x);
+  /* my requests, and my approved films from elsewhere. Without these tables the page works as before */
+  let CQ = [], OF = [], credOn = false, openAs = "", said = "";
+  const loadCr = async () => {
+    const [a, b] = await Promise.all([sb.from("credit_requests").select("*").eq("user_id", S.user.id).order("created_at", { ascending: false }), sb.from("other_films").select("*").eq("person_id", me.id).order("year", { ascending: false })]);
+    credOn = !a.error && !b.error;
+    CQ = a.data || [];
+    OF = b.data || [];
+  };
+  await loadCr();
   const ov = st.overall || {}, tv = (st.views || []).reduce((a, x) => a + x.total, 0);
   const tr = st.trend || [], mx = 5, myRoles = () => {
     const o = /* @__PURE__ */ new Set();
@@ -1580,16 +1640,156 @@ async function creatorPage(d) {
     }));
     return [...o].slice(0, 4);
   };
+  let said2 = "";
+  /* the part choice opens or hides the As box */
+  const partWire = (f) => {
+    const a = f.querySelector(".mnas"), go = () => {
+      const p = (f.querySelector("[name=part]:checked") || {}).value;
+      a.hidden = p === "extra";
+      a.querySelector("input").placeholder = p === "small" ? "Bank guard, market woman\u2026" : "The character's name";
+      a.querySelector("small").textContent = p === "small" ? "Write what the part is." : "";
+    };
+    f.querySelectorAll("[name=part]").forEach((r) => r.onchange = go);
+    go();
+  };
+  const sendCr = async (f, row, next) => {
+    const m = f.querySelector(".ok"), b = f.querySelector(".btn:not([type=button])");
+    b.disabled = true;
+    m.textContent = "Sending\u2026";
+    try {
+      if (typeof row === "function") row = await row();
+      const r = await sb.rpc("send_credit", { p: row });
+      if (r.error) throw new Error(/violates check/.test(r.error.message) ? "Check the year and the link. The link must start with https://" : r.error.message);
+      await loadCr();
+      next();
+    } catch (e) {
+      m.textContent = e.message || "It was not sent. Check your internet, then try again.";
+      b.disabled = false;
+    }
+  };
+  const crWire = () => {
+    d.querySelectorAll("[data-as]").forEach((b) => b.onclick = () => {
+      openAs = b.dataset.as;
+      draw2();
+      const n = d.querySelector(".mnaf [name=part]:checked");
+      if (n) n.focus();
+    });
+    const af = d.querySelector(".mnaf");
+    if (af) {
+      partWire(af);
+      af.querySelector("[data-asx]").onclick = () => {
+        openAs = "";
+        draw2();
+      };
+      af.onsubmit = (ev) => {
+        ev.preventDefault();
+        const v = Object.fromEntries(new FormData(af));
+        sendCr(af, { kind: "as", title_id: +af.dataset.t, role: af.dataset.r, part: v.part, as: v.as }, () => {
+          openAs = "";
+          said2 = "Sent. The film page changes when the YAABA team approves it.";
+          draw2();
+        });
+      };
+    }
+    d.querySelectorAll("[data-ofx]").forEach((b) => b.onclick = async () => {
+      const x = OF.find((o) => +o.id === +b.dataset.ofx);
+      if (!x || !confirm("Remove \u201C" + x.name + "\u201D from your page?")) return;
+      b.disabled = true;
+      const r = await sb.rpc("remove_other_film", { fid: x.id });
+      said = r.error ? r.error.message : x.name + " is removed.";
+      await loadCr();
+      draw2();
+    });
+    const f = d.querySelector("#ofa");
+    if (!f) return;
+    partWire(f);
+    let src = "";
+    const el = f.elements, box = f.querySelector("#ofr"), part = f.querySelector("#ofp"), fb = f.querySelector("#off");
+    el.role.onchange = () => part.hidden = !isPart(el.role.value);
+    el.name.oninput = () => src = "";
+    f.addEventListener("input", () => f.querySelector(".ok").textContent = "");
+    const find = async () => {
+      const q = el.name.value.trim();
+      if (q.length < 2) {
+        box.textContent = "Type the film name first.";
+        return el.name.focus();
+      }
+      fb.disabled = true;
+      box.textContent = "Looking\u2026";
+      try {
+        const L = await wdFind(q);
+        box.innerHTML = L.length ? "<p>Tap your film.</p>" + L.map((x, i) => '<button type="button" class="ofc" data-i="' + i + '" aria-pressed="false"><b>' + esc(x.name) + "</b><small>" + esc(x.note.includes(String(x.year)) ? x.note : [x.year, x.note].filter(Boolean).join(", ")) + "</small></button>").join("") + "<p>Not in the list? Fill in the rest yourself.</p>" : "<p>Not found. Many Ghanaian films are not listed yet, so fill in the rest yourself.</p>";
+        box.querySelectorAll(".ofc").forEach((b) => b.onclick = () => {
+          const x = L[+b.dataset.i];
+          box.querySelectorAll(".ofc").forEach((y) => y.setAttribute("aria-pressed", y === b));
+          el.name.value = x.name;
+          el.year.value = x.year || "";
+          if (x.link && !el.link.value) el.link.value = x.link;
+          src = x.id;
+        });
+      } catch (e) {
+        box.innerHTML = "<p>The film list did not open. Fill in the rest yourself.</p>";
+      }
+      fb.disabled = false;
+    };
+    fb.onclick = find;
+    el.name.onkeydown = (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        find();
+      }
+    };
+    f.onsubmit = (ev) => {
+      ev.preventDefault();
+      const m = f.querySelector(".ok"), v = Object.fromEntries(new FormData(f)), y = v.year.trim(), l = v.link.trim(), bad = !v.name.trim() ? ["Type the film name.", "name"] : y && !/^(18|19|20)\d\d$/.test(y) ? ["Write the year with 4 numbers, like 2024.", "year"] : !v.role ? ["Choose your work in the film.", "role"] : isPart(v.role) && v.part !== "extra" && !v.as.trim() ? ["Write who you played.", "as"] : l && !/^https:\/\/[^\s.]+\.\S+$/i.test(l) ? ["The link must start with https://", "link"] : null;
+      if (bad) {
+        m.textContent = bad[0];
+        return el[bad[1]].focus();
+      }
+      sendCr(f, async () => {
+        let proof = "";
+        if (v.proof && v.proof.size) {
+          const ph = await shrinkImg(v.proof, 1600);
+          if (ph.size > 5e6) throw new Error("The photo is too big (max 5 MB).");
+          const path = "creators/" + S.user.id + "/proof-" + Date.now() + "." + (ph.name.split(".").pop() || "jpg").toLowerCase(), u = await sb.storage.from("films").upload(path, ph, { cacheControl: "3600", contentType: ph.type });
+          if (u.error) throw u.error;
+          proof = sb.storage.from("films").getPublicUrl(path).data.publicUrl;
+        }
+        return { kind: "film", name: v.name, year: y, role: v.role, part: isPart(v.role) ? v.part : "crew", as: v.as, link: l, source: src, proof };
+      }, () => {
+        said = "Sent. It shows on your page when the YAABA team approves it.";
+        history.pushState(null, "", location.pathname + "#films");
+        S.mnt = "films";
+        draw2();
+        d.querySelector("#ofm").scrollIntoView({ block: "center" });
+      });
+    };
+  };
   const draw2 = () => {
     const fl = (st.films || []).map(T).filter(Boolean), role = (t) => [...new Set(creds(t).filter((x) => +x.id === +me.id && x.r).map((x) => shortRole(x.r)))].join(", ");
     const chips = (t) => {
       const a = rt[t.id], v = vw[t.id];
       return [a ? "\u2605 " + (+a.avg).toFixed(1) + " from " + mnN(a.votes, "rating") : "No ratings yet", mnN(v ? v.uniq : 0, "viewer")];
     };
-    const row = (t) => mnFilm(t, role(t), mnN(vw[t.id] ? vw[t.id].total : 0, "view"), S.mnt === "films" ? chips(t) : null);
-    const form = '<form id="cpf"><div class="mnph"><div class="crp" style="background-image:' + (me.photo_url ? "url('" + esc(me.photo_url) + "')" : "none") + '">' + (me.photo_url ? "" : "+") + '<input type="file" name="photo" aria-label="Choose a photo" accept="image/jpeg,image/png,image/webp"></div><span><b>Your photo</b><small id="cphn">Tap the circle to change it (JPG, PNG or WebP).</small></span></div><div class="fpk" id="cfpk"></div><label>About you<textarea name="bio" rows="5" maxlength="1200" placeholder="Tell people who you are and what you have worked on.">' + esc(me.bio || "") + "</textarea></label>" + socialFields(me) + '<div class="ok" id="cpm" role="status"></div><div class="acts"><button class="btn">Save changes</button></div><p class="mnm">Your name, roles and film credits are changed by the YAABA team only.</p></form>';
-    d.innerHTML = mnTop({ img: me.photo_url, focus: me.photo_focus, name: me.name, id: me.id, sub: myRoles().map(shortRole).filter((x, i, a) => a.indexOf(x) === i).join(", ") || "Cast and crew", tabs: [["", "Overview"], ["films", "My films"], ["edit", "Edit page"]] }) + (S.mnt === "films" ? mnCard("My films", fl.map(row).join("") || '<p class="mnm">No published films yet. The YAABA team adds them.</p>') : S.mnt === "edit" ? '<div class="mncol">' + mnCard("Edit your public page", form) + "</div>" : mnStats([[ov.avg ? (+ov.avg).toFixed(1) : "\u2013", ov.votes ? mnN(ov.votes, "rating") : "No ratings yet"], [tv, tv === 1 ? "View" : "Views"], [fl.length, fl.length === 1 ? "Film" : "Films"]]) + '<div class="mng"><div>' + mnCard("My films", (fl.slice(0, 4).map(row).join("") || '<p class="mnm">No published films yet. The YAABA team adds them.</p>') + (fl.length > 4 ? '<button class="btn ghost" data-go="films">See all ' + fl.length + " films</button>" : "")) + (tr.length ? mnCard("Ratings, last 12 months", '<div class="ctr">' + tr.map((x) => '<span title="' + esc(x.m) + ": " + x.avg + " from " + mnN(x.votes, "rating") + '"><b>' + (+x.avg).toFixed(1) + '</b><div class="ctb"><i style="height:' + Math.max(6, x.avg / mx * 100) + '%"></i></div><small>' + new Date(x.m + "-15").toLocaleDateString("en-GB", { month: "short" }) + "</small></span>").join("") + "</div>") : "") + "</div><div>" + mnCard("Edit your page", '<p>Change your photo, your story and your links.</p><div class="acts"><button class="btn" data-go="edit">Edit page</button></div>') + mnPub("people", me) + "</div></div>");
+    const row = (t) => mnFilm(t, [role(t)].concat(creds(t).filter((x) => +x.id === +me.id).map(playedAs)).filter(Boolean).join(", "), mnN(vw[t.id] ? vw[t.id].total : 0, "view"), S.mnt === "films" ? chips(t) : null);
+    const radios = (nm, on) => '<fieldset class="mnr"><legend>Your part in this film</legend>' + [["named", "A character with a name"], ["small", "A small role with no name"], ["extra", "Background character"]].map((o) => '<label><input type="radio" name="' + nm + '" value="' + o[0] + '"' + (on === o[0] ? " checked" : "") + ">" + o[1] + "</label>").join("") + "</fieldset>";
+    const asField = (v) => '<label class="mnas">As<input name="as" maxlength="80" autocomplete="off" value="' + esc(v || "") + '"><small></small></label>';
+    /* one line for each acting role I have in a YAABA film, with its own small form */
+    const asRows = (t) => !credOn ? "" : creds(t).filter((x) => +x.id === +me.id && isPart(x.r)).map((x) => {
+      const k = t.id + "|" + x.r, w = CQ.find((c) => c.kind === "as" && c.status === "pending" && +c.title_id === +t.id && (c.role || "") === x.r), has = playedAs(x);
+      if (openAs === k) return '<form class="mnaf" data-t="' + t.id + '" data-r="' + esc(x.r) + '"><h3>Who did you play in ' + esc(t.title) + "?</h3>" + radios("part", w ? w.part : isExtra(x) ? "extra" : "named") + asField(w ? w.as_name : x.a) + '<div class="ok" role="status"></div><div class="acts"><button class="btn">Send for approval</button><button type="button" class="btn ghost" data-asx>Cancel</button></div></form>';
+      return '<div class="mnaw">' + (w ? "<p><b>Waiting for approval:</b> " + esc(partSay(w)) + "</p>" : "") + '<button type="button" class="btn ghost" data-as="' + esc(k) + '">' + (w || has ? "Change your character" : "Add your character") + (creds(t).filter((y) => +y.id === +me.id && isPart(y.r)).length > 1 ? " (" + esc(shortRole(x.r)) + ")" : "") + "</button></div>";
+    }).join("");
+    const ofRow = (x, right, extra) => '<div class="mnf"><i aria-hidden="true" class="mnno">' + esc(String(x.name || x.film_name).charAt(0).toUpperCase()) + "</i><span><b>" + esc(x.name || x.film_name) + "</b><small>" + esc([x.year || x.film_year, x.part === "extra" ? "" : shortRole(x.role), partSay(x)].filter(Boolean).join(", ")) + "</small>" + (extra || "") + "</span><em>" + right + "</em></div>";
+    const pend = CQ.filter((c) => c.kind === "film" && c.status === "pending"), no = CQ.filter((c) => c.kind === "film" && c.status === "rejected").slice(0, 3);
+    const others = !credOn ? "" : mnCard("Other films", "<p>Films you worked on that are not on YAABA. They show on your public page after the YAABA team checks them.</p>" + OF.map((x) => ofRow(x, '<button type="button" class="btn ghost" data-ofx="' + x.id + '" aria-label="Remove ' + esc(x.name) + '">Remove</button>')).join("") + pend.map((x) => ofRow(x, "Waiting")).join("") + no.map((x) => ofRow(x, "Not approved")).join("") + '<div class="ok" id="ofm" role="status">' + esc(said) + '</div><div class="acts"><button type="button" class="btn" data-go="add">Add a film</button></div>');
+    const addForm = '<form id="ofa"><label>Film name<input name="name" maxlength="120" autocomplete="off" required></label><div class="acts"><button type="button" class="btn ghost" id="off">Find the film</button></div><div id="ofr" role="status"></div><label>Year<input name="year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2024"></label><label>Your work in the film<select name="role"><option value="">Choose your work\u2026</option>' + ROLE_OPTS + '</select></label><div id="ofp" hidden>' + radios("part", "named") + asField("") + '</div><label>Where people can watch it (optional)<input name="link" type="url" maxlength="400" placeholder="https://"></label><label>Proof, like a photo of the end credits (optional)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp"><small>It helps the YAABA team say yes when the film is not in the list. Do not send an ID card.</small></label><div class="ok" role="status"></div><div class="acts"><button class="btn">Send for approval</button><button type="button" class="btn ghost" data-go="films">Cancel</button></div></form>';
+    said = "";
+    const form = '<form id="cpf"><div class="mnph"><div class="crp" style="background-image:' + (me.photo_url ? "url('" + esc(me.photo_url) + "')" : "none") + '">' + (me.photo_url ? "" : "+") + '<input type="file" name="photo" aria-label="Choose a photo" accept="image/jpeg,image/png,image/webp"></div><span><b>Your photo</b><small id="cphn">Tap the circle to change it (JPG, PNG or WebP).</small></span></div><div class="fpk" id="cfpk"></div><label>About you<textarea name="bio" rows="5" maxlength="1200" placeholder="Tell people who you are and what you have worked on.">' + esc(me.bio || "") + "</textarea></label>" + socialFields(me) + '<div class="ok" id="cpm" role="status"></div><div class="acts"><button class="btn">Save changes</button></div><p class="mnm">Your name and roles are changed by the YAABA team only. Add your characters and other films in My films.</p></form>';
+    d.innerHTML = mnTop({ img: me.photo_url, focus: me.photo_focus, name: me.name, id: me.id, sub: myRoles().map(shortRole).filter((x, i, a) => a.indexOf(x) === i).join(", ") || "Cast and crew", tabs: [["", "Overview"], ["films", "My films"], ["edit", "Edit page"]] }) + (S.mnt === "add" && credOn ? '<div class="mncol">' + mnCard("Add a film that is not on YAABA", addForm) + "</div>" : S.mnt === "films" ? mnCard("My films", (said2 ? '<div class="ok" role="status">' + esc(said2) + "</div>" : "") + fl.map((t) => row(t) + asRows(t)).join("") || '<p class="mnm">No published films yet. The YAABA team adds them.</p>') + others : S.mnt === "edit" ? '<div class="mncol">' + mnCard("Edit your public page", form) + "</div>" : mnStats([[ov.avg ? (+ov.avg).toFixed(1) : "\u2013", ov.votes ? mnN(ov.votes, "rating") : "No ratings yet"], [tv, tv === 1 ? "View" : "Views"], [fl.length, fl.length === 1 ? "Film" : "Films"]]) + '<div class="mng"><div>' + mnCard("My films", (fl.slice(0, 4).map(row).join("") || '<p class="mnm">No published films yet. The YAABA team adds them.</p>') + (fl.length > 4 ? '<button class="btn ghost" data-go="films">See all ' + fl.length + " films</button>" : "")) + (tr.length ? mnCard("Ratings, last 12 months", '<div class="ctr">' + tr.map((x) => '<span title="' + esc(x.m) + ": " + x.avg + " from " + mnN(x.votes, "rating") + '"><b>' + (+x.avg).toFixed(1) + '</b><div class="ctb"><i style="height:' + Math.max(6, x.avg / mx * 100) + '%"></i></div><small>' + new Date(x.m + "-15").toLocaleDateString("en-GB", { month: "short" }) + "</small></span>").join("") + "</div>") : "") + "</div><div>" + mnCard("Edit your page", '<p>Change your photo, your story and your links.</p><div class="acts"><button class="btn" data-go="edit">Edit page</button></div>') + mnPub("people", me) + "</div></div>");
+    said2 = "";
     mnWire(d, draw2, "people", me);
+    crWire();
     if (S.mnt !== "edit") return;
     d.querySelector("[name=photo]").onchange = (ev) => mnPicked(d, ev.target);
     const f = d.querySelector("#cpf"), m = d.querySelector("#cpm");

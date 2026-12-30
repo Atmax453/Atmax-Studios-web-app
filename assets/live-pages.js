@@ -140,6 +140,25 @@
       section(a, { id: "watch", title: "Films", cls: "fgrid", label: "Role", find: "Find a film", tabs: roles, items: filmItems(F, (t) => partsIn(t, ID), (t) => rolesIn(t, ID)) });
       main.append(a);
     }
+    /* films from elsewhere, approved by the YAABA team */
+    const O = await get("other_films?select=name,year,role,part,as_name,link&order=year.desc.nullslast,id.desc&person_id=eq." + ID).catch(() => []);
+    if (O.length) {
+      const o = sect("lp-other"), place = (u) => {
+        let h = "";
+        try {
+          h = new URL(u).hostname.replace(/^www\./, "");
+        } catch (e) {
+        }
+        const k = [[/(^|\.)netflix\.com$/, "Netflix"], [/(^|\.)primevideo\.com$|(^|\.)amazon\./, "Prime Video"], [/(^|\.)youtube\.com$|^youtu\.be$/, "YouTube"], [/(^|\.)showmax\.com$/, "Showmax"], [/(^|\.)apple\.com$/, "Apple TV"], [/(^|\.)disneyplus\.com$/, "Disney+"], [/(^|\.)vimeo\.com$/, "Vimeo"], [/(^|\.)irokotv\.com$/, "iROKOtv"]].find((x) => x[0].test(h));
+        return k ? k[1] : h;
+      };
+      section(o, { title: "Other films", cls: "ofl", find: "Find a film", items: O.map((x) => {
+        const w = [x.year, x.part === "extra" ? "" : short(x.role), x.part === "extra" ? "Background character" : x.as_name ? "as " + x.as_name : ""].filter(Boolean).join(", ");
+        return { html: "<li><b>" + esc(x.name) + "</b><span>" + esc(w) + "</span>" + (/^https:\/\//i.test(x.link || "") ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer nofollow">Watch on ' + esc(place(x.link)) + "</a>" : "") + "</li>", text: (x.name + " " + w).toLowerCase(), tabs: [] };
+      }) });
+      o.insertAdjacentHTML("beforeend", '<p class="mut">These films are not on YAABA. Links open another service. Something wrong? <a href="/about.html">Tell us</a>.</p>');
+      main.append(o);
+    }
     const mates = new Map();
     F.forEach((t) => new Set(creds(t).map((c) => +c.pid)).forEach((id) => {
       if (id !== ID && by.has(id)) mates.set(id, (mates.get(id) || []).concat(t));
