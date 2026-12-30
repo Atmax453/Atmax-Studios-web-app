@@ -815,6 +815,8 @@ const crewSet = () => _cs || (_cs = (() => {
   return o;
 })());
 const isCast = (r) => !!r && !crewSet().has(String(r).toLowerCase());
+/* an acting role: every role in the Cast list, or a typed role that sounds like one */
+const isPart = (r) => !!r && (ROLE_OPTS.split("</optgroup>")[0].toLowerCase().includes(">" + String(r).toLowerCase() + "<") || isCast(r) && /\b(act(or|ress|ing)|co-?star|star|starring|cast|cameo|voice|narrat\w*|double|stunt\w*|extra|performer|himself|herself)\b/i.test(r));
 const pOf = (id) => (window.PPL || {})[id];
 const pnorm = (x) => String(x || "").trim().toLowerCase();
 async function loadHouses() {
@@ -891,24 +893,34 @@ const creds = (t) => {
     if (!x) return;
     if (x.pid) {
       const p = pOf(x.pid);
-      if (p) c.push({ id: p.id, n: p.name, l: p.label || "", p: p.photo_url || "", r: x.r || "" });
-    } else if (x.n) c.push({ id: 0, n: x.n, l: "", p: smp(x.p || ""), r: x.r || "" });
+      if (p) c.push({ id: p.id, n: p.name, l: p.label || "", p: p.photo_url || "", r: x.r || "", a: x.a || "", bg: !!x.bg });
+    } else if (x.n) c.push({ id: 0, n: x.n, l: "", p: smp(x.p || ""), r: x.r || "", a: x.a || "", bg: !!x.bg });
   });
   return c;
 };
 const pkey = (x) => x.id ? String(x.id) : "n:" + pnorm(x.n);
 const shortRole = (r) => String(r || "").replace(/\s*\([^)]*\)\s*$/, "");
+/* who a cast member played: { a: "KWAME BOOKER" }, or { bg: true } for a background character. Crew have none. */
+const isExtra = (x) => !!x.bg || /^background actor/i.test(x.r || "");
+const playedAs = (x) => !isPart(x.r) ? "" : isExtra(x) ? "Background character" : x.a ? "as " + x.a : "";
 const crewHTML = (t) => {
   /* one face for each person, with every role they had */
   const by = /* @__PURE__ */ new Map();
   creds(t).forEach((x) => {
-    const k = pkey(x), e = by.get(k), r = shortRole(x.r);
-    if (!e) by.set(k, Object.assign({}, x, { r, rs: [r] }));
-    else if (r && !e.rs.includes(r)) e.r = e.rs.concat(r).filter(Boolean).join(", "), e.rs.push(r);
+    const g = isPart(x.r) ? "Cast" : "Crew", k = g + pkey(x), e = by.get(k), r = isExtra(x) ? "" : shortRole(x.r), a = playedAs(x);
+    if (!e) by.set(k, Object.assign({}, x, { g, r, rs: [r], as: a ? [a] : [] }));
+    else {
+      if (r && !e.rs.includes(r)) e.rs.push(r), e.r = e.rs.filter(Boolean).join(", ");
+      if (a && !e.as.includes(a)) e.as.push(a);
+    }
   });
-  const c = [...by.values()];
+  const all = [...by.values()];
+  if (!all.length) return "";
+  return ["Cast", "Crew"].map((g) => {
+  const c = all.filter((x) => x.g === g);
   if (!c.length) return "";
-  return '<div class="crew"><h4>Cast &amp; crew</h4><div class="crs">'.concat(c.map((x) => '<div class="cri crt'.concat(vcl(x.id), '" data-k="').concat(esc(pkey(x)), '" data-id="').concat(x.id, '"><div class="cra" style="').concat(x.p ? "background-image:url('".concat(esc(x.p), "')") : "", '">').concat(x.p ? "" : esc(x.n.trim().charAt(0).toUpperCase()), "</div><b>").concat(esc(x.n)).concat(vb(x.id), "</b><small>").concat(esc(x.r || ""), "</small>").concat(S.set.noCr || !x.id ? "" : '<em class="rtb">\u2605 Rate</em>', "</div>")).join(""), "</div></div>");
+  return '<div class="crew"><h4>'.concat(g, '</h4><div class="crs">').concat(c.map((x) => '<div class="cri crt'.concat(vcl(x.id), '" data-k="').concat(esc(pkey(x)), '" data-id="').concat(x.id, '"><div class="cra" style="').concat(x.p ? "background-image:url('".concat(esc(x.p), "')") : "", '">').concat(x.p ? "" : esc(x.n.trim().charAt(0).toUpperCase()), "</div><b>").concat(esc(x.n)).concat(vb(x.id), "</b>").concat(x.as.map((a) => '<small class="cas">' + esc(a) + "</small>").join(""), "<small>").concat(esc(x.r || ""), "</small>").concat(S.set.noCr || !x.id ? "" : '<em class="rtb">\u2605 Rate</em>', "</div>")).join(""), "</div></div>");
+  }).join("");
 };
 S.LB = S.LB || {};
 async function crewWire(m, t) {
@@ -1068,8 +1080,10 @@ const peopleIdx = () => {
     if (x.r) e.roles.add(x.r);
     if (isCast(x.r)) e.cast = true;
     const fm = e.films.find((f) => f.t.id === t.id), sr = shortRole(x.r);
-    if (!fm) e.films.push({ t, r: x.r || "", all: sr ? [sr] : [] });
-    else if (sr && !fm.all.includes(sr)) fm.all.push(sr);
+    const pa = playedAs(x), F = fm || { t, r: x.r || "", all: [], as: [] };
+    if (!fm) e.films.push(F);
+    if (sr && !F.all.includes(sr) && !(isPart(x.r) && isExtra(x))) F.all.push(sr);
+    if (pa && !F.as.includes(pa)) F.as.push(pa);
   }));
   Object.values(window.PPL || {}).forEach((pp) => {
     const k = String(pp.id);
@@ -1106,7 +1120,7 @@ async function personSheet(key) {
   const render = (avg2, mine, tot) => {
     d.innerHTML = '<div class="mbox"><div class="mbody"><button class="x" aria-label="Close">\u2715</button>'.concat(tcHero({ img: e.p, name: e.n, v: window.VER && window.VER[e.id], vt: "Verified", sub: e.l, chips: [...e.roles].slice(0, 4), rt: tot ? '<div class="tcr">\u2605 '.concat((+tot.avg_stars).toFixed(1), "<em>overall \xB7 ").concat(tot.votes, " vote").concat(tot.votes == 1 ? "" : "s", "</em></div>") : "" })).concat(bioHTML(e), '<h4 style="margin:1rem 0 .4rem">').concat(e.films.length, " film").concat(e.films.length == 1 ? "" : "s", "</h4>").concat(e.films.map((f) => {
       const po = pick(f.t, "poster").src, a = avg2[f.t.id], mn = mine[f.t.id];
-      return '<div class="pfm"><button class="pfo" data-f="'.concat(f.t.id, '"><i style="').concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(f.t.title), "</b><small>").concat(esc([f.all.join(", "), f.t.year].filter(Boolean).join(" \xB7 ")), "</small></span></button>").concat(S.set.noCr || !e.id ? "" : '<button class="pfr" data-r="'.concat(f.t.id, '" data-ro="').concat(esc(f.r), '">').concat(mn ? "\u2605 " + mn : "\u2605 Rate").concat(a ? "<em>".concat((+a.avg_stars).toFixed(1), " \xB7 ").concat(a.votes, "</em>") : "", "</button>"), "</div>");
+      return '<div class="pfm"><button class="pfo" data-f="'.concat(f.t.id, '"><i style="').concat(po ? "background-image:url('".concat(esc(po), "')") : "", '"></i><span><b>').concat(esc(f.t.title), "</b><small>").concat(esc([f.all.concat(f.as).join(", "), f.t.year].filter(Boolean).join(" \xB7 ")), "</small></span></button>").concat(S.set.noCr || !e.id ? "" : '<button class="pfr" data-r="'.concat(f.t.id, '" data-ro="').concat(esc(f.r), '">').concat(mn ? "\u2605 " + mn : "\u2605 Rate").concat(a ? "<em>".concat((+a.avg_stars).toFixed(1), " \xB7 ").concat(a.votes, "</em>") : "", "</button>"), "</div>");
     }).join(""), '<div class="acts" style="justify-content:center">').concat(claimBtn(e)).concat(e.id ? '<button class="btn ghost" id="pshare">Share</button>' : "", '<button class="btn ghost" id="psc">Close</button></div><div class="ok" id="pcm" role="status"></div></div></div>');
     rowsMore(d);
     const cb = d.querySelector("#pclaim");

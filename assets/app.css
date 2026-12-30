@@ -792,3 +792,7 @@ body.frlow:not(.tv) .frc,body.frlow.fr:not(.tv) .frr .rw,body.frlow:not(.tv) .mb
 .pfast,.ptip{position:absolute;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;color:#fff;background:rgba(0,0,0,.6);border-radius:999px;font-weight:600;text-align:center}
 .pfast{top:max(18px,env(safe-area-inset-top));padding:.45rem 1.1rem}
 .ptip{bottom:20%;padding:.7rem 1.2rem;width:max-content;max-width:86%;border-radius:16px;line-height:1.4}
+
+/* who a cast member played */
+.cri .cas{font-weight:700;opacity:1;color:inherit}
+#adm .cas{display:block;margin:10px 0 0;font-weight:600}#adm .cas input{display:block;width:100%;margin-top:4px}#adm .cas[hidden],#adm .cbg[hidden]{display:none}#adm .cbg{display:block;margin-top:10px;color:var(--mu)}

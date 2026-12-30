@@ -903,7 +903,7 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
     const f = (S.FIN || {})[e.id] || {}, ty = f.payee_type || "mobile_money";
     return '<fieldset class="slot"><legend>Paying the film owner</legend><p style="color:var(--mute);margin:0 0 .5rem;font-size:.85rem">ATMAX STUDIOS keeps a share of every payment. The rest goes to the film owner, sent from Payments. Only admins see this.'.concat(S.FINOK ? "" : " (Payouts are not set up yet.)", '</p><label>Your share (%)<input name="fin_pct" type="number" min="0" max="100" step="0.5" value="').concat(f.house_pct != null ? f.house_pct : 20, '"></label><label>Owner\'s name, as on the account<input name="fin_name" value="').concat(esc(f.payee_name), '"></label><label>Pay the owner by<select name="fin_type"><option value="mobile_money" ').concat(ty == "mobile_money" ? "selected" : "", '>Mobile Money</option><option value="bank" ').concat(ty == "bank" ? "selected" : "", '>Bank account</option></select></label><label>Mobile Money network<select name="fin_net"><option value="">Choose\u2026</option>').concat(NETS.map(([c, l]) => '<option value="'.concat(c, '" ').concat(f.payee_network == c ? "selected" : "", ">").concat(l, "</option>")).join(""), '</select></label><label>Mobile Money number or bank account number<input name="fin_acct" inputmode="numeric" value="').concat(esc(f.payee_account), '"></label><label>Paystack bank code<input name="fin_bank" value="').concat(esc(f.payee_bank_code), '" placeholder="e.g. 030100"></label></fieldset>');
   };
-  const crewRow = (c) => '<div class="crw" data-pid="'.concat(c.pid || "", '"><div class="crp" style="background-image:').concat(c.p ? "url('".concat(esc(c.p), "')") : "none", '">').concat(c.p ? "" : "+", '<input type="file" accept="image/*" class="crf" title="Photo"></div><div class="crb"><input class="crn" placeholder="Start typing a name\u2026" autocomplete="off" value="').concat(esc(c.n), '"').concat(c.pid ? " readonly" : "", '><div class="sug" style="display:none"></div><div class="crm"></div><input class="crl" placeholder="Short label to tell them apart (e.g. born 1990, from Kumasi)" style="display:none" value="').concat(esc(c.l), '"><select class="crr"><option value="">Choose a role\u2026</option>').concat(ROLE_OPTS, '<option value="__other">Other (type your own)\u2026</option></select><input class="cro" placeholder="Type the role" style="display:none" value=""><input type="hidden" class="crph" value="').concat(esc(c.p), '"><input type="hidden" class="crrv" value="').concat(esc(c.r), '"></div><button type="button" class="btn del crx" title="Remove">\xD7</button></div>');
+  const crewRow = (c) => '<div class="crw" data-bg="'.concat(c.bg ? 1 : "", '" data-r0="').concat(esc(c.r || ""), '" data-pid="').concat(c.pid || "", '"><div class="crp" style="background-image:').concat(c.p ? "url('".concat(esc(c.p), "')") : "none", '">').concat(c.p ? "" : "+", '<input type="file" accept="image/*" class="crf" title="Photo"></div><div class="crb"><input class="crn" placeholder="Start typing a name\u2026" autocomplete="off" value="').concat(esc(c.n), '"').concat(c.pid ? " readonly" : "", '><div class="sug" style="display:none"></div><div class="crm"></div><input class="crl" placeholder="Short label to tell them apart (e.g. born 1990, from Kumasi)" style="display:none" value="').concat(esc(c.l), '"><select class="crr"><option value="">Choose a role\u2026</option>').concat(ROLE_OPTS, '<option value="__other">Other (type your own)\u2026</option></select><input class="cro" placeholder="Type the role" aria-label="Role" style="display:none" value=""><label class="cas" hidden>As<input class="craa" maxlength="80" placeholder="Character name, or the part, like Bank guard" value="').concat(esc(c.a || ""), '"></label><small class="cbg" hidden>Shows as Background character</small><input type="hidden" class="crph" value="').concat(esc(c.p), '"><input type="hidden" class="crrv" value="').concat(esc(c.r), '"></div><button type="button" class="btn del crx" title="Remove">\xD7</button></div>');
   /* the production houses to tick, on = the ones already chosen */
   const houseRows = (on) => {
     const hs = Object.values(window.HS || {}).sort((a, b) => a.name.localeCompare(b.name));
@@ -968,9 +968,14 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
   }
   const crewEditor = (e) => '<fieldset class="slot"><legend>Cast &amp; crew</legend><div class="hint">Type a name. If they are already on the site, tap them in the list so their photo and tick come along.</div><div id="crew">'.concat((Array.isArray(e.credits) ? e.credits : []).map((x) => {
     const p = x && x.pid ? pOf(x.pid) : null;
-    return p ? crewRow({ pid: p.id, n: p.name, l: p.label || "", p: p.photo_url || "", r: x.r || "" }) : x && x.n ? crewRow({ n: x.n, p: x.p || "", r: x.r || "" }) : "";
+    return p ? crewRow({ pid: p.id, n: p.name, l: p.label || "", p: p.photo_url || "", r: x.r || "", a: x.a || "", bg: x.bg }) : x && x.n ? crewRow({ n: x.n, p: x.p || "", r: x.r || "", a: x.a || "", bg: x.bg }) : "";
   }).join(""), '</div><div class="acts"><button type="button" class="btn ghost" id="cradd">Add a person</button></div></fieldset>');
   const filmsOf = (pid) => S.T.filter((t) => Array.isArray(t.credits) && t.credits.some((x) => x && +x.pid === +pid)).length;
+  const roleOf = (row) => {
+    const v = row.querySelector(".crr").value;
+    return v === "__other" ? row.querySelector(".cro").value.trim() : v;
+  };
+  const extraIn = (row, r) => /^background actor/i.test(r) || !!row.dataset.bg && r === row.dataset.r0;
   function crewBind(f) {
     const box = f.querySelector("#crew");
     if (!box) return;
@@ -985,9 +990,17 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
           oth.value = rv;
         }
       }
+      const asBox = () => {
+        const r = roleOf(row), ct = isPart(r), ex = ct && extraIn(row, r);
+        row.querySelector(".cas").hidden = !ct || ex;
+        row.querySelector(".cbg").hidden = !ex;
+      };
       sel.onchange = () => {
         oth.style.display = sel.value === "__other" ? "" : "none";
+        asBox();
       };
+      oth.oninput = asBox;
+      asBox();
       const linked = () => {
         const pid = row.dataset.pid, p = pOf(pid);
         msg.innerHTML = p ? "\u2713 Existing person \xB7 in ".concat(filmsOf(pid), " film").concat(filmsOf(pid) == 1 ? "" : "s", ' \xB7 <a href="#" class="cru">not them? change</a>') : "";
@@ -1118,7 +1131,12 @@ ${fld("Trailer link", `<input name="trailer_url" value="${v(e.trailer_url)}" pla
       const key = pid + "|" + r;
       if (seen.has(key)) continue;
       seen.add(key);
-      out2.push({ pid, r });
+      const as = row.querySelector(".craa").value.trim().replace(/\s+/g, " "), it = { pid, r };
+      if (isPart(r)) {
+        if (extraIn(row, r)) it.bg = true;
+        else if (as) it.a = as;
+      }
+      out2.push(it);
     }
     return out2;
   }

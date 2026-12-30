@@ -22,6 +22,14 @@
   const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   const creds = (t) => Array.isArray(t.credits) ? t.credits.filter((c) => c && c.pid) : [];
   /* every role a person has in one film, once each */
+  const partsIn = (t, id) => {
+    const o = [];
+    creds(t).filter((c) => +c.pid === id).forEach((c) => {
+      const ex = c.bg || /^background actor/i.test(c.r || "");
+      (ex ? ["Background character"] : [short(c.r), c.a ? "as " + c.a : ""]).forEach((x) => x && !o.includes(x) && o.push(x));
+    });
+    return o.join(", ");
+  };
   const rolesIn = (t, id) => [...new Set(creds(t).filter((c) => +c.pid === id).map((c) => short(c.r)).filter(Boolean))];
   const genres = (t) => String(t.genre || "").split(/[,/|]/).map((x) => x.trim().toLowerCase()).filter(Boolean);
   const soon = (t) => t.status === "soon" && !(t.publish_at && !t.in_production && new Date(t.publish_at) <= new Date());
@@ -129,7 +137,7 @@
     const a = sect("lp-films"), w = sect("lp-people");
     old.forEach((x) => x.remove());
     if (F.length) {
-      section(a, { id: "watch", title: "Films", cls: "fgrid", label: "Role", find: "Find a film", tabs: roles, items: filmItems(F, (t) => rolesIn(t, ID).join(", "), (t) => rolesIn(t, ID)) });
+      section(a, { id: "watch", title: "Films", cls: "fgrid", label: "Role", find: "Find a film", tabs: roles, items: filmItems(F, (t) => partsIn(t, ID), (t) => rolesIn(t, ID)) });
       main.append(a);
     }
     const mates = new Map();
@@ -166,7 +174,7 @@
     const ver = new Set(V.map((x) => +x.id)), by = new Map(P.map((p) => [+p.id, p])), ids = [...new Set(creds(T[0]).map((c) => +c.pid))].filter((i) => by.has(i));
     const old = [...main.querySelectorAll("section.pn")].find((s) => /^\s*Cast/.test((s.querySelector("h2") || {}).textContent || "")), a = sect("lp-people");
     if (!ids.length) return old && old.remove();
-    section(a, { title: "Cast & crew", cls: "grid", find: "Find a person", items: ids.map((i) => ({ html: face(by.get(i), rolesIn(T[0], i).join(", "), ver.has(i)), text: (by.get(i).name + " " + rolesIn(T[0], i).join(" ")).toLowerCase(), tabs: [] })) });
+    section(a, { title: "Cast & crew", cls: "grid", find: "Find a person", items: ids.map((i) => ({ html: face(by.get(i), partsIn(T[0], i), ver.has(i)), text: (by.get(i).name + " " + partsIn(T[0], i)).toLowerCase(), tabs: [] })) });
     if (old) old.replaceWith(a);
     else (main.querySelector(".hero") || main.firstElementChild).after(a);
   }

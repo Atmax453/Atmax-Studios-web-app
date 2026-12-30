@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path");
 /* YAABA's play sign: the A of the logo turned on its side */
 const PLAY = '<svg class="ypi" viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;fill:currentColor;vertical-align:-.17em;margin:0 .3em 0 -.15em"><path d="M7 4.5L20.1 12 7 19.5v-4.43L12.37 12 7 8.93z"/></svg>';
-const V = "4", short = (r) => r.replace(/\s*\([^)]*\)\s*$/, ""), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const V = "5", short = (r) => r.replace(/\s*\([^)]*\)\s*$/, ""), list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 /* join list items that point at the same page; the last <small> of the first one gets all the roles */
 function merge(html, re, key, note) {
   return html.replace(re, (all, open, items, close) => {
