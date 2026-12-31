@@ -3145,12 +3145,100 @@ function leafletMap(host, c, z, sat) {
   map.on("zoomstart", () => host.classList.add("zooming"));
   map.on("zoomend", () => setTimeout(() => host.classList.remove("zooming"), 80));
   new ResizeObserver(() => map.invalidateSize()).observe(host);
+  /* driving view: the map turns with the driver, who stays at one fixed spot on the screen */
+  const box = host.parentElement, HANDS = ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom"];
+  /* phones too old to turn the map keep north up */
+  const TURNS = !!(window.CSS && CSS.supports && CSS.supports("rotate", "1deg"));
+  let N = null;
+  const turnBy = (was, d) => was + ((d - was) % 360 + 540) % 360 - 180;
+  function navEnd() {
+    if (!N) return;
+    const at = N.at;
+    N.car.remove();
+    N.att.remove();
+    N = null;
+    host.classList.remove("driving");
+    for (const k of ["left", "top", "right", "bottom", "width", "height", "rotate"]) host.style[k] = "";
+    host.style.removeProperty("--hd");
+    HANDS.forEach((k) => map[k] && map[k].enable());
+    map.invalidateSize({ animate: false, pan: false });
+    map.setView(at, map.getZoom(), { animate: false });
+  }
+  /* a finger on the turned map gives the driver a normal map to look around in */
+  let grab = null;
+  box.addEventListener("pointerdown", (e) => {
+    if (N) grab = { x: e.clientX, y: e.clientY, id: e.pointerId, free: false };
+  });
+  addEventListener("pointermove", (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (!grab.free) {
+      if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 9) return;
+      grab.free = true;
+      navEnd();
+      map.fire("dragstart");
+    }
+    map.panBy([grab.x - e.clientX, grab.y - e.clientY], { animate: false });
+    grab.x = e.clientX;
+    grab.y = e.clientY;
+  });
+  for (const k of ["pointerup", "pointercancel"]) addEventListener(k, () => grab = null);
+  const bends = L.layerGroup().addTo(map);
   return {
+    /* p: driver. z: zoom. deg: which way is up. car: which way the vehicle points */
+    nav(p, { z: z2, deg, car, vehicle }) {
+      const W = box.clientWidth, H = box.clientHeight, q = this.pad(), fresh = !N;
+      if (!W || !H) return;
+      if (fresh) {
+        map.stop();
+        N = { deg, size: "", car: el("div", { class: "navcar", "aria-hidden": "true" }), att: el("div", { class: "navatt" }) };
+        N.car.append(topView(vehicle, 0));
+        N.dir = car;
+        N.att.innerHTML = map.attributionControl.getContainer().innerHTML;
+        box.append(N.car, N.att);
+        host.classList.add("driving");
+        HANDS.forEach((k) => map[k] && map[k].disable());
+      }
+      const x = Math.round(q.l + (W - q.l - q.r) / 2), y = Math.round(q.t + (H - q.t - q.b) * 0.74), R = Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))) + 8, size = [x, y, R].join();
+      if (N.size !== size) {
+        N.size = size;
+        Object.assign(host.style, { left: x - R + "px", top: y - R + "px", right: "auto", bottom: "auto", width: 2 * R + "px", height: 2 * R + "px" });
+        Object.assign(N.car.style, { left: x + "px", top: y + "px" });
+        map.invalidateSize({ animate: false, pan: false });
+      }
+      if (!TURNS) deg = 0;
+      N.at = [p.lat, p.lng];
+      this.head(deg, car);
+      const zz = z2 || map.getZoom(), far = fresh || map.project(N.at, zz).distanceTo(map.project(map.getCenter(), zz)) > R;
+      map.setView(N.at, zz, far ? { animate: false } : { animate: true, duration: 1, easeLinearity: 1 });
+    },
+    /* turn the map without moving it */
+    head(deg, car) {
+      if (!N) return;
+      N.deg = turnBy(N.deg, TURNS ? deg : 0);
+      N.dir = turnBy(N.dir, car);
+      host.style.rotate = -N.deg.toFixed(1) + "deg";
+      host.style.setProperty("--hd", N.deg.toFixed(1) + "deg");
+      N.car.firstElementChild.style.rotate = (N.dir - N.deg).toFixed(1) + "deg";
+    },
+    free: navEnd,
+    /* white arrow drawn over the next turn */
+    bend(path) {
+      bends.clearLayers();
+      if (!path || path.length < 2) return;
+      const q = path.map((p) => [p.lat, p.lng]), a = path[path.length - 2], b = path[path.length - 1];
+      bends.addLayer(L.polyline(q, { color: "#141416", weight: 13, interactive: false }));
+      bends.addLayer(L.polyline(q, { color: "#fff", weight: 8, interactive: false }));
+      const tip = el("div", { class: "bendtip" });
+      tip.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 3 36 30 20 24 4 30Z" fill="#fff" stroke="#141416" stroke-width="3" stroke-linejoin="round"/></svg>';
+      tip.style.rotate = Math.round(bearing(a, b)) + "deg";
+      bends.addLayer(L.marker(q[q.length - 1], { interactive: false, keyboard: false, zIndexOffset: 400, icon: L.divIcon({ className: "", html: tip, iconSize: [40, 40], iconAnchor: [20, 20] }) }));
+    },
     sat(on) {
       map.removeLayer(on ? street : image);
       map.addLayer(on ? image : street);
     },
     view(p, zz) {
+      navEnd();
       map.setView([p.lat, p.lng], zz || map.getZoom());
     },
     center() {
@@ -3227,6 +3315,7 @@ function leafletMap(host, c, z, sat) {
     },
     pad: () => ({ l: 36, r: 36, t: 36, b: 36 }),
     focus(p, z2) {
+      navEnd();
       const q = this.pad(), zz = z2 || map.getZoom(), c2 = map.project([p.lat, p.lng], zz).add([(q.r - q.l) / 2, (q.b - q.t) / 2]);
       map.setView(map.unproject(c2, zz), zz, { animate: true, duration: 0.8 });
     },
@@ -3269,6 +3358,7 @@ function leafletMap(host, c, z, sat) {
       meMark = L.marker([p.lat, p.lng], { keyboard: false, interactive: false, zIndexOffset: 300, icon: L.divIcon({ className: "mewrap", html: el("div", { class: "meloc" }, el("i", { class: "beam" }), el("b", {})), iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(map);
     },
     fit(ps) {
+      navEnd();
       if (ps.length === 1) this.focus(ps[0], 16);
       else if (ps.length) {
         const q = this.pad();
@@ -3321,6 +3411,15 @@ async function googleMap(host, c, z, sat) {
   const off = (a) => a.forEach((x) => x.setMap(null));
   return {
     spin() {
+    },
+    nav(p, o) {
+      this.focus(p, o.z);
+    },
+    head() {
+    },
+    free() {
+    },
+    bend() {
     },
     sat(on) {
       map.setMapTypeId(on ? "hybrid" : "roadmap");
@@ -4100,7 +4199,7 @@ function toast(text, { kind = "", icon, ms = 4200, act, sub } = {}) {
   setTimeout(go, act ? ms + 3e3 : ms);
   return go;
 }
-const voice = NATIVE ? NATIVE.voice : (() => {
+const phoneVoice = NATIVE ? NATIVE.voice : (() => {
   const sy = window.speechSynthesis, subs = /* @__PURE__ */ new Set();
   let ok = false, tapped = false, cur = null, next = null, late = null, dog = 0;
   const set = (v) => {
@@ -4222,6 +4321,110 @@ const voice = NATIVE ? NATIVE.voice : (() => {
     if (late) clearTimeout(late.id);
     late = null;
     sy && sy.cancel();
+  } };
+})();
+/* recorded directions in a natural voice (voice.json). The phone's own voice is only the backup */
+const voice = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext, KM = [50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1e3, 1500, 2e3, 3e3, 4e3, 5e3, 7e3, 1e4], subs = /* @__PURE__ */ new Set();
+  let ctx = null, clips = null, loading = null, playing = [], until = 0, next = null, timer = 0;
+  const tell = () => subs.forEach((f) => f());
+  const PLAIN = { "go pickup": "Head to the pickup", "go dropoff": "Head to the drop-off", "go trip": "Trip started", "go stop": "Head to the next stop" };
+  phoneVoice.subs.add(tell);
+  function load() {
+    if (!ctx || loading) return loading;
+    loading = fetch(appUrl("voice.json?v=41")).then((r) => {
+      if (!r.ok) throw 0;
+      return r.json();
+    }).then(async (j) => {
+      const m = {};
+      for (const k of Object.keys(j)) {
+        const b = atob(j[k]), u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        m[k] = await new Promise((ok, no) => ctx.decodeAudioData(u.buffer, ok, no));
+      }
+      clips = m;
+      tell();
+    }).catch(() => {
+      setTimeout(() => loading = null, 15e3);
+    });
+    return loading;
+  }
+  /* which recordings make up this sentence */
+  function parts(t) {
+    let s = t.toLowerCase().trim();
+    if (clips["x" + s]) return ["x" + s];
+    const out = [], d = /^in ([\d.]+) (metres|kilometres?), /.exec(s);
+    if (d) {
+      const m = +d[1] * (d[2] === "metres" ? 1 : 1e3);
+      out.push("d" + KM.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a));
+      s = s.slice(d[0].length);
+    }
+    s = s.replace(/ (onto|on) .*$/, "");
+    return clips["m" + s] ? [...out, "m" + s] : null;
+  }
+  const hush = () => {
+    playing.forEach((n) => {
+      try {
+        n.stop();
+      } catch (e) {
+      }
+    });
+    playing = [];
+    until = 0;
+  };
+  const up = () => ctx && ctx.state === "running";
+  function play(l) {
+    let at = ctx.currentTime + 0.03;
+    for (const k of l) {
+      const n = ctx.createBufferSource();
+      n.buffer = clips[k];
+      n.connect(ctx.destination);
+      n.start(at);
+      at += clips[k].duration - (k[0] === "d" ? 0.03 : 0);
+      playing.push(n);
+    }
+    until = at;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      playing = [];
+      const n = next;
+      next = null;
+      if (n && Date.now() - n.at < 8e3) say(n.t);
+    }, (at - ctx.currentTime) * 1e3 + 120);
+  }
+  function say(t, now) {
+    if (!t) return;
+    const l = up() && clips && !document.hidden && parts(t);
+    if (!l) return phoneVoice.say(PLAIN[t] || t, now);
+    if (until > ctx.currentTime) {
+      if (!now) return void (next = { t, at: Date.now() });
+      hush();
+    }
+    next = null;
+    phoneVoice.stop();
+    play(l);
+  }
+  function tap() {
+    phoneVoice.tap();
+    if (!AC || !document.body.classList.contains("rider")) return;
+    if (!ctx) {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = "playback";
+        ctx = new AC();
+        ctx.onstatechange = tell;
+      } catch (e) {
+        return;
+      }
+    }
+    if (ctx.state !== "running") ctx.resume().then(tell, () => {
+    });
+    load();
+  }
+  for (const e of ["touchend", "pointerup", "click", "keydown"]) addEventListener(e, () => (!up() || !clips) && tap(), { capture: true, passive: true });
+  return { say, tap, subs, ready: () => !!(up() && clips) || phoneVoice.ready(), stop() {
+    next = null;
+    if (ctx) hush();
+    phoneVoice.stop();
   } };
 })();
 const popQ = [];
@@ -4457,10 +4660,23 @@ const addUp = (path) => {
   });
   return c;
 };
+const turn180 = (d) => ((d % 360) + 540) % 360 - 180;
 const compass = {
   deg: null,
   on: false,
+  bad: false,
+  /* how far the phone sits from straight ahead in its holder, learned while driving */
+  off: 0,
+  sure: 0,
+  raw: null,
   subs: /* @__PURE__ */ new Set(),
+  /* GPS knows the true direction while moving, so it corrects the compass */
+  learn(head) {
+    if (this.raw == null) return;
+    const d = turn180(head - this.raw - this.off);
+    this.off = turn180(this.off + d * (this.sure < 4 ? 0.6 : 0.15));
+    this.sure = Math.abs(d) < 30 ? Math.min(20, this.sure + 1) : Math.max(0, this.sure - 2);
+  },
   /* must first run from a tap: iPhone asks the person for permission */
   async start() {
     if (this.on) return true;
@@ -4471,17 +4687,27 @@ const compass = {
     } catch (e) {
       return false;
     }
+    if (this.on) return true;
     this.on = true;
     let last = 0;
     const got = (e) => {
       var _a;
       let h = null;
-      if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading;
-      else if ((e.absolute || e.type === "deviceorientationabsolute") && e.alpha != null) h = 360 - e.alpha;
+      if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) {
+        h = e.webkitCompassHeading;
+        this.bad = e.webkitCompassAccuracy < 0 || e.webkitCompassAccuracy > 40;
+      } else if (typeof e.webkitCompassHeading === "number") this.bad = true;
+      else if ((e.absolute || e.type === "deviceorientationabsolute") && e.alpha != null) {
+        /* works with the phone flat in the hand and standing up in a holder */
+        const k = Math.PI / 180, A = e.alpha * k, B = (e.beta || 0) * k, C = (e.gamma || 0) * k;
+        const x = -Math.sin(A) * Math.cos(B) - (Math.cos(A) * Math.sin(C) + Math.sin(A) * Math.sin(B) * Math.cos(C));
+        const y = Math.cos(A) * Math.cos(B) - (Math.sin(A) * Math.sin(C) - Math.cos(A) * Math.sin(B) * Math.cos(C));
+        if (Math.hypot(x, y) > 0.15) h = Math.atan2(x, y) / k;
+      }
       if (h == null) return;
-      h = (h + (((_a = screen.orientation) == null ? void 0 : _a.angle) || 0) + 360) % 360;
-      if (this.deg == null) this.deg = h;
-      else this.deg = (this.deg + ((h - this.deg + 540) % 360 - 180) * 0.35 + 360) % 360;
+      h = (h + (((_a = screen.orientation) == null ? void 0 : _a.angle) || 0) + 720) % 360;
+      this.raw = this.raw == null ? h : (this.raw + turn180(h - this.raw) * 0.35 + 360) % 360;
+      this.deg = (this.raw + this.off + 360) % 360;
       const t = Date.now();
       if (t - last < 90) return;
       last = t;

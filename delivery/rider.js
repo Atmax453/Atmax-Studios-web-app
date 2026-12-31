@@ -45,10 +45,11 @@ async function ride(token, mine) {
     const i = s.picked_at ? viaAt(s) : -1, v = i >= 0 ? s.via[i] : null;
     return v ? { id: s.id + "v" + i, lat: v.lat, lng: v.lng, place: v.place || "the stop", who: s.name || "the passenger", phone: s.phone, hint: "", drop: true, ride: true, via: true } : T_(s);
   }, T_ = (s) => s.picked_at ? { id: s.id + "b", lat: s.lat, lng: s.lng, place: s.place, who: s.name || "the recipient", phone: s.phone, hint: s.landmark, drop: true, ride: s.kind === "ride" } : { id: s.id + "a", lat: s.from_lat, lng: s.from_lng, place: s.from_place, who: s.from_name || "the sender", phone: s.from_phone, hint: s.from_note, drop: false, ride: s.kind === "ride" };
-  const sh = shell(0.4), panel = sh.panel, turn = el("div", { class: "turn", hidden: true }, el("span"), el("div", { class: "grow" }, el("b", { class: "num" }), el("span", { class: "tx" }))), chips = el("div", { style: "display:grid;gap:8px;justify-items:start;justify-self:start" }), side = el("div", { style: "display:grid;gap:8px" });
+  const sh = shell(0.4), panel = sh.panel, turn = el("div", { class: "turn", hidden: true }, el("span"), el("div", { class: "grow" }, el("b", { class: "num" }), el("span", { class: "tx" }))), chips = el("div", { style: "display:grid;gap:8px;justify-items:start;justify-self:start" }), side = el("div", { style: "display:grid;gap:8px;justify-items:end" });
   const viewBtn = el("button", { class: "round", type: "button", onclick: () => {
     compass.start();
     follow = !follow;
+    awayAt = Date.now();
     aim();
   } }), voiceBtn = el("button", { class: "round", type: "button", onclick: () => {
     S.voice = !S.voice;
@@ -57,11 +58,22 @@ async function ride(token, mine) {
     if (S.voice) say_("Voice directions on");
     else voice.stop();
   } });
-  side.append(viewBtn, voiceBtn);
+  const northBtn = el("button", { class: "round north", type: "button", onclick: () => {
+    compass.start();
+    S.north = !S.north;
+    keep();
+    follow = true;
+    aim();
+    toast(S.north ? "North is up" : "The map turns with you", { icon: "navigation", ms: 1800 });
+  } });
+  northBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 16 12H8Z" fill="#e0301e"/><path d="M12 21.500 8 12h8Z" fill="currentColor" opacity=".55"/></svg>';
+  side.append(viewBtn, northBtn, voiceBtn);
   sh.over.append(logo(), turn, chips, side, el("button", { class: "round", type: "button", "aria-label": "Your account", onclick: () => accountMenu("rider", { busy: () => open().length > 0, off: () => rpc("dl_rider_online", { token, up: false }, true) }) }, ic("user")));
   const side_ = () => {
-    viewBtn.replaceChildren(ic(follow ? "route" : "navigation"));
-    viewBtn.setAttribute("aria-label", follow ? "Show the whole route" : "Follow my position");
+    viewBtn.className = follow ? "round" : "primary recentre";
+    viewBtn.replaceChildren(ic(follow ? "route" : "navigation"), follow ? "" : "Re-centre");
+    viewBtn.setAttribute("aria-label", follow ? "Show the whole route" : "Re-centre on my position");
+    northBtn.setAttribute("aria-label", S.north ? "North is up. Turn the map with me" : "The map turns with you. Keep north up");
     voiceBtn.replaceChildren(ic(S.voice ? "volume-2" : "volume-x"));
     voiceBtn.setAttribute("aria-label", S.voice ? "Turn voice off" : "Turn voice on");
     side.hidden = stage !== "drive";
@@ -246,9 +258,54 @@ async function ride(token, mine) {
     }
   };
   document.addEventListener("visibilitychange", awake);
-  const facing = () => pos && pos.spd > 1.8 && pos.head != null && !isNaN(pos.head) ? pos.head : compass.deg;
+  const moving = () => pos && pos.spd > 1.8 && pos.head != null && !isNaN(pos.head);
+  let straight = null, lastWay = null, headAt = 0, zoomed = 16, holdZoom = 0, awayAt = 0, bendKey = "";
+  /* direction of the road just ahead of the driver */
+  const roadWay = (r) => {
+    if (!r || r.d > 30 || !line) return null;
+    const a = along(r.at), b = along(r.at + 14);
+    return metres(a, b) > 3 ? bearing(a, b) : null;
+  };
+  const along = (m) => {
+    const c = line.cum, p = line.path;
+    let i = 1;
+    while (i < c.length - 1 && c[i] < m) i++;
+    const k = Math.max(0, Math.min(1, (m - c[i - 1]) / (c[i] - c[i - 1] || 1)));
+    return { lat: p[i - 1].lat + (p[i].lat - p[i - 1].lat) * k, lng: p[i - 1].lng + (p[i].lng - p[i - 1].lng) * k };
+  };
+  /* moving: GPS, steadied by the road. standing: the compass, once it can be trusted */
+  function facing(w) {
+    const road_ = roadWay(w && w.r);
+    if (moving()) return lastWay = road_ != null && Math.abs(turn180(road_ - pos.head)) < 25 ? road_ : pos.head;
+    if (compass.deg != null && !compass.bad && (compass.sure > 2 || lastWay == null)) return compass.deg;
+    return lastWay != null ? lastWay : road_ != null ? road_ : compass.deg || 0;
+  }
+  const nextTurn = (w) => w && w.r && w.r.d < 80 && line && line.turns.find((x, i) => i > 0 && line.cum[x.i] > w.r.at + 6) || null;
+  /* closer before a turn, wider on a long straight */
+  function zoomFor(w) {
+    const n = nextTurn(w), m = n ? line.cum[n.i] - w.r.at : Infinity, v = pos && pos.spd || 0, near = Math.max(110, Math.min(200, v * 11));
+    const z = m <= near ? 18 : m <= near + 170 ? 17 : 16;
+    if (z >= zoomed) holdZoom = Date.now();
+    if (z > zoomed || z < zoomed && Date.now() - holdZoom > 2500) zoomed = z;
+    return zoomed;
+  }
+  function drawBend(w) {
+    const n = nextTurn(w), at = n && line.cum[n.i], on = n && !(n.type > 3 && n.type < 7) && ![8, 17, 22].includes(n.type) && at - w.r.at < 300, k = on ? line.t + ":" + n.i : "";
+    if (k === bendKey) return;
+    bendKey = k;
+    if (!on) return map.bend(null);
+    const end = Math.min(line.cum[line.cum.length - 1], at + 26), a = Math.max(0, at - 24);
+    map.bend([along(a), ...line.path.filter((p, i) => line.cum[i] > a && line.cum[i] < end), along(end)]);
+  }
   compass.subs.add(() => {
-    if (map && pos && !(pos.spd > 1.8)) map.spin("van", compass.deg);
+    if (!map || !pos || moving()) return;
+    const t = Date.now();
+    if (t - headAt < 220) return;
+    headAt = t;
+    const d = facing(where());
+    if (stage === "drive" && follow) map.head(S.north ? 0 : d, d);
+    else map.spin("van", d);
+    northBtn.firstElementChild.style.rotate = stage === "drive" && follow && !S.north ? -d + "deg" : "";
   });
   function start() {
     S.on = true;
@@ -257,6 +314,10 @@ async function ride(token, mine) {
     if (watch != null || !navigator.geolocation) return;
     watch = navigator.geolocation.watchPosition((p) => {
       pos = { lat: round6(p.coords.latitude), lng: round6(p.coords.longitude), acc: Math.round(p.coords.accuracy), spd: p.coords.speed || 0, head: p.coords.heading, t: Date.now() };
+      if (pos.spd > 3 && pos.acc < 30 && moving()) {
+        if (straight != null && Math.abs(turn180(pos.head - straight)) < 8) compass.learn(pos.head);
+        straight = pos.head;
+      }
       tick();
     }, (e) => {
       if (e.code === 1) {
@@ -355,7 +416,7 @@ async function ride(token, mine) {
       d.textContent = fmtD(w.m);
       t.textContent = w.s != null ? "about " + fmtT(Math.max(60, w.s)) : "straight line";
     }
-    const n = s && w && w.r && w.r.d < 80 ? line.turns.find((x, i) => i > 0 && line.cum[x.i] > w.r.at + 6) : null;
+    const n = s ? nextTurn(w) : null;
     turn.hidden = !n;
     if (!n) return;
     const m = line.cum[n.i] - w.r.at, k = line.t + ":" + n.i;
@@ -398,6 +459,7 @@ async function ride(token, mine) {
     if (S.voice && stage === "drive" && !voice.ready()) c.push(["volume-2", "Tap to hear directions", () => voice.tap()]);
     if (S.on && stage !== "idle") {
       if (off || S.q.length) c.push(["wifi-off", "No signal. " + (S.q.length ? S.q.length + " saved to send later" : "Updates will be saved"), null]);
+      if (compass.on && compass.bad && !moving()) c.push(["navigation", "Move your phone in a figure 8 to set the compass", null]);
       if (!pos || pos.acc > 80) c.push(["locate-fixed", pos ? "Weak GPS, accurate to " + pos.acc + " m" : "Finding your position…", null]);
     }
     const k = JSON.stringify(c.map((x) => x[1]));
@@ -417,7 +479,7 @@ async function ride(token, mine) {
       if (s.picked_at || on) m.push({ key: s.id + "b", lat: s.lat, lng: s.lng, icon: "map-pin", kind: on && s.picked_at ? "now" : "gate", title: "Drop-off: " + s.place });
     }
     if (stage === "idle") for (const o of offers()) m.push({ key: "o" + o.id, ...o.a, icon: o.kind === "ride" ? "user" : "package", kind: "now", title: money(+o.fee), click: () => offer(o) });
-    if (pos) m.push({ key: "van", lat: pos.lat, lng: pos.lng, vehicle: data.vehicle, kind: "van", title: "You", to: T(c), deg: facing() });
+    if (pos) m.push({ key: "van", lat: pos.lat, lng: pos.lng, vehicle: data.vehicle, kind: "van", title: "You", to: T(c), deg: facing(where()) });
     map.marks(m);
     const t = T(c), L = stage === "drive" && line && t && line.id === t.id ? line : null;
     const more = L && (!t.drop || t.via), oid = c && t.id + (c.via || []).length, N = more && onward && onward.id === oid ? onward.path : null;
@@ -440,11 +502,23 @@ async function ride(token, mine) {
   }
   function aim(soft) {
     if (!map || !data) return;
+    /* a driver who looked around the map gets the driving view back without touching the phone */
+    if (stage === "drive" && !follow && soft && moving() && pos.spd > 3 && Date.now() - awayAt > 15e3) follow = true;
     side_();
     const t = T(cur());
-    if ((stage === "drive" && follow || stage === "idle") && pos) {
+    if (stage === "drive" && follow && pos) {
+      const w = where(), d = facing(w), up = S.north ? 0 : d;
+      map.nav(pos, { z: zoomFor(w), deg: up, car: d, vehicle: data.vehicle });
+      drawBend(w);
+      northBtn.firstElementChild.style.rotate = -up + "deg";
+      first = false;
+      return;
+    }
+    map.free();
+    northBtn.firstElementChild.style.rotate = "";
+    if (stage === "idle" && pos) {
       if (soft && !first && stage === "idle") return;
-      map.focus(pos, soft && !first ? null : stage === "idle" ? 14 : 16);
+      map.focus(pos, soft && !first ? null : 14);
       first = false;
     } else if (first || !soft) {
       if (!pos && !t) map.focus(GH, 14);
@@ -783,7 +857,7 @@ async function ride(token, mine) {
       tick();
       aim();
       const t = T(get(s.id) || s);
-      say_((t.ride && t.drop ? "Drive to " : t.drop ? "Deliver to " : "Pick up at ") + t.place);
+      say_(t.via ? "go stop" : t.drop ? t.ride ? "go trip" : "go dropoff" : "go pickup");
       if (!quiet) toast((t.drop ? "Now delivering to " : "Now collecting from ") + t.place, { icon: "route" });
     }
   }
@@ -947,7 +1021,7 @@ async function ride(token, mine) {
           line = null;
           asked = 0;
           notYet = null;
-          say_("Drive to " + T(get(s.id)).place);
+          say_("go stop");
           redraw();
           tick();
         }
@@ -1032,6 +1106,7 @@ async function ride(token, mine) {
   map.onDrag(() => {
     if (stage === "drive" && follow) {
       follow = false;
+      awayAt = Date.now();
       side_();
     }
   });
