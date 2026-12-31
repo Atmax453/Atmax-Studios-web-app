@@ -14,6 +14,7 @@ Named points we can always return to.
 
 | Name | Date | Branch | What the site was |
 |---|---|---|---|
+| **Dropin Before Notifications** | 31 Dec 2026 | `stage-dropin-before-notifications` | Dropin with the turning driver map and recorded voice, but no phone notifications. After this stage customers, drivers and the office can turn on notifications (`supabase/delivery_push.sql`, function `send_push`), the driver and office pages have their own Home Screen icons, and people stay signed in on weak internet. Going back to this stage only removes the buttons; the database part can stay. |
 | **Dropin North Up** | 31 Dec 2026 | `stage-dropin-north-up` | The Dropin driver map always has north at the top and one zoom, with the phone's own voice. After this stage the map turns with the driver, zooms in before turns, shows an arrow on the junction, corrects the compass while driving, and speaks with recorded directions (`delivery/voice.json`). |
 | **Films First** | 23 Dec 2026 | `stage-films-first` | The site before booking. The front page is the film home. Pages: Films, Top rated, Cast & crew, Production houses, genres, My list, Watched, Profiles, Login, Admin, Creator, About, Privacy, Terms, Sign & Fill. No `/book/`, no welcome screen. |
 | **Booking Opens** | 23 Dec 2026 | `stage-booking-opens` | Films First, plus the booking pages at `/book/` and the team dashboard at `/book/admin/`. Nothing on the front page links to them yet, and search engines are told to skip them. |

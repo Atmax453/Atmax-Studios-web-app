@@ -143,9 +143,18 @@ async function home() {
   async function account() {
     const box = el("div", { class: "stack" });
     const row = (i, t, p) => el(p.href ? "a" : "button", { class: "btn", type: p.href ? null : "button", ...p }, ic(i), t, ic("chevron-right"));
-    sh.panel.replaceChildren(el("div", { class: "body stack", style: "align-content:start" }, el("h1", {}, "Account"), box, modeRow(), el("div", { class: "links" }, ...[row("search", "Track with a link", { onclick: openLink }), row("route", "Drive with us", { href: appUrl("rider/") }), LEGAL && row("shield-check", "Privacy", { href: SITE_ + "privacy/", target: "_blank", rel: "noopener" }), LEGAL && store.has("g2g-account") && row("user", "Delete my account", { onclick: deleteAccount })].filter(Boolean))), nav());
-    const me = store.has("g2g-account") ? await signedIn("customer").catch(() => null) : null;
+    sh.panel.replaceChildren(el("div", { class: "body stack", style: "align-content:start" }, el("h1", {}, "Account"), box, store.has("g2g-account") && alerts.row(), modeRow(), el("div", { class: "links" }, ...[row("search", "Track with a link", { onclick: openLink }), row("route", "Drive with us", { href: appUrl("rider/") }), LEGAL && row("shield-check", "Privacy", { href: SITE_ + "privacy/", target: "_blank", rel: "noopener" }), LEGAL && store.has("g2g-account") && row("user", "Delete my account", { onclick: deleteAccount })].filter(Boolean))), nav());
+    let me = null, err = "";
+    if (store.has("g2g-account")) {
+      box.replaceChildren(el("p", { class: "row hint" }, el("span", { class: "spin" }), "Loading your account…"));
+      try {
+        me = await signedIn("customer");
+      } catch (e) {
+        err = e.message;
+      }
+    }
     if (!box.isConnected) return;
+    if (err) return box.replaceChildren(el("p", { class: "msg" }, err), el("button", { type: "button", onclick: account }, "Try again"));
     box.replaceChildren(...me ? [el("div", { class: "row nowrap" }, el("div", { class: "face" }, (me.name || "?").charAt(0).toUpperCase()), el("div", { class: "grow" }, el("b", { class: "cut" }, me.name || "No name"), el("span", { class: "hint" }, me.phone ? local0(me.phone) : ""))), el("button", { type: "button", onclick: async () => {
       await auth.out();
       location.replace(pageUrl());
@@ -692,14 +701,14 @@ async function track(token) {
     sh.root.classList.toggle("seek", g === 0 && !dead && !s.old);
     const stale = p && Date.now() - new Date(p.at) > 18e4, eta = go && p && p.eta ? fmtT(Math.max(60, p.eta)) : "";
     const near_ = s.at_pickup && go, nv = s.picked && (s.via || [])[viaAt(s)], rideBig = () => dead ? "Cancelled" : s.status === "failed" ? "Trip stopped" : g === 0 ? s.old ? "No driver yet" : "Finding a driver" : g === 1 ? near_ ? who() + " is here" : eta ? who() + " is " + eta + " away" : who() + " is coming" : g === 2 ? nv && nv.at ? "At your stop" : eta ? "About " + eta + " to " + (nv ? "your stop" : "go") : "On the trip" : g === 3 ? s.end_ask === "ended" ? "Trip ended" : "Arrived at " + D_() : "Trip finished";
-    const rideSmall = () => dead ? s.reason ? "Reason: " + s.reason + "." : "This ride was cancelled." : s.status === "failed" ? (s.reason || "No reason given") + "." : g === 0 ? s.old ? "All drivers were busy. Try again or cancel." : "This usually takes a few minutes. Keep this page open." : g === 1 ? near_ ? "Check the plate, then give the start code." : p ? "Seen " + ago(p.at) + "." : "You will see them on the map soon." : g === 2 ? "To " + (nv && !nv.at ? nv.place + ", then " : "") + D_() + "." : g === 3 ? me() ? "Please pay the driver." : "The trip is ending." : "At " + clock(s.closed) + ".";
+    const rideSmall = () => dead ? s.reason ? "Reason: " + s.reason + "." : "This ride was cancelled." : s.status === "failed" ? (s.reason || "No reason given") + "." : g === 0 ? s.old ? "All drivers were busy. Try again or cancel." : "This usually takes a few minutes. " + (alerts.state() === "on" ? "We will notify you." : "Keep this page open.") : g === 1 ? near_ ? "Check the plate, then give the start code." : p ? "Seen " + ago(p.at) + "." : "You will see them on the map soon." : g === 2 ? "To " + (nv && !nv.at ? nv.place + ", then " : "") + D_() + "." : g === 3 ? me() ? "Please pay the driver." : "The trip is ending." : "At " + clock(s.closed) + ".";
     let big = dead ? "Cancelled" : s.status === "failed" ? "Not delivered" : g === 0 ? s.old ? "No rider yet" : me() ? "Finding a rider" : "Waiting for a rider" : g === 1 ? s.at_pickup && go ? who() + " is at the pickup point" : go ? eta ? who() + " is " + eta + " from pickup" : who() + " is coming to pick up" : who() + " accepted" : g === 2 ? go ? eta ? "About " + eta + " away" : "On the way" : "Package picked up" : g === 3 ? me() ? who() + " is at the drop-off" : who() + " is at your gate" : "Delivered";
-    let small = dead ? s.reason ? "Reason: " + s.reason + "." : "This delivery was cancelled." : s.status === "failed" ? (s.reason || "No reason given") + ". The rider brings it back to the pickup point." : g === 0 ? s.old ? "All riders were busy. Try again or cancel." : "This usually takes a few minutes. Keep this page open." : g === 1 ? s.at_pickup && go && me() ? "Hand over the package." : go && p ? "Seen " + ago(p.at) + "." : who() + " will head to the pickup soon." : g === 2 ? go && p ? who() + " is " + fmtD(metres(p, s)) + " away in a straight line, seen " + ago(p.at) + "." : "It is with " + who() + "." : g === 3 ? me() ? to() + " gives the code to receive it." : "Please come out with your code." : "At " + clock(s.closed) + (s.code_ok ? ", with the code." : ", without the code. If it did not arrive, report a problem.");
+    let small = dead ? s.reason ? "Reason: " + s.reason + "." : "This delivery was cancelled." : s.status === "failed" ? (s.reason || "No reason given") + ". The rider brings it back to the pickup point." : g === 0 ? s.old ? "All riders were busy. Try again or cancel." : "This usually takes a few minutes. " + (alerts.state() === "on" ? "We will notify you." : "Keep this page open.") : g === 1 ? s.at_pickup && go && me() ? "Hand over the package." : go && p ? "Seen " + ago(p.at) + "." : who() + " will head to the pickup soon." : g === 2 ? go && p ? who() + " is " + fmtD(metres(p, s)) + " away in a straight line, seen " + ago(p.at) + "." : "It is with " + who() + "." : g === 3 ? me() ? to() + " gives the code to receive it." : "Please come out with your code." : "At " + clock(s.closed) + (s.code_ok ? ", with the code." : ", without the code. If it did not arrive, report a problem.");
     if (R()) {
       big = rideBig();
       small = rideSmall();
     }
-    const k = JSON.stringify([big, small, data.plate, g, s.code, s.dispute, data.rider_phone, off, un, data.photos.length, data.look, JSON.stringify(data.proof), stale, s.status, s.pay_how, s.paid, data.momo, s.at_pickup, s.got, s.share, s.wait_fee, s.via, s.ask, s.end_ask, s.fee]);
+    const k = JSON.stringify([big, small, data.plate, g, s.code, s.dispute, data.rider_phone, off, un, data.photos.length, data.look, JSON.stringify(data.proof), stale, s.status, s.pay_how, s.paid, data.momo, s.at_pickup, s.got, s.share, s.wait_fee, s.via, s.ask, s.end_ask, s.fee, alerts.state()]);
     if (k === sig) return;
     const old = hero.dataset.g;
     sig = k;
@@ -717,6 +726,7 @@ async function track(token) {
       off && el("p", { class: "msg" }, "No connection. This may be out of date."),
       stale && (g === 1 || g === 2) && go && el("p", { class: "msg" }, "We have not heard from the rider's phone for a few minutes. They may have poor signal."),
       s.dispute === "open" && el("p", { class: "msg" }, "Your problem is reported. The office is checking it."),
+      !dead && !shut && (me() || !R() && alerts.state() === "off") && alerts.row(token, true),
       g === 0 && s.old && me() && !dead && el("button", { class: "primary big1", type: "button", onclick: () => rpc("dl_customer_act", { token, act: "again" }, true).then(() => P.now()).catch((e) => toast(e.message, { kind: "bad" })) }, "Try again"),
       data.rider && !shut && el("div", { class: "drv" }, !(R() && me() && g === 1) && faceOf(token, data.proof, data.rider), el("div", { class: "grow" }, el("b", { class: "cut", style: "font-size:18px" }, data.rider), el("span", { class: "hint cut" }, data.look && (g > 1 || !me()) ? data.look + ", " + vehName(data.vehicle, data.kind).toLowerCase() : vehName(data.vehicle, data.kind)), data.plate && (g > 1 || !me() || !R()) && el("div", { style: "margin-top:8px" }, plate_(data.plate))), chat && el("button", { class: "round", type: "button", "aria-label": "Chat" + (un ? ", " + un + " new" : ""), onclick: openChat, style: "position:relative" }, ic("message-circle"), un > 0 && el("span", { class: "badge", style: "position:absolute;top:-6px;right:-6px" }, String(un))), data.rider_phone && (!R() || me()) && el("button", { class: "round", type: "button", "aria-label": "Call " + who(), onclick: dial }, ic("phone"))),
       g === 0 && can && el("button", { class: "danger", type: "button", onclick: cancel }, R() ? "Cancel ride" : "Cancel delivery"),

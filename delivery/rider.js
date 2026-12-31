@@ -945,7 +945,7 @@ async function ride(token, mine) {
         warn(target(), where());
       }, 30);
     }
-    const k = JSON.stringify([stage, data.stops, data.online, data.ok, data.today, offers().map((o) => [o.id, Math.round(o.away / 200)]), data.photos.length, Object.keys(shots), sending, data.stops.map(unread), !saved, s && S["h" + s.id + "pickup"], s && S["h" + s.id + "door"], data.momo, data.ride, (_a = mine == null ? void 0 : mine.docs) == null ? void 0 : _a.state, S.on]);
+    const k = JSON.stringify([stage, data.stops, data.online, data.ok, data.today, offers().map((o) => [o.id, Math.round(o.away / 200)]), data.photos.length, Object.keys(shots), sending, data.stops.map(unread), !saved, s && S["h" + s.id + "pickup"], s && S["h" + s.id + "door"], data.momo, data.ride, (_a = mine == null ? void 0 : mine.docs) == null ? void 0 : _a.state, S.on, alerts.state()]);
     if (k === sig) return;
     sig = k;
     const at = was === stage ? panel.scrollTop : 0, B = (...x) => panel.replaceChildren(el("div", { class: "body stack", style: "align-content:start" }, ...x.filter(Boolean)));
@@ -953,14 +953,16 @@ async function ride(token, mine) {
     if (stage === "idle") {
       const l = offers(), d = data.today || { n: 0, fees: 0, items: 0 };
       B(
-        el("div", { class: "row nowrap" }, el("div", { class: "grow" }, el("h1", {}, data.online ? l.length ? l.length === 1 ? "1 request near you" : l.length + " requests near you" : "Waiting for requests" : "You are offline"), el("p", { class: "hint" }, data.online ? l.length ? "Tap one to see it." : pos ? "Keep this page open. You will hear a sound." : "Finding your position first. Requests show by distance." : "Go online to get requests in " + areaNames() + ". Customers then see roughly where you are.")), null),
+        el("div", { class: "row nowrap" }, el("div", { class: "grow" }, el("h1", {}, data.online ? l.length ? l.length === 1 ? "1 request near you" : l.length + " requests near you" : "Waiting for requests" : "You are offline"), el("p", { class: "hint" }, data.online ? l.length ? "Tap one to see it." : pos ? alerts.state() === "on" ? "You will hear a sound here, and get a notification if you leave." : "Keep this page open. You will hear a sound." : "Finding your position first. Requests show by distance." : "Go online to get requests in " + areaNames() + ". Customers then see roughly where you are.")), null),
         !data.ok && el("p", { class: "msg bad" }, "The office has paused your account. Call them to find out why."),
         data.online && l.length > 0 && el("div", { class: "stack" }, l.map((o) => offerRow(o))),
         el("button", { class: data.online ? "" : "primary big1", type: "button", disabled: !data.ok, onclick: () => online(!data.online) }, data.online ? "Go offline" : "Go online"),
+        (alerts.state() === "off" || alerts.state() === "install") && alerts.row(),
         el("div", { class: "figs num" }, el("div", {}, el("b", {}, String(d.n)), el("span", { class: "hint" }, "finished today")), el("div", {}, el("b", {}, money(+d.fees)), el("span", { class: "hint" }, "fees")), el("div", {}, el("b", {}, money(+d.items)), el("span", { class: "hint" }, "for items"))),
         ((o) => el("div", { class: "pack" + (!o || o.state === "fix" || expired(o) ? " hot" : "") }, el("span", { class: "post" }, ic("camera")), el("div", {}, el("b", { class: "cut" }, "Your photos and vehicle"), el("span", { class: "hint" }, !o ? "The office now needs photos of you and your vehicle." : expired(o) ? "Your licence has expired. Send the new one." : { sent: "The office is checking. Up to 48 hours.", ok: "Checked: " + o.colour.toLowerCase() + " " + o.make + ", " + o.plate, fix: "Change needed: " + o.note }[o.state])), el("button", { class: o && o.state !== "fix" ? "quiet" : "", type: "button", onclick: vehicleForm }, !o ? "Add" : o.state === "fix" ? "Fix" : "Change")))(mine == null ? void 0 : mine.docs),
         data.ride && el("div", { class: "pack" }, el("span", { class: "post" }, ic("user")), el("div", {}, el("b", { class: "cut" }, "Carry passengers"), el("span", { class: "hint" }, { pending: "Waiting for the office to approve you, plate " + data.ride.plate, ok: "Approved, plate " + data.ride.plate, off: "Paused by the office" }[data.ride.state] || "Earn from rides too.")), data.ride.state !== "off" && el("button", { class: "quiet", type: "button", onclick: plateForm }, data.ride.state ? "Details" : "Apply")),
         el("div", { class: "pack" }, el("span", { class: "post" }, ic("phone")), el("div", {}, el("b", { class: "cut" }, data.momo ? "MoMo " + local0(data.momo.no) : "Receive MoMo payments"), el("span", { class: "hint" }, data.momo ? data.momo.net + ", " + data.momo.name : "Add your number so customers can pay you.")), el("button", { class: "quiet", type: "button", onclick: momoForm }, data.momo ? "Change" : "Add")),
+        alerts.state() !== "off" && alerts.state() !== "install" && alerts.row(),
         !saved && areaBox()
       );
     } else if (!S.on) B(el("h1", {}, "Turn on location"), el("p", {}, "Directions, photos and arrival need your position. The sender and recipient see it only while you are coming to them."), el("button", { class: "primary big1", type: "button", onclick: () => {
@@ -1281,6 +1283,7 @@ async function riderHome() {
       el("h1", {}, "We are checking your details"),
       el("p", {}, late ? "This is taking longer than 48 hours. Contact the ATMAX STUDIOS office and give them your name." : "This can take up to 48 hours. You can close Dropin and come back here to see the answer."),
       el("ol", { class: "way" }, el("li", { class: "on" }, el("b", {}, "Sent"), el("span", { class: "hint" }, dayTime(me.docs.sent))), el("li", { class: "now" }, el("b", {}, "The office compares"), el("span", { class: "hint" }, "Your face, licence, " + me.docs.colour.toLowerCase() + " " + me.docs.make + " and plate " + me.docs.plate)), el("li", {}, el("b", {}, "You go online"), el("span", { class: "hint" }, "Start with packages, then apply to carry passengers"))),
+      alerts.row(),
       el("button", { type: "button", onclick: () => {
         riderHome.edit = true;
         riderHome();

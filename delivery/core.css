@@ -680,3 +680,7 @@ details[open] summary::after{transform:translate(-4px, 2px) rotate(225deg)}}
 .recentre{width:auto;padding:0 16px;border-radius:24px;justify-self:end;box-shadow:var(--shade)}
 @media (min-width:860px){.navatt{bottom:0}}
 @media (prefers-reduced-motion:reduce){.map.driving,.map.driving .leaflet-marker-icon > .pin,.navcar .tv,.north svg{transition:none}}
+
+.alerts:empty{display:none}
+.steps1{margin:0;padding-left:22px;display:grid;grid-gap:12px;gap:12px}
+.steps1 .ic{vertical-align:-5px}
